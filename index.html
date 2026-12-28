@@ -218,6 +218,7 @@
         cursor: not-allowed;
       }
       .wrap {
+        position: relative; /* contém os elementos absolutos das células; sem isto eles alargam a página no celular */
         overflow: auto;
         max-height: 72vh;
         border: 1px solid var(--bd);
@@ -1778,6 +1779,28 @@
       .al.r b {
         color: var(--er);
       }
+      /* aviso em caixa (duas abas, recuperação): texto corrido, não a grade "rótulo + número" da central de atenção */
+      .box.al {
+        display: block;
+        padding: 14px 20px;
+        border: 1px solid var(--er);
+        line-height: 1.6;
+      }
+      .box.al button {
+        margin-top: 6px;
+      }
+      .box.al b {
+        font: inherit;
+        font-weight: 650;
+        color: inherit;
+      }
+      label:focus-within:has(> input[type="file"]) {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+      }
+      label:has(> input[type="file"]) {
+        position: relative;
+      }
       .al .ids {
         grid-column: 1 / -1;
         margin: 0;
@@ -1872,6 +1895,9 @@
       td.actions,
       th:last-child {
         box-shadow: -1px 0 0 var(--bd);
+      }
+      .dt th:last-child {
+        z-index: 4; /* acima dos outros títulos, para "Ações" acompanhar a coluna fixa */
       }
       tbody td:first-child {
         box-shadow:
@@ -2050,7 +2076,8 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 6px 8px;
+        min-height: 40px;
+        padding: 6px 136px 6px 8px;
         border-radius: 6px;
         font-weight: 400;
       }
@@ -2106,15 +2133,29 @@
       .over .mini i {
         background: var(--er);
       }
+      /* os botões ficam ao lado do <summary>, não dentro dele: controle dentro de controle confunde leitor de tela */
+      .nr {
+        position: relative;
+      }
       .nbt {
+        position: absolute;
+        z-index: 1;
+        top: 6px;
+        right: 8px;
         display: flex;
+        justify-content: flex-end;
         gap: 2px;
-        opacity: 0.5;
+        opacity: 0.6;
         transition: opacity 0.12s;
       }
-      .nd > summary:hover .nbt,
-      .nd > summary:focus-within .nbt {
+      .nbt:hover,
+      .nbt:focus-within,
+      .nr:has(> .nd > summary:hover) > .nbt {
         opacity: 1;
+      }
+      .nbt a.ib {
+        display: inline-flex;
+        align-items: center;
       }
       .nbt .ib.sm {
         border-color: transparent;
@@ -2230,6 +2271,21 @@
         }
         .nhh {
           min-width: 0;
+        }
+        /* Hierarquia em três linhas: tipo e botões, título, status e horas */
+        .nd > summary {
+          flex-wrap: wrap;
+          gap: 4px 10px;
+          padding-right: 8px;
+        }
+        .nd > summary > .tag:first-child {
+          margin: 2px 40% 2px 0;
+        }
+        .nt {
+          flex: 1 0 100%;
+        }
+        .nd .nd {
+          margin-left: 10px;
         }
         .nbt {
           opacity: 1;
@@ -2618,7 +2674,7 @@
       const KEY = "po-controle-v2",
         OLD_KEY = "po-controle-v1",
         THEME_KEY = "po-tema",
-        APP_VERSION = "3.4.0",
+        APP_VERSION = "3.5.0",
         BASE_TITLE = document.title;
 
       const FR = [
@@ -2769,8 +2825,13 @@
       const num = (v) => parseFloat(v) || 0,
         r1 = (v) => Math.round(v * 100) / 100,
         esc = (s) =>
-          String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-      const fmt = (d) => (d ? d.split("-").reverse().join("/") : "—"),
+          String(s ?? "").replace(
+            /[&<>"']/g,
+            (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+          );
+      // fmt sai direto em HTML e a data pode vir de um backup importado: por isso já devolve o texto escapado
+      const fmt = (d) => (d ? esc(String(d).split("-").reverse().join("/")) : "—"),
+        isDia = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d),
         days = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5);
       const mon = (d) => {
         const x = new Date(d + "T12:00");
@@ -3106,8 +3167,7 @@
         return o
           .sort((a, b) => a.t - b.t)
           .map(
-            (x) =>
-              `- ${stWhen(x.t)} ${x.e.id ? x.e.id + " " : ""}${x.e.titulo || "(sem título)"}: ${x.de} → ${x.para}`,
+            (x) => `- ${stWhen(x.t)} ${x.e.id ? x.e.id + " " : ""}${x.e.titulo || "(sem título)"}: ${x.de} → ${x.para}`,
           )
           .join("\n");
       }
@@ -3148,7 +3208,7 @@
         document.getElementById("nav").innerHTML = "";
         document.getElementById("sub").textContent = "Modo de recuperação: nada está sendo gravado.";
         document.getElementById("m").innerHTML =
-          `<div class="box al r" role="alert" style="margin-bottom:12px">⚠ Não foi possível ler os dados salvos neste navegador. Eles <b>não foram apagados nem sobrescritos</b>. Baixe uma cópia antes de escolher como continuar.</div><div class="box"><div class="tools"><button class="b" onclick="recDown()">Baixar cópia dos dados ilegíveis</button><label class="g" style="cursor:pointer">Restaurar de um backup (.json)<input type="file" accept=".json,application/json" hidden onchange="recFile(this)"></label><button class="g" onclick="recEmpty()">Começar vazio</button></div><h3>Pontos de restauração</h3><div id="rec-l">carregando…</div></div>`;
+          `<div class="box al r" role="alert" style="margin-bottom:12px">⚠ Não foi possível ler os dados salvos neste navegador. Eles <b>não foram apagados nem sobrescritos</b>. Baixe uma cópia antes de escolher como continuar.</div><div class="box"><div class="tools"><button class="b" onclick="recDown()">Baixar cópia dos dados ilegíveis</button><label class="g" style="cursor:pointer">Restaurar de um backup (.json)<input type="file" accept=".json,application/json" class="sr-only" onchange="recFile(this)"></label><button class="g" onclick="recEmpty()">Começar vazio</button></div><h3>Pontos de restauração</h3><div id="rec-l">carregando…</div></div>`;
         sdb("readonly", (s) => s.getAll()).then(
           (L) => {
             const el = document.getElementById("rec-l");
@@ -3290,15 +3350,21 @@
                   (/^[0-7]/.test(c) ? String.fromCharCode(parseInt(c, 8)) : c),
               );
               let t = "";
-              for (let i = 0; i + 1 < b.length; i += 2)
-                t += font[b.charCodeAt(i) * 256 + b.charCodeAt(i + 1)] || "";
+              for (let i = 0; i + 1 < b.length; i += 2) t += font[b.charCodeAt(i) * 256 + b.charCodeAt(i + 1)] || "";
               if (t.trim()) items.push({ x, y, t });
             }
           }
           items.sort((a, b) => b.y - a.y || a.x - b.x);
           let row = [],
             ry = null;
-          const flush = () => row.length && lines.push(row.sort((a, b) => a.x - b.x).map((i) => i.t).join(" "));
+          const flush = () =>
+            row.length &&
+            lines.push(
+              row
+                .sort((a, b) => a.x - b.x)
+                .map((i) => i.t)
+                .join(" "),
+            );
           for (const it of items) {
             if (ry !== null && Math.abs(it.y - ry) > 3) {
               flush();
@@ -3323,7 +3389,20 @@
         return h < 24 && +m[2] < 60 ? String(h).padStart(2, "0") + ":" + m[2] : "";
       }
       function pontoParse(txt) {
-        const MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+        const MES = [
+            "janeiro",
+            "fevereiro",
+            "março",
+            "abril",
+            "maio",
+            "junho",
+            "julho",
+            "agosto",
+            "setembro",
+            "outubro",
+            "novembro",
+            "dezembro",
+          ],
           head = txt.match(/Extrato\s*·?\s*(\p{L}+)\s*\/\s*(\d{4})/iu),
           mi = head ? MES.indexOf(head[1].toLowerCase()) + 1 : 0;
         if (!mi) return null;
@@ -3382,7 +3461,9 @@
           r = pontoParse(await pdfText(await f.arrayBuffer()));
         } catch (e) {}
         if (!r || !Object.keys(r.days).length)
-          return info("Não encontrei marcações de ponto neste arquivo. Envie o extrato mensal em PDF gerado pelo app de ponto. Nada foi alterado.");
+          return info(
+            "Não encontrei marcações de ponto neste arquivo. Envie o extrato mensal em PDF gerado pelo app de ponto. Nada foi alterado.",
+          );
         const L = Object.entries(r.days).sort(),
           soma = L.reduce((s, [, x]) => s + x.min, 0),
           fer = L.filter(([, x]) => x.obs),
@@ -3416,11 +3497,15 @@
         };
       }
       const pontoBtn = () =>
-        `<label class="g" style="cursor:pointer">Importar ponto (PDF)<input type="file" accept=".pdf,application/pdf" hidden onchange="pontoFile(this)"></label>`;
+        `<label class="g" style="cursor:pointer">Importar ponto (PDF)<input type="file" accept=".pdf,application/pdf" class="sr-only" onchange="pontoFile(this)"></label>`;
       const ativMin = (d) =>
         Math.round(sum([...S.diario, ...manualRows()].filter((r) => r.data == d && !isPa(r))) * 60);
       const saldoTxt = (p, a) =>
-        p === a ? "tudo classificado" : p > a ? "falta classificar " + fmtMin(p - a) : fmtMin(a - p) + " a mais que o ponto";
+        p === a
+          ? "tudo classificado"
+          : p > a
+            ? "falta classificar " + fmtMin(p - a)
+            : fmtMin(a - p) + " a mais que o ponto";
       function pontoDia(d) {
         const x = S.ponto[d];
         if (!x) return `<div class="tools" style="margin:8px 0 0">${pontoBtn()}</div>`;
@@ -3502,13 +3587,17 @@
           });
         L.sort((a, b) => a.data.localeCompare(b.data));
         return dsCsv(
-          "data origem atividade tipo frente prioridade planejada entregavel_id entregavel entregavel_tipo epic produto status_atual min_atividade min_pausa min_ponto min_planejado ponto_incompleto".split(" "),
+          "data origem atividade tipo frente prioridade planejada entregavel_id entregavel entregavel_tipo epic produto status_atual min_atividade min_pausa min_ponto min_planejado ponto_incompleto".split(
+            " ",
+          ),
           L,
         );
       }
       function dsEntregaveis() {
         return dsCsv(
-          "entregavel_id entregavel entregavel_tipo epic produto status_atual frente prioridade inicio prazo conclusao status_desde cycle_dias min_planejado min_realizado".split(" "),
+          "entregavel_id entregavel entregavel_tipo epic produto status_atual frente prioridade inicio prazo conclusao status_desde cycle_dias min_planejado min_realizado".split(
+            " ",
+          ),
           S.ent.map((e) => ({
             ...dsItem(e),
             frente: e.frente,
@@ -3558,13 +3647,7 @@
         try {
           S = JSON.parse(RAW);
         } catch (e) {}
-        if (
-          !S ||
-          !Array.isArray(S.diario) ||
-          !Array.isArray(S.ent) ||
-          !S.diario.every(isObj) ||
-          !S.ent.every(isObj)
-        ) {
+        if (!S || !Array.isArray(S.diario) || !Array.isArray(S.ent) || !S.diario.every(isObj) || !S.ent.every(isObj)) {
           BROKEN = RAW;
           S = { diario: [], ent: [] };
         }
@@ -3586,7 +3669,29 @@
         STALE = false;
       const HIST = { u: [], r: [], last: "" };
       const dataSnap = () =>
-        JSON.stringify({ diario: S.diario, ent: S.ent, cfg: S.cfg, app: S.app, meta: S.meta, demo: S.demo, ponto: S.ponto });
+        JSON.stringify({
+          diario: S.diario,
+          ent: S.ent,
+          cfg: S.cfg,
+          app: S.app,
+          meta: S.meta,
+          demo: S.demo,
+          ponto: S.ponto,
+        });
+      /** Uso do localStorage (0 a 1). O limite usual é de 5 Mi de caracteres por endereço; é uma estimativa. */
+      const LIMITE = 5 * 1024 * 1024;
+      function usoLocal() {
+        try {
+          let n = 0;
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            n += k.length + localStorage.getItem(k).length;
+          }
+          return n / LIMITE;
+        } catch (e) {
+          return 0;
+        }
+      }
       function persist() {
         if (STALE || BROKEN !== null) return;
         try {
@@ -3705,11 +3810,27 @@
           S.p1 = today;
           S.p0 = S.pm == 0 ? today : S.pm == 1 ? mon(today) : today.slice(0, 8) + "01";
         } else {
-          S.p0 = S.p0 || today.slice(0, 8) + "01";
-          S.p1 = S.p1 || today;
+          S.p0 = isDia(S.p0) ? S.p0 : today.slice(0, 8) + "01";
+          S.p1 = isDia(S.p1) ? S.p1 : today;
         }
       }
 
+      /** Mantém o Tab dentro da janela aberta (d) enquanto ela existir. */
+      function prendeFoco(d) {
+        d.addEventListener("keydown", (e) => {
+          if (e.key != "Tab") return;
+          const L = [...d.querySelectorAll("button,input,select,textarea,a[href],summary,[tabindex='0']")].filter(
+            (x) => !x.disabled && x.offsetParent !== null,
+          );
+          if (!L.length) return;
+          const alvo = e.shiftKey ? L.at(-1) : L[0],
+            borda = e.shiftKey ? L[0] : L.at(-1);
+          if (document.activeElement === borda || !d.contains(document.activeElement)) {
+            e.preventDefault();
+            alvo.focus();
+          }
+        });
+      }
       function dlg(m, o = {}) {
         return new Promise((ok) => {
           const d = document.createElement("div"),
@@ -3717,6 +3838,7 @@
           d.className = "mdl";
           d.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-label="${esc(m)}"><p style="margin:0 0 10px;white-space:pre-wrap">${esc(m)}</p>${o.input ? (o.area ? `<textarea class="rep" id="mdl-i" style="height:140px"></textarea>` : `<input class="sr" id="mdl-i" style="width:100%">`) : ""}<div class="tools" style="margin:10px 0 0;justify-content:flex-end">${o.info ? "" : `<button class="g" id="mdl-n">Cancelar</button>`}<button class="b" id="mdl-y">${o.info ? "Entendi" : "OK"}</button></div></div>`;
           document.body.appendChild(d);
+          prendeFoco(d);
           const i = d.querySelector("#mdl-i"),
             y = d.querySelector("#mdl-y"),
             n = d.querySelector("#mdl-n"),
@@ -3831,6 +3953,9 @@
           }
         });
         document.body.appendChild(d);
+        const h = d.querySelector("h2,h3");
+        d.firstChild.setAttribute("aria-label", (h && h.textContent.trim()) || "Janela");
+        prendeFoco(d);
         (d.querySelector("[autofocus],input,select,textarea") || d.querySelector("button")).focus();
         return { el: d, close: end };
       }
@@ -3882,7 +4007,7 @@
           ((x) => ({
             l: "Reuniões sem ata (exceto Daily)",
             n: x.length,
-            ids: x.map((r) => fmt(r.data) + " · " + (r.atividade || "").slice(0, 28)).join("; "),
+            ids: x.map((r) => fmt(r.data) + " · " + esc(String(r.atividade || "").slice(0, 28))).join("; "),
           }))(D.filter((r) => r.tipo == "Reunião" && !isUrl(r.ata) && !/daily|retro/i.test(r.atividade || ""))),
         ];
       }
@@ -3955,12 +4080,13 @@
           full = Math.max(g, tot, 1),
           cor = (x) => (x && col("fr", x)) || "var(--mut)",
           fl = [...FR, ""].map((x) => [x, sum(R.filter((r) => (r.frente || "") == x))]).filter((x) => x[1] > 0),
-          seg = fl
-            .map(
-              ([x, v]) =>
-                `<i style="flex:${v} 1 0;background:${cor(x)}" title="${esc(x || "Sem frente")}: ${nh(v)} h"></i>`,
-            )
-            .join("") +
+          seg =
+            fl
+              .map(
+                ([x, v]) =>
+                  `<i style="flex:${v} 1 0;background:${cor(x)}" title="${esc(x || "Sem frente")}: ${nh(v)} h"></i>`,
+              )
+              .join("") +
             (pa
               ? `<i style="flex:${pa} 1 0;background:repeating-linear-gradient(45deg,#94a3b8 0 4px,#cbd5e1 4px 8px)" title="Pausas e ausências: ${nh(pa)} h"></i>`
               : ""),
@@ -3971,7 +4097,9 @@
             )
             .join(""),
           man = manNote(DD).trim();
-        const paLeg = pa ? `<span class="lg"><i style="background:#94a3b8"></i>Pausas e ausências <b>${nh(pa)} h</b></span>` : "";
+        const paLeg = pa
+          ? `<span class="lg"><i style="background:#94a3b8"></i>Pausas e ausências <b>${nh(pa)} h</b></span>`
+          : "";
         return `<section class="hero" aria-label="Meu dia"><div class="hh"><h2>Meu dia</h2><div class="hday"><button type="button" class="g ib" onclick="dayGo(-1)" title="Dia anterior" aria-label="Dia anterior">${ic("prev")}</button><input type="date" aria-label="Dia" value="${DD}" onchange="DD=this.value||today;draw()"><button type="button" class="g ib" onclick="dayGo(1)" title="Próximo dia" aria-label="Próximo dia">${ic("next")}</button>${DD != today ? `<button type="button" class="g" onclick="dayGo(0)">Voltar para hoje</button>` : ""}</div><label class="hmeta">Meta do dia <input type="number" aria-label="Meta de horas por dia" value="${g}" step="0.5" min="1" onchange="S.meta=num(this.value)||8;save();draw()"> h</label></div>
  <div class="hnum"><b>${nh(t)}</b><span class="u">h</span><span class="of">de ${nh(g)} h</span><span class="st ${tot >= g ? "ok" : ""}">${tot >= g ? "Dia fechado." : "Faltam " + nh(g - tot) + " h para fechar o dia."}${pa ? ` (${nh(t)} h trabalhadas + ${nh(pa)} h de pausas/ausências)` : ""}</span></div>
  <div class="dwrap"><div class="dbar" role="img" aria-label="${nh(t)} de ${nh(g)} horas registradas no dia${pa ? ", mais " + nh(pa) + " h de pausas ou ausências" : ""}"><div class="dfill" style="width:${(tot / full) * 100}%">${seg}</div></div><span class="tick" style="left:${(g / full) * 100}%"></span><span class="tklab" style="left:${(g / full) * 100}%">meta ${nh(g)} h</span></div>
@@ -4105,9 +4233,9 @@
             A("Dados inconsistentes (status x datas)", E.filter(inconsistent)),
             ...dayAl(D),
           ],
-          cyc: E.filter(
-            (e) => e.status == "Concluído" && e.inicio && e.conclusao >= S.p0 && e.conclusao <= S.p1,
-          ).map((e) => days(e.inicio, e.conclusao)),
+          cyc: E.filter((e) => e.status == "Concluído" && e.inicio && e.conclusao >= S.p0 && e.conclusao <= S.p1).map(
+            (e) => days(e.inicio, e.conclusao),
+          ),
         };
       }
       const K = (l, v, c = "", u = "") =>
@@ -4231,7 +4359,7 @@
             )
             .join("")}</tbody></table></div></div>
  <div class="box"><h3>Horas por tipo de atividade</h3>${bars([...new Set(s.D.map((r) => r.tipo || "—"))].map((t) => [t, sum(s.D.filter((r) => (r.tipo || "—") == t)), col("dt", t)]))}</div></div>
- <div class="box" style="margin-top:12px"><h3>Relatório pronto para copiar</h3><textarea id="rt" class="rep" readonly>${esc(relText(s))}</textarea><div class="tools" style="margin:8px 0 0"><button class="b" onclick="cp()">Copiar texto</button><button class="g" onclick="csv('diario',1)">Baixar diário do período (CSV)</button><button class="g" onclick="csv('ent')">Baixar entregáveis (CSV)</button></div></div>`
+ <div class="box" style="margin-top:12px"><h3>Relatório pronto para copiar</h3><textarea id="rt" class="rep" readonly aria-label="Relatório do período">${esc(relText(s))}</textarea><div class="tools" style="margin:8px 0 0"><button class="b" onclick="cp()">Copiar texto</button><button class="g" onclick="csv('diario',1)">Baixar diário do período (CSV)</button><button class="g" onclick="csv('ent')">Baixar entregáveis (CSV)</button></div></div>`
         );
       }
       function cp() {
@@ -4272,10 +4400,10 @@
         const [a, b, n, d] = roll(e),
           k = S.ent.filter((c) => c.pai == e.uid),
           p = a ? Math.min(100, (b / a) * 100) : 0,
-          stop = "event.preventDefault();event.stopPropagation();",
+          url = itemUrl(e.id),
           btn = (js, t, inner, extra = "") =>
-            `<button type="button" class="g ib sm${extra}" title="${t}" aria-label="${t}" onclick="${stop}${js}">${inner}</button>`;
-        return `<details open class="nd${k.length ? "" : " leaf"}"><summary><span class="tag" style="--tc:${col("et", e.tipo) || "#64748b"}">${esc(e.tipo || "—")}</span><span class="nt">${e.id ? idl(e) + " " : ""}${esc(e.titulo)}</span><span class="tag" style="--tc:${col("st", e.status) || "#64748b"}">${esc(e.status)}</span><span class="nm">${k.length ? d + "/" + n + " concluídos" : ""}</span><span class="nhh${a && b > a ? " over" : ""}"><span class="mini" aria-hidden="true"><i style="width:${p}%"></i></span>${nh(b)}/${nh(a)} h</span><span class="nbt">${btn(`addKid('${e.uid}')`, "Adicionar item filho", ic("child"))}${btn(`logH('${e.uid}')`, "Registrar horas hoje", ic("clock"))}${e.tipo == "Epic" || e.tipo == "Feature" ? btn(`lkOpen('${e.uid}')`, "Vincular itens já existentes", ic("link")) : ""}</span></summary>${k.map(node).join("")}</details>`;
+            `<button type="button" class="g ib sm${extra}" title="${t}" aria-label="${t}" onclick="${js}">${inner}</button>`;
+        return `<div class="nr"><span class="nbt">${url ? `<a class="ib sm" href="${esc(url)}" target="_blank" rel="noopener" title="Abrir item" aria-label="Abrir item ${esc(e.id)}">${ic("ext")}</a>` : ""}${btn(`addKid('${e.uid}')`, "Adicionar item filho", ic("child"))}${btn(`logH('${e.uid}')`, "Registrar horas hoje", ic("clock"))}${e.tipo == "Epic" || e.tipo == "Feature" ? btn(`lkOpen('${e.uid}')`, "Vincular itens já existentes", ic("link")) : ""}</span><details open class="nd${k.length ? "" : " leaf"}"><summary><span class="tag" style="--tc:${col("et", e.tipo) || "#64748b"}">${esc(e.tipo || "—")}</span><span class="nt">${e.id ? (isId(e.id) ? "#" : "") + esc(e.id) + " " : ""}${esc(e.titulo)}</span><span class="tag" style="--tc:${col("st", e.status) || "#64748b"}">${esc(e.status)}</span><span class="nm">${k.length ? d + "/" + n + " concluídos" : ""}</span><span class="nhh${a && b > a ? " over" : ""}"><span class="mini" aria-hidden="true"><i style="width:${p}%"></i></span>${nh(b)}/${nh(a)} h</span></summary>${k.map(node).join("")}</details></div>`;
       }
 
       function hier() {
@@ -4839,7 +4967,13 @@
                     f
                       .map((x) =>
                         q(
-                          x[2] == "p" || x[2] == "e" ? plab(r[x[0]]) : x[2] == "c" ? hd(r.uid) : x[2] == "r" ? stSince(r) : r[x[0]],
+                          x[2] == "p" || x[2] == "e"
+                            ? plab(r[x[0]])
+                            : x[2] == "c"
+                              ? hd(r.uid)
+                              : x[2] == "r"
+                                ? stSince(r)
+                                : r[x[0]],
                           x[2] == "n" || x[2] == "c",
                         ),
                       )
@@ -5837,7 +5971,7 @@
   <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
   <table class="kt"><caption>Navegar e editar</caption>${R("↑ · ↓ · ← · →", "Mover entre células")}${R("Shift+setas", "Estender a seleção")}${R("Ctrl+setas", "Ir ao início/fim da linha ou coluna")}${R("Home · End · PgUp · PgDn", "Saltos")}${R("Enter · F2", "Editar a célula (abre a lista nos campos de escolha)")}${R("Digitar", "Substitui o conteúdo da célula")}${R("Esc", "Cancela a edição")}${R("Tab · Shift+Tab", "Próxima / anterior célula")}${R("Ctrl+; ", "Data de hoje (campos de data)")}${R("Ctrl+A", "Selecionar tudo")}${R("Ctrl+Espaço · Shift+Espaço", "Selecionar coluna · linha")}${R("Delete", "Limpar células selecionadas")}</table>
   <table class="kt"><caption>Copiar, linhas e histórico</caption>${R("Ctrl+C · Ctrl+X · Ctrl+V", "Copiar, recortar, colar (Excel/Sheets). Colar 1 valor numa seleção preenche tudo")}${R("Ctrl+D", "Preencher para baixo")}${R("Ctrl+Shift+D", "Duplicar linha(s)")}${R("Ctrl+Enter", "Nova linha abaixo")}${R("Ctrl+Delete", "Excluir linha(s)")}${R("Alt+↑ · Alt+↓", "Mover linha (Entregáveis)")}${R("Ctrl+Z · Ctrl+Y", "Desfazer · Refazer")}${R("Botão direito", "Menu com todas as ações da linha")}${R("/", "Ir para a busca")}${R("?", "Esta ajuda")}</table></div>
-  <p class="note">Datas: <code>5/11</code>, <code>05/11/26</code>, <code>hoje</code>, <code>ontem</code>, <code>+3</code>. Horas: <code>1,5</code>, <code>1:30</code>, <code>1h30</code>, <code>45min</code>.</p>`);
+  <p class="note">Datas: <code>5/11</code>, <code>05/11/26</code>, <code>hoje</code>, <code>ontem</code>, <code>+3</code>. Horas: <code>1,5</code>, <code>1:30</code>, <code>1h30</code>, <code>45min</code>.</p><p class="note">Versão ${APP_VERSION}</p>`);
       }
 
       function fs() {
@@ -5865,7 +5999,7 @@
       }
       function appBox() {
         return `<div class="box" style="margin-bottom:12px"><h3>Ajustes do aplicativo</h3><p class="note" style="margin-top:0">Endereço dos itens: transforma o ID em link clicável. Ex.: <code>https://dev.azure.com/SUA-ORG/SEU-PROJETO/_workitems/edit/{id}</code>. Deixe vazio para desativar.</p><div class="tools"><input class="sr" id="app-url" style="flex:1;min-width:280px" placeholder="https://…/{id}" value="${esc(S.app.urlItem)}" aria-label="Endereço dos itens, com {id} no lugar do número" onchange="appUrl(this.value)"></div>
- <h3 style="margin-top:14px">Atalhos do Diário</h3><p class="note" style="margin-top:0">Cada atalho vira um botão “+ Nome” no Diário. “Rotina de hoje” adiciona de uma vez os atalhos marcados para o dia da semana.</p>${S.app.presets.map((x, i) => presetEd(i, x)).join("")}<div class="tools"><button class="g" onclick="preAdd()">+ Novo atalho</button><button class="g" onclick="expAjustes()" title="Salva o link dos itens e os atalhos em um arquivo, para levar a outro computador/navegador">Exportar ajustes</button><label class="g" style="cursor:pointer" title="Aplica um arquivo de ajustes sem mexer nos seus registros">Importar ajustes<input type="file" accept=".json,application/json" hidden onchange="imp(this)"></label></div></div>`;
+ <h3 style="margin-top:14px">Atalhos do Diário</h3><p class="note" style="margin-top:0">Cada atalho vira um botão “+ Nome” no Diário. “Rotina de hoje” adiciona de uma vez os atalhos marcados para o dia da semana.</p>${S.app.presets.map((x, i) => presetEd(i, x)).join("")}<div class="tools"><button class="g" onclick="preAdd()">+ Novo atalho</button><button class="g" onclick="expAjustes()" title="Salva o link dos itens e os atalhos em um arquivo, para levar a outro computador/navegador">Exportar ajustes</button><label class="g" style="cursor:pointer" title="Aplica um arquivo de ajustes sem mexer nos seus registros">Importar ajustes<input type="file" accept=".json,application/json" class="sr-only" onchange="imp(this)"></label></div></div>`;
       }
       function expAjustes() {
         dl(
@@ -6062,7 +6196,8 @@
         if (w >= 60) return Math.min(w, 900);
         if (f[2] == "s" && Array.isArray(f[3]))
           return Math.min(236, Math.max(128, Math.round(58 + 7.6 * Math.max(0, ...f[3].map((x) => String(x).length)))));
-        return DW[f[2]] || 140;
+        // nunca mais estreita que o próprio título (alça + texto + respiro), para o cabeçalho caber em uma linha
+        return Math.max(DW[f[2]] || 140, Math.round(46 + 6.6 * f[1].length));
       };
 
       function tableHead(k) {
@@ -6085,8 +6220,7 @@
         const t = f[2],
           d = so.dir == "desc" ? -1 : 1,
           N = t == "n" || t == "c",
-          g = (r) =>
-            t == "c" ? hd(r.uid) : t == "r" ? stLast(r) : t == "p" || t == "e" ? plab(r[f[0]]) : r[f[0]];
+          g = (r) => (t == "c" ? hd(r.uid) : t == "r" ? stLast(r) : t == "p" || t == "e" ? plab(r[f[0]]) : r[f[0]]);
         R.sort((a, b) => {
           const x = g(a),
             y = g(b),
@@ -6728,7 +6862,7 @@
         }
       }
       function snapBox() {
-        return `<div class="box" style="margin-bottom:12px"><h3>Pontos de restauração (dentro do navegador)</h3><p class="note" style="margin-top:0">Cópias automáticas diárias (últimos 21 dias) e antes de importar/restaurar. Ficam no armazenamento do navegador <b>deste computador</b>: protegem contra erros, ${PERSIST ? "o navegador concedeu armazenamento persistente" : "o navegador não garantiu armazenamento persistente"}, mas <b>não substituem</b> o backup em pasta ou o arquivo exportado (se os dados do navegador forem apagados, elas vão junto).</p><div class="tools"><button class="g" onclick="snapPut('Manual','p').then(()=>{toast('Ponto criado.');snapFill()})">Criar ponto agora</button></div><div id="snap-l" onclick="const b=event.target.closest('button[data-k]');if(b)snapRestore(b.dataset.k)">carregando…</div></div>`;
+        return `<div class="box" style="margin-bottom:12px"><h3>Pontos de restauração (dentro do navegador)</h3><p class="note" style="margin-top:0">Cópias automáticas diárias (últimos 21 dias) e antes de importar/restaurar. Ficam no armazenamento do navegador <b>deste computador</b>: protegem contra erros, ${PERSIST ? "o navegador concedeu armazenamento persistente" : "o navegador não garantiu armazenamento persistente"}, mas <b>não substituem</b> o backup em pasta ou o arquivo exportado (se os dados do navegador forem apagados, elas vão junto).</p><p class="note" id="uso">Espaço usado pelos registros: <b>${nh(r1(usoLocal() * 100))}%</b> do limite estimado de 5 MB deste navegador.</p><div class="tools"><button class="g" onclick="snapPut('Manual','p').then(()=>{toast('Ponto criado.');snapFill()})">Criar ponto agora</button></div><div id="snap-l" onclick="const b=event.target.closest('button[data-k]');if(b)snapRestore(b.dataset.k)">carregando…</div></div>`;
       }
 
       /* ---- Importar / restaurar (arquivo, texto colado, pasta ou ponto de restauração) ---- */
@@ -6811,7 +6945,9 @@
         const el = document.getElementById("sub");
         if (!el) return;
         const a = S.bk ? Math.floor((Date.now() - S.bk) / 864e5) : null;
-        const ruim = a === null || a > 6 || SE;
+        const uso = usoLocal(),
+          cheio = uso >= 0.8;
+        const ruim = a === null || a > 6 || SE || cheio;
         el.className = ruim ? "warn" : "";
         el.textContent =
           "Dados salvos só neste navegador. " +
@@ -6820,7 +6956,10 @@
             : a > 6
               ? "Último backup há " + a + " dias."
               : "Último backup: " + (a ? "há " + a + " dias" : "hoje") + ".") +
-          (SE ? " Falha ao salvar: exporte um backup agora." : "");
+          (SE ? " Falha ao salvar: exporte um backup agora." : "") +
+          (cheio && !SE
+            ? ` Armazenamento em ${Math.round(uso * 100)}%: exporte um backup e remova registros antigos.`
+            : "");
       }
       function draw() {
         if (BROKEN !== null) return recovery();
@@ -6838,7 +6977,7 @@
         document.getElementById("m").innerHTML =
           demoBar() +
           (tab == "dash" ? dash() : tab == "rel" ? rel() : tab == "cfg" ? cfg() : tab == "hier" ? hier() : tbl(tab)) +
-          `<div class="tools" style="margin-top:18px"><button class="g" onclick="exp()" title="Ctrl+S">Exportar backup (JSON)</button><button class="g" onclick="cpBk()" title="Útil quando o download está bloqueado">Copiar backup (texto)</button><button class="g" onclick="pasteBk()">Importar texto colado</button><label class="g" style="cursor:pointer">Importar backup<input type="file" accept=".json,application/json" hidden onchange="imp(this)"></label><button class="g" onclick="reset()">Carregar dados de demonstração</button></div>`;
+          `<div class="tools" style="margin-top:18px"><button class="g" onclick="exp()" title="Ctrl+S">Exportar backup (JSON)</button><button class="g" onclick="cpBk()" title="Útil quando o download está bloqueado">Copiar backup (texto)</button><button class="g" onclick="pasteBk()">Importar texto colado</button><label class="g" style="cursor:pointer">Importar backup<input type="file" accept=".json,application/json" class="sr-only" onchange="imp(this)"></label><button class="g" onclick="reset()">Carregar dados de demonstração</button></div>`;
         document.querySelectorAll("#tb textarea[data-grow]").forEach(grow);
         const w1 = document.querySelector("#tv .wrap");
         if (sp && w1) {

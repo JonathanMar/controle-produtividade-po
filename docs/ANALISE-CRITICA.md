@@ -29,6 +29,21 @@ Severidade: **Alta** = perde dado ou impede o uso/publicação; **Média** = atr
 | 10 | Baixa | Sem PWA: reabrir exige localizar o arquivo; sem abertura offline por endereço da web. | Sem manifesto/service worker. | Manifesto + service worker (só em `https://` ou `localhost`, por regra do navegador). |
 | 11 | Baixa | Entrada de datas/horas rígida (só ISO e decimal). | Campos de data/número. | Aceita `5/11`, `hoje`, `+3`, `1:30`, `1h30`, `45min`. |
 
+## 2.1 Segunda rodada: achados na versão 3.4.0
+
+Revisão de 28/12/2026, com navegador real (claro, escuro e 390 px), axe e um teste que ataca cada campo do estado.
+
+| # | Sev. | Achado | O que foi feito na 3.5.0 |
+| - | :-: | --- | --- |
+| 12 | Alta | **Backup adulterado executava código.** O teste anterior usava campos escolhidos à mão e não cobria período, prazo e a lista de reuniões sem ata. | Escape na saída, validação do período e teste que percorre todos os campos. |
+| 13 | Média | **Celular inutilizável em Entregáveis e Hierarquia** (página com 2.880 px; título com uma letra por linha). | Tabela contida na própria área; Hierarquia em três linhas. |
+| 14 | Média | **Aviso de duas abas desmontado**, justamente o que evita perder dados. | Layout próprio para avisos em caixa. |
+| 15 | Média | **Importar arquivo impossível pelo teclado**; janelas sem nome e sem prender o foco. | Corrigido e coberto por teste. |
+| 16 | Baixa | Um teste visual já falhava (cabeçalho em duas linhas). | Largura mínima calculada pelo título. |
+
+**Continua aberto:** a CSP ainda precisa de `unsafe-inline`, porque a interface usa `onclick` no HTML. Ela barra envio de
+dados por requisição, mas não um script injetado. A defesa principal segue sendo o escape. Está no [ROADMAP](../ROADMAP.md).
+
 ## 3. Comparação com ferramentas conhecidas
 
 Esta ferramenta **não substitui** Jira ou Azure DevOps: é um complemento **individual** do PO para (a) registrar o dia e (b) saber onde o esforço foi, por entregável. Por isso a comparação é por papel de cada ferramenta.
@@ -71,7 +86,7 @@ Preços coletados nas páginas dos fornecedores em dezembro de 2026 (podem varia
 ## 5. Riscos que continuam
 
 1. **Backup na sua máquina**: o seletor de pastas do Chrome não pôde ser reproduzido aqui. O diagnóstico novo mostrará o erro real; se ainda falhar, o texto exibido (nome do erro) basta para achar a causa.
-2. **Limite de armazenamento**: alguns MB no `localStorage`, muito acima do uso esperado. Se uma gravação falhar, o cabeçalho mostra "Falha ao salvar: exporte um backup agora"; o aplicativo ainda **não mede o uso nem avisa antes** de chegar perto do limite (ver ROADMAP).
+2. **Limite de armazenamento**: cerca de 5 MB no `localStorage`, muito acima do uso esperado. Desde a 3.5.0 a Configuração mostra o uso e o cabeçalho avisa a partir de 80%; o limite exato varia por navegador.
 3. **Dependência de um único arquivo**: se o arquivo do aplicativo for apagado, os dados continuam no navegador, mas precisam do aplicativo para serem lidos; mantenha uma cópia do `index.html` junto aos backups.
 
 ## Fontes

@@ -141,9 +141,17 @@ test("H. real. (manual) conta como horas do dia em que foi cadastrada", async ()
   assert.ok(i >= 0);
   const antes = await p.evaluate(() => {
     DD = today;
-    return { hoje: stats().D.filter((r) => r.data == today).reduce((s, r) => s + r.hReal, 0), p: S.p0 + "|" + S.p1 };
+    return {
+      hoje: stats()
+        .D.filter((r) => r.data == today)
+        .reduce((s, r) => s + r.hReal, 0),
+      p: S.p0 + "|" + S.p1,
+    };
   });
-  await p.evaluate(() => { S.p0 = today; S.p1 = today; });
+  await p.evaluate(() => {
+    S.p0 = today;
+    S.p1 = today;
+  });
   await focusCell(p, i, "hReal");
   await p.keyboard.type("2,5");
   await p.keyboard.press("Enter");
@@ -152,7 +160,15 @@ test("H. real. (manual) conta como horas do dia em que foi cadastrada", async ()
   assert.equal(e1.tot, 2.5);
   assert.equal(e1.log.length, 1);
   assert.equal(e1.log[0].h, 2.5);
-  const hoje = await p.evaluate(() => ({ t: stats().D.filter((r) => r.data == today).reduce((s, r) => s + r.hReal, 0), hP: stats().hP, tipo: stats().D.filter((r) => r.man).map((r) => r.tipo) }));
+  const hoje = await p.evaluate(() => ({
+    t: stats()
+      .D.filter((r) => r.data == today)
+      .reduce((s, r) => s + r.hReal, 0),
+    hP: stats().hP,
+    tipo: stats()
+      .D.filter((r) => r.man)
+      .map((r) => r.tipo),
+  }));
   assert.equal(hoje.t, antes.hoje + 2.5); // entrou nas horas de hoje
   assert.equal(hoje.hP, hoje.t); // e no total do período
   assert.deepEqual(hoje.tipo, [MT_TXT]);
@@ -160,17 +176,28 @@ test("H. real. (manual) conta como horas do dia em que foi cadastrada", async ()
   await goTab(p, "dash");
   assert.match(await p.locator("#m").innerText(), /Inclui 2,5 h lançadas direto em Entregáveis/);
   // aumentar de novo soma no mesmo dia; diminuir desconta do lançamento mais recente
-  await p.evaluate((i) => { applyEdit("ent", i, "hReal", 4); }, i);
+  await p.evaluate((i) => {
+    applyEdit("ent", i, "hReal", 4);
+  }, i);
   assert.deepEqual(await p.evaluate((i) => S.ent[i].hLog, i), [{ d: await p.evaluate(() => today), h: 4 }]);
-  await p.evaluate((i) => { applyEdit("ent", i, "hReal", 1); }, i);
+  await p.evaluate((i) => {
+    applyEdit("ent", i, "hReal", 1);
+  }, i);
   assert.equal(await p.evaluate((i) => S.ent[i].hLog[0].h, i), 1);
-  await p.evaluate((i) => { applyEdit("ent", i, "hReal", ""); }, i);
+  await p.evaluate((i) => {
+    applyEdit("ent", i, "hReal", "");
+  }, i);
   assert.deepEqual(await p.evaluate((i) => S.ent[i].hLog, i), []);
   // totais do entregável (manual + diário) não mudam de regra
-  await p.evaluate((i) => { applyEdit("ent", i, "hReal", 3); }, i);
+  await p.evaluate((i) => {
+    applyEdit("ent", i, "hReal", 3);
+  }, i);
   assert.equal(await p.evaluate((i) => hrE(S.ent[i]) - hd(S.ent[i].uid), i), 3);
   // desfazer volta ao estado anterior, com o registro do dia junto
-  await p.evaluate(() => { save(); undo(); });
+  await p.evaluate(() => {
+    save();
+    undo();
+  });
   await p.close();
 });
 
@@ -181,14 +208,27 @@ test("horas manuais: dados importados são validados e cópias não herdam o reg
     ([hoje]) => {
       const e = S.ent.find((x) => x.tipo == "HU");
       e.hReal = 2;
-      e.hLog = [{ d: "2026-01-05", h: 1 }, { d: "<img src=x>", h: 9 }, { d: hoje, h: -3 }, null, { d: "2026-01-06", h: "x" }, { d: "2026-01-07", h: 5 }];
+      e.hLog = [
+        { d: "2026-01-05", h: 1 },
+        { d: "<img src=x>", h: 9 },
+        { d: hoje, h: -3 },
+        null,
+        { d: "2026-01-06", h: "x" },
+        { d: "2026-01-07", h: 5 },
+      ];
       norm();
     },
     [hoje],
   );
   const log = await p.evaluate(() => S.ent.find((x) => x.tipo == "HU").hLog);
-  assert.deepEqual(log, [{ d: "2026-01-05", h: 1 }, { d: "2026-01-07", h: 1 }]); // soma nunca passa das horas manuais (2)
-  const copia = await p.evaluate(() => { const e = S.ent.find((x) => x.tipo == "HU"); return cloneRow("ent", e); });
+  assert.deepEqual(log, [
+    { d: "2026-01-05", h: 1 },
+    { d: "2026-01-07", h: 1 },
+  ]); // soma nunca passa das horas manuais (2)
+  const copia = await p.evaluate(() => {
+    const e = S.ent.find((x) => x.tipo == "HU");
+    return cloneRow("ent", e);
+  });
   assert.equal(copia.hReal, "");
   assert.deepEqual(copia.hLog, []);
   await p.close();
@@ -197,7 +237,10 @@ test("horas manuais: dados importados são validados e cópias não herdam o reg
 test("link dos itens: ajuste padrão da versão pessoal vale até a pessoa limpar o campo", async () => {
   const f = fs
     .readFileSync(process.env.APP_FILE || path.join(RAIZ, "index.html"), "utf8")
-    .replace(/const APP_DEFAULTS = \{[^}]*\};/, 'const APP_DEFAULTS = { urlItem: "https://exemplo.test/org/_workitems/edit/{id}", presets: null };');
+    .replace(
+      /const APP_DEFAULTS = \{[^}]*\};/,
+      'const APP_DEFAULTS = { urlItem: "https://exemplo.test/org/_workitems/edit/{id}", presets: null };',
+    );
   assert.ok(f.includes("exemplo.test/org"));
   const tmp = path.join(require("os").tmpdir(), "po-pessoal-" + process.pid + ".html");
   fs.writeFileSync(tmp, f);
@@ -206,11 +249,18 @@ test("link dos itens: ajuste padrão da versão pessoal vale até a pessoa limpa
   try {
     const T2 = await setup();
     // dados já salvos pela versão genérica (urlItem vazio) passam a ter o link padrão
-    const antigo = { diario: [], ent: [{ uid: "a1", id: "77", tipo: "HU", status: "A fazer", titulo: "X" }], app: { urlItem: "", presets: null } };
+    const antigo = {
+      diario: [],
+      ent: [{ uid: "a1", id: "77", tipo: "HU", status: "A fazer", titulo: "X" }],
+      app: { urlItem: "", presets: null },
+    };
     const p = await T2.open("/index.html", { "po-controle-v2": JSON.stringify(antigo) });
     assert.equal(await p.evaluate(() => itemUrl("77")), "https://exemplo.test/org/_workitems/edit/77");
     await goTab(p, "ent");
-    assert.equal(await p.locator(cellSel(0, "id") + " a.lka").getAttribute("href"), "https://exemplo.test/org/_workitems/edit/77");
+    assert.equal(
+      await p.locator(cellSel(0, "id") + " a.lka").getAttribute("href"),
+      "https://exemplo.test/org/_workitems/edit/77",
+    );
     // limpar de propósito desliga e continua desligado depois de recarregar
     await p.evaluate(() => appUrl(""));
     await p.reload();
@@ -230,8 +280,26 @@ test("visual: fontes embutidas, barra do dia, horas com vírgula e ícones sem e
     DD = today;
     S.meta = 8;
     S.diario = S.diario.filter((r) => r.data != today);
-    S.diario.push({ data: today, frente: S.cfg.fr[0].n, tipo: S.cfg.dt[0].n, atividade: "Teste visual", hReal: 2.5, hPlan: "", planejada: "", eu: "" });
-    S.diario.push({ data: today, frente: S.cfg.fr[1].n, tipo: S.cfg.dt[0].n, atividade: "Outro", hReal: 1, hPlan: "", planejada: "", eu: "" });
+    S.diario.push({
+      data: today,
+      frente: S.cfg.fr[0].n,
+      tipo: S.cfg.dt[0].n,
+      atividade: "Teste visual",
+      hReal: 2.5,
+      hPlan: "",
+      planejada: "",
+      eu: "",
+    });
+    S.diario.push({
+      data: today,
+      frente: S.cfg.fr[1].n,
+      tipo: S.cfg.dt[0].n,
+      atividade: "Outro",
+      hReal: 1,
+      hPlan: "",
+      planejada: "",
+      eu: "",
+    });
     draw();
   });
   await p.evaluate(() => document.fonts.ready);
@@ -256,11 +324,17 @@ test("visual: fontes embutidas, barra do dia, horas com vírgula e ícones sem e
   // sem emoji na interface (ícones SVG), em todas as abas
   for (const t of ["dash", "diario", "ent", "hier", "rel", "cfg"]) {
     await goTab(p, t);
-    const emoji = await p.evaluate(() => (document.body.innerText.match(/\p{Extended_Pictographic}/gu) || []).filter((c) => c !== "⚠" && c !== "✓"));
+    const emoji = await p.evaluate(() =>
+      (document.body.innerText.match(/\p{Extended_Pictographic}/gu) || []).filter((c) => c !== "⚠" && c !== "✓"),
+    );
     assert.deepEqual(emoji, [], "emoji encontrado na aba " + t);
   }
   // ícones do sprite existem para todos os usos
-  const falta = await p.evaluate(() => [...new Set([...document.querySelectorAll("use")].map((u) => u.getAttribute("href")))].filter((h) => !document.querySelector(h)));
+  const falta = await p.evaluate(() =>
+    [...new Set([...document.querySelectorAll("use")].map((u) => u.getAttribute("href")))].filter(
+      (h) => !document.querySelector(h),
+    ),
+  );
   assert.deepEqual(falta, []);
   // a cabeça da tabela não quebra em várias linhas (regressão de layout)
   await goTab(p, "ent");

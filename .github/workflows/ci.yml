@@ -1,23 +1,67 @@
 name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
+# As ações são fixadas pelo commit (o Dependabot atualiza). Os nomes dos jobs são exigidos na proteção da main: não renomeie.
 jobs:
+  qualidade:
+    name: Qualidade
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-fund
+      - name: Formatação
+        run: npm run formato
+      - name: Vulnerabilidades nas dependências
+        run: npm audit
+
   testes:
-    name: Testes ponta a ponta (Chromium)
+    name: Testes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - name: Instalar dependências de desenvolvimento
-        run: npm install --no-audit --no-fund
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-fund
       - name: Instalar o Chromium do Playwright
         run: npx playwright install --with-deps chromium
-      - name: Rodar os testes
+      - name: Função, interface, acessibilidade e segurança
         run: npm test
+
+  codeql:
+    name: Análise CodeQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+          # só o que vai ao ar: nos testes há regex que procura vazamento em texto e payload de ataque de propósito
+          config: |
+            paths-ignore:
+              - tests
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

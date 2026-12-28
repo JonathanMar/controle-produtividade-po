@@ -12,3 +12,9 @@ ajustes-produtividade*.json
 .DS_Store
 Thumbs.db
 *.log
+dados-ilegiveis-*.json
+*.pdf
+.env*
+
+# Vercel
+.vercel/

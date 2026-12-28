@@ -2,6 +2,28 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.5.0] — 2026-12-28
+
+### Segurança
+- Um backup adulterado podia executar código ao ser importado, por quatro campos que iam para a tela sem escape: início e fim do período, prazo do entregável e atividade da reunião sem ata. Corrigido, com um teste que ataca todos os campos do estado.
+- Cabeçalhos de segurança na publicação (CSP com `frame-ancestors`, HSTS, `nosniff`, política de permissões).
+- Relato privado de vulnerabilidades, CodeQL e teste que barra dados pessoais no repositório.
+
+### Adicionado
+- Medidor de armazenamento em Configuração e aviso no cabeçalho a partir de 80% do limite estimado.
+- Versão do aplicativo na ajuda (`?`).
+- Esteira de desenvolvimento ([docs/ESTEIRA.md](docs/ESTEIRA.md)) e publicação na Vercel ([docs/PUBLICACAO.md](docs/PUBLICACAO.md)).
+
+### Corrigido
+- Celular: a aba Entregáveis alargava a página para 2.880 px e os títulos da Hierarquia ficavam ilegíveis.
+- Aviso de "dados alterados em outra aba" aparecia desmontado, com botão cortado.
+- Cabeçalho da tabela de Entregáveis quebrava em duas linhas e o título "Ações" não acompanhava a coluna fixa.
+- Acessibilidade: botões de importar arquivo não recebiam foco pelo teclado; janelas não tinham nome nem prendiam o foco; botões da Hierarquia ficavam dentro de outro controle; relatório sem rótulo.
+- Offline: um ícone ausente recebia a página HTML no lugar.
+
+### Alterado
+- Na Hierarquia, o link do item virou um botão ao lado dos outros.
+
 ## [3.4.0] — 2026-12-22
 
 ### Adicionado

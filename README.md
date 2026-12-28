@@ -1,12 +1,56 @@
-# Controle de Produtividade | Product Owner
+<div align="center">
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
+# 📒 Controle de Produtividade
 
-Diário de horas, entregáveis (Epic → Feature → HU/TS/Bug), dashboard e relatórios para quem trabalha como Product Owner.
-**É um único arquivo `index.html`**: não precisa instalar nada, não precisa de servidor, de conta, de `.exe`, de `.bat` nem de permissão de administrador. Os dados ficam **somente no seu navegador**.
+**Diário de horas, entregáveis e dashboard para quem trabalha como Product Owner.**
+Um único arquivo `index.html`: sem instalação, sem conta, sem servidor. Os dados ficam somente no seu navegador.
 
-> Esta versão evolui o "Controle de Produtividade | Product Owner" original. A análise do que foi encontrado e a comparação com outras ferramentas estão em [docs/ANALISE-CRITICA.md](docs/ANALISE-CRITICA.md).
+<sub>Offline-first time log, deliverables tree and dashboard for Product Owners · one HTML file, no dependencies, no network. Docs in Brazilian Portuguese; <a href="#english-summary">English summary</a> below.</sub>
+
+[![CI](https://github.com/JonathanMar/controle-produtividade-po/actions/workflows/ci.yml/badge.svg)](https://github.com/JonathanMar/controle-produtividade-po/actions/workflows/ci.yml)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
+[![Sem build](https://img.shields.io/badge/frontend-vanilla%20JS%20%C2%B7%20sem%20build-informational.svg)](#desenvolvimento)
+[![Testado com axe: WCAG 2.2 AA](https://img.shields.io/badge/testado%20com%20axe-WCAG%202.2%20AA-informational.svg)](docs/ESTEIRA.md)
+
+[Telas](#como-é) ·
+[Começar](#começar-em-1-minuto) ·
+[Seus dados](#seus-dados) ·
+[Esteira](docs/ESTEIRA.md) ·
+[Publicação](docs/PUBLICACAO.md) ·
+[Contribuir](CONTRIBUTING.md)
+
+<img src="docs/img/telas/dashboard.jpg" alt="Dashboard: 3,5 de 8 horas registradas no dia em uma barra dividida por frente de trabalho, formulários de registro e indicadores de tempo e entregas do período" width="100%">
+
+<sub>Todas as capturas usam os <b>dados de demonstração</b> do aplicativo, que são fictícios.</sub>
+
+</div>
+
+---
+
+## Como é
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/img/telas/entregaveis.jpg"><img src="docs/img/telas/entregaveis.jpg" alt="Tabela de entregáveis com filtros, etiquetas coloridas de tipo e status e botões de ação por linha"></a>
+<b>Entregáveis.</b> Epic, Feature, HU, TS e Bug em uma tabela com teclado de planilha.
+</td>
+<td width="50%" valign="top">
+<a href="docs/img/telas/hierarquia.jpg"><img src="docs/img/telas/hierarquia.jpg" alt="Árvore Epic, Feature e HU com status, itens concluídos e barra de horas realizadas contra planejadas"></a>
+<b>Hierarquia.</b> Horas acumuladas do item, dos filhos e do Diário.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/img/telas/diario-escuro.jpg"><img src="docs/img/telas/diario-escuro.jpg" alt="Diário no tema escuro, com atalhos de atividades, registro rápido de horas, filtros e a tabela de atividades"></a>
+<b>Diário, tema escuro.</b> Atalhos, rotina do dia e colagem direta do Excel.
+</td>
+<td width="50%" valign="top">
+<a href="docs/img/telas/relatorios.jpg"><img src="docs/img/telas/relatorios.jpg" alt="Relatórios com exportação para o Data Studio, horas por semana, horas por tipo e o relatório em texto"></a>
+<b>Relatórios.</b> Status report pronto para copiar e exportação em CSV.
+</td>
+</tr>
+</table>
 
 ## Começar em 1 minuto
 
@@ -14,7 +58,7 @@ Diário de horas, entregáveis (Epic → Feature → HU/TS/Bug), dashboard e rel
 2. Dê dois cliques nele. Abre no Chrome ou no Edge.
 3. Entram dados de demonstração para você explorar. Para começar do zero, apague as linhas de exemplo nas tabelas (selecione, **Delete**; **Ctrl+Z** desfaz) ou, em **Configuração**, use **Importar backup** com um arquivo seu.
 
-Prefere abrir por um endereço da web (e instalar como aplicativo, com abertura offline)? Veja [docs/PUBLICAR-NO-GITHUB.md](docs/PUBLICAR-NO-GITHUB.md): dá para publicar no GitHub Pages só pelo navegador.
+Prefere abrir por um endereço da web, instalar como aplicativo e usar offline? Veja [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
 
 ## O que tem
 
@@ -69,8 +113,8 @@ Ao preencher **H. real. (manual)** numa linha de Entregáveis, essas horas conta
 ## Seus dados
 
 - Ficam no `localStorage` e no `IndexedDB` do navegador, **neste endereço** (por um endereço da web, cada origem tem os seus). **Atenção ao abrir o arquivo direto do disco:** no Chromium, outros arquivos `.html` locais (inclusive cópias antigas deste app) enxergam e podem sobrescrever os mesmos dados. Não abra HTML de origem desconhecida e não mantenha duas versões em uso.
-- Nada é enviado pela rede: a página tem uma política de segurança (CSP) com `connect-src 'none'`, e há um teste automatizado que garante que nenhuma requisição externa é feita.
-- O limite do navegador é de alguns MB; para um diário de PO isso dura anos, mas **faça backup**.
+- Nada é enviado pela rede: a página tem uma política de segurança (CSP) com `connect-src 'none'`, e há um teste automatizado que garante que nenhuma requisição externa é feita. Mesmo aberto pela Vercel, só o aplicativo vem de lá: os registros não saem do seu navegador.
+- O limite do navegador é de cerca de 5 MB. A Configuração mostra quanto já foi usado e o cabeçalho avisa a partir de 80%. **Faça backup.**
 
 ### Backup
 
@@ -118,22 +162,23 @@ Não há etapa de *build*: o aplicativo é o próprio `index.html` (HTML + CSS +
 index.html              o aplicativo
 manifest.webmanifest    PWA
 sw.js                   service worker (abre offline após a primeira visita)
+vercel.json             cabeçalhos de segurança da publicação
 icons/                  ícones do PWA
-tests/                  testes ponta a ponta (Playwright + node:test)
-docs/                   análise crítica, backup, design, publicação
+tests/                  testes ponta a ponta (Playwright, axe e node:test)
+docs/                   esteira, publicação, design, backup e análise crítica
 ```
 
-Rodar os testes (precisa de Node 20+; não precisa de administrador):
+Os testes precisam de Node 20 ou mais novo; o aplicativo, não.
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium
-npm test
+npm run verificar    # formatação + npm audit + testes
 ```
 
-O CI (`.github/workflows/ci.yml`) faz o mesmo a cada *push*/*pull request*.
-
-Contribuições: [CONTRIBUTING.md](CONTRIBUTING.md). Segurança: [SECURITY.md](SECURITY.md). Planos: [ROADMAP.md](ROADMAP.md). Histórico: [CHANGELOG.md](CHANGELOG.md).
+As etapas de design, UX, desenvolvimento, teste, QA, segurança e publicação estão em
+[docs/ESTEIRA.md](docs/ESTEIRA.md). A comparação com Jira, Toggl, Clockify e outras ferramentas está em
+[docs/ANALISE-CRITICA.md](docs/ANALISE-CRITICA.md).
 
 ## Limitações conhecidas
 
@@ -141,6 +186,28 @@ Contribuições: [CONTRIBUTING.md](CONTRIBUTING.md). Segurança: [SECURITY.md](S
 - Os dados são **por navegador e por endereço**; limpar os dados do site apaga tudo (por isso os backups).
 - A pasta de backup não funciona em Firefox/Safari, e o Chrome/Edge recusam algumas pastas sensíveis (veja [docs/BACKUP.md](docs/BACKUP.md)).
 
+## Contribuir
+
+Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDUCT.md). Falhas de segurança:
+[SECURITY.md](SECURITY.md). Planos: [ROADMAP.md](ROADMAP.md). Histórico: [CHANGELOG.md](CHANGELOG.md).
+
 ## Licença
 
-[MIT](LICENSE).
+[MIT](LICENSE). Se o projeto for útil, cite-o pelo botão "Cite this repository" ([CITATION.cff](CITATION.cff)).
+
+---
+
+<a id="english-summary"></a>
+<details>
+<summary><b>English summary</b></summary>
+
+**Controle de Produtividade** is a single-file web app for Product Owners. It links a daily time log to deliverables
+(Epic → Feature → User Story) and rolls hours up the tree, with a dashboard, status reports, CSV export and
+spreadsheet-like keyboard editing. It has no dependencies and no build step, works offline and stores everything in the
+browser: a strict Content Security Policy blocks network requests. Backups go to a local folder, internal restore
+points or a JSON file.
+
+Quick start: download `index.html` and open it in Chrome or Edge. Tests run on Chromium with Playwright, axe and
+`node:test`. Documentation and UI are in Brazilian Portuguese.
+
+</details>
