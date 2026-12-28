@@ -50,8 +50,14 @@ do banco, não contra quem controla a conta da Vercel. Proteja também essa cont
 
 ## Como sai no ar
 
-- **Pull request** gera uma prévia com endereço próprio, usada no QA.
-- **Merge na `main`** publica em produção. A `main` só aceita pull request com o CI verde.
+Endereço: <https://controle-produtividade-po.vercel.app>. Hoje a publicação é manual, com a `main` atualizada:
+
+- **Prévia:** `npx vercel deploy`. Endereço próprio, visível só para quem está no time da Vercel.
+- **Produção:** `npx vercel deploy --prod`.
+
+Para publicar sozinho a cada merge, instale o [aplicativo da Vercel no GitHub](https://github.com/apps/vercel/installations/new),
+libere este repositório e rode `npx vercel git connect`.
+
 - Os cabeçalhos de segurança ficam em [`vercel.json`](../vercel.json).
 
 ## Levar o que você já tem
