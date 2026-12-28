@@ -23,8 +23,7 @@ async function contar(chave, segundos) {
   const db = banco();
   if (!db) return local;
   try {
-    const lua = "local n=redis.call('INCR',KEYS[1]) if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end return n";
-    return Math.max(local, await db("EVAL", lua, 1, "po:" + chave, segundos));
+    return Math.max(local, await db.contar(chave, segundos));
   } catch (e) {
     console.error(e.message);
     return local;
@@ -32,7 +31,9 @@ async function contar(chave, segundos) {
 }
 async function esquecer(chave) {
   memoria.delete(chave);
-  await banco()?.("DEL", "po:" + chave).catch((e) => console.error(e.message));
+  await banco()
+    ?.esquecer(chave)
+    .catch((e) => console.error(e.message));
 }
 
 export default {

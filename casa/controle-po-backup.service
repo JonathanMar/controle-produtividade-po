@@ -1,0 +1,24 @@
+[Unit]
+Description=Backup cifrado do Controle de Produtividade
+
+[Service]
+Type=oneshot
+ExecStart=/opt/controle-po/node/bin/node /opt/controle-po/app/casa/backup.mjs
+EnvironmentFile=/etc/controle-po/env
+Environment=PASTA_DADOS=/var/lib/private/controle-po PASTA_BACKUP=/var/backups/controle-po
+# roda à parte do servidor: quem invadir o servidor não consegue apagar os backups
+ProtectSystem=strict
+ReadWritePaths=/var/backups/controle-po
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM

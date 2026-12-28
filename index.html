@@ -2695,7 +2695,7 @@
       const KEY = DEMO ? "po-demo" : "po-controle-v2",
         OLD_KEY = DEMO ? "po-demo" : "po-controle-v1",
         THEME_KEY = "po-tema",
-        APP_VERSION = "3.8.0",
+        APP_VERSION = "3.9.0",
         BASE_TITLE = document.title;
 
       const FR = [
@@ -3728,8 +3728,8 @@
         subUpd();
       }
 
-      /* ---------- Nuvem (só no endereço publicado, depois do login) ----------
-         O navegador continua sendo a cópia de trabalho; a nuvem guarda a última versão enviada. Cada versão tem um
+      /* ---------- Servidor (só no endereço publicado, depois do login) ----------
+         O navegador continua sendo a cópia de trabalho; o servidor guarda a última versão enviada. Cada versão tem um
          número: se outro computador gravou antes, o servidor recusa e a pessoa escolhe qual versão fica. */
       const NV_KEY = "po-nuvem",
         LOGADO = !DEMO && /(^|; )logado=1/.test(document.cookie);
@@ -3766,9 +3766,9 @@
         NV.t = setTimeout(nvSync, 2500);
       }
       const nvPede = (op) => fetch("/api/dados", { cache: "no-store", redirect: "error", ...op });
-      /** Troca os dados da tela pelos da nuvem, com ponto de restauração antes. */
+      /** Troca os dados da tela pelos do servidor, com ponto de restauração antes. */
       async function nvAplica(r) {
-        if (S.diario.length + S.ent.length && !S.demo) await snapPut("Antes de receber da nuvem", "p");
+        if (S.diario.length + S.ent.length && !S.demo) await snapPut("Antes de receber do servidor", "p");
         const keep = { ab: S.ab, tm: S.tm };
         S = JSON.parse(JSON.stringify(r.dados));
         S.ab = keep.ab;
@@ -3787,7 +3787,7 @@
         new Promise((ok) => {
           let v = null;
           const m = modal(
-            `<h3>Duas versões dos seus registros</h3><p>Os registros deste navegador e os da nuvem mudaram separadamente. Qual deve ficar? A outra vira um ponto de restauração em Configuração.</p><div class="tools"><button class="b" type="button" data-v="nuvem">Ficar com a da nuvem</button><button class="g" type="button" data-v="aqui">Ficar com a deste navegador</button></div>`,
+            `<h3>Duas versões dos seus registros</h3><p>Os registros deste navegador e os do servidor mudaram separadamente. Qual deve ficar? A outra vira um ponto de restauração em Configuração.</p><div class="tools"><button class="b" type="button" data-v="nuvem">Ficar com a do servidor</button><button class="g" type="button" data-v="aqui">Ficar com a deste navegador</button></div>`,
             () => ok(v),
           );
           m.el.querySelectorAll("[data-v]").forEach(
@@ -3801,7 +3801,7 @@
       const nvOcupada = () =>
         !!document.querySelector(".mdl") ||
         !!(document.activeElement && document.activeElement.matches("input,textarea"));
-      /** Busca a versão da nuvem, resolve a diferença e envia o que estiver pendente. */
+      /** Busca a versão do servidor, resolve a diferença e envia o que estiver pendente. */
       async function nvSync() {
         if (!LOGADO || NV.desligada || NV.busy || STALE || BROKEN !== null) return;
         NV.busy = true;
@@ -3824,7 +3824,7 @@
               if (!v) return nvDiz("conflito");
               if (v == "nuvem") await nvAplica(r);
               else {
-                await snapPutTexto("Versão da nuvem substituída", r.dados);
+                await snapPutTexto("Versão do servidor substituída", r.dados);
                 NV.rev = r.rev;
                 NV.sujo = true;
               }
@@ -3862,13 +3862,13 @@
         }
       }
       const NV_TXT = {
-        ok: "Registros sincronizados com a nuvem. ",
-        espera: "Alterações salvas aqui; sincronizando com a nuvem… ",
-        envia: "Alterações salvas aqui; sincronizando com a nuvem… ",
-        off: "Salvo neste navegador. Sem contato com a nuvem: envio de novo em instantes. ",
+        ok: "Registros sincronizados com o servidor. ",
+        espera: "Alterações salvas aqui; sincronizando com o servidor… ",
+        envia: "Alterações salvas aqui; sincronizando com o servidor… ",
+        off: "Salvo neste navegador. Sem contato com o servidor: envio de novo em instantes. ",
         sessao: "Salvo neste navegador. A sessão venceu: entre de novo para sincronizar. ",
-        conflito: "Salvo neste navegador. Há outra versão na nuvem: recarregue a página para escolher. ",
-        tamanho: "Salvo neste navegador. Os registros passaram do limite da nuvem (4 MB): remova os antigos. ",
+        conflito: "Salvo neste navegador. Há outra versão no servidor: recarregue a página para escolher. ",
+        tamanho: "Salvo neste navegador. Os registros passaram do limite do servidor (4 MB): remova os antigos. ",
       };
       function nvInicia() {
         if (!LOGADO) return;
@@ -3887,12 +3887,12 @@
         document.addEventListener("visibilitychange", nvSync);
         setInterval(() => (NV.st == "off" || NV.sujo) && nvSync(), 60e3);
       }
-      /** Com tudo na nuvem, oferece limpar este navegador ao sair (computador compartilhado). */
+      /** Com tudo no servidor, oferece limpar este navegador ao sair (computador compartilhado). */
       function nvSair(e) {
         if (!NV.on || NV.st != "ok" || NV.sujo) return;
         e.preventDefault();
         const m = modal(
-          `<h3>Sair</h3><p>Seus registros estão na nuvem. Em computador compartilhado, apague a cópia deste navegador, inclusive os pontos de restauração.</p><div class="tools"><button class="b" type="button" data-v="limpa">Apagar daqui e sair</button><button class="g" type="button" data-v="sai">Só sair</button></div>`,
+          `<h3>Sair</h3><p>Seus registros estão no servidor. Em computador compartilhado, apague a cópia deste navegador, inclusive os pontos de restauração.</p><div class="tools"><button class="b" type="button" data-v="limpa">Apagar daqui e sair</button><button class="g" type="button" data-v="sai">Só sair</button></div>`,
         );
         m.el.querySelector("[data-v=sai]").onclick = () => (location.href = "/sair");
         m.el.querySelector("[data-v=limpa]").onclick = async () => {
@@ -6993,7 +6993,7 @@
       function abBox() {
         const a = ab(),
           sup = !!window.showDirectoryPicker;
-        return `<div class="box" style="margin-bottom:12px"><h3>Backup automático em pastas</h3><p class="note" style="margin-top:0">Grava um arquivo por dia (<code>backup-produtividade-AAAA-MM-DD.json</code>) em cada pasta escolhida, a partir do horário abaixo. Só roda com esta página aberta (pode ficar em segundo plano); se estiver fechada no horário, o backup é feito ao abrir depois dele. Use uma pasta sincronizada (OneDrive, Google Drive) para ter cópia na nuvem. <b>Não precisa de administrador nem de programas extras.</b>${sup ? "" : " <b>Este navegador não permite escolher pastas: use Chrome ou Edge, ou o botão “Exportar backup (JSON)”.</b>"}</p>
+        return `<div class="box" style="margin-bottom:12px"><h3>Backup automático em pastas</h3><p class="note" style="margin-top:0">Grava um arquivo por dia (<code>backup-produtividade-AAAA-MM-DD.json</code>) em cada pasta escolhida, a partir do horário abaixo. Só roda com esta página aberta (pode ficar em segundo plano); se estiver fechada no horário, o backup é feito ao abrir depois dele. Use uma pasta sincronizada (OneDrive, Google Drive) para ter cópia no servidor. <b>Não precisa de administrador nem de programas extras.</b>${sup ? "" : " <b>Este navegador não permite escolher pastas: use Chrome ou Edge, ou o botão “Exportar backup (JSON)”.</b>"}</p>
  <div class="tools"><label><input type="checkbox" ${a.on ? "checked" : ""} onchange="ab().on=this.checked;save();abTick()"> Ativar</label><label>Horário <input type="time" value="${esc(a.t)}" aria-label="Horário do backup" onchange="ab().t=this.value||'16:40';save();draw()"></label><label title="0 = nunca apagar. Só apaga arquivos com o nome backup-produtividade-AAAA-MM-DD.json">Manter últimos <input type="number" min="0" max="999" value="${a.keep}" style="width:64px" aria-label="Quantidade de arquivos a manter (0 = todos)" onchange="ab().keep=+this.value||0;save();draw()"> arquivos <span class="note">(0 = todos)</span></label><button class="g" onclick="abAdd()"${sup ? "" : " disabled"}>+ Adicionar pasta</button><button class="b" onclick="abRun(true)">Salvar agora</button></div>
  ${a.dirs.length ? a.dirs.map((d, i) => `<div class="abd"><div class="abh"><span aria-hidden="true">${ic("folder")}</span> <b>${esc(d.n)}</b>${d.sub ? ` <span class="note">/ ${esc(d.sub)}</span>` : ""} <span class="${d.ok === false ? "abe" : d.ok ? "abo" : "note"}">${d.ok === false ? "⚠ falhou" : d.ok ? "✓ funcionando" + (d.last ? " · último: " + esc(d.last) : "") : "ainda não testada"}</span></div>${d.ok === false && d.err ? `<div class="note abe">${esc(d.err)}</div>` : ""}<div class="tools" style="margin:6px 0 0"><label>Subpasta dentro dela (opcional) <input class="sr" style="min-width:200px" placeholder="ex.: Equipe/PO/Backups" value="${esc(d.sub)}" aria-label="Subpasta de destino (criada automaticamente)" onchange="abSub(${i},this.value)"></label><button class="g" onclick="abTest(${i})">Testar / liberar</button><button class="g" onclick="abRestore(${i})">Restaurar daqui…</button><button class="g" onclick="abDel(${i})" aria-label="Remover pasta ${esc(d.n)}">× Remover</button></div></div>`).join("") : `<p class="note">Nenhuma pasta escolhida.</p>`}
  <p class="note" id="ab-st">${a.last ? "Último backup automático: " + esc(a.last) + "." : "Nenhum backup automático feito ainda."}</p>

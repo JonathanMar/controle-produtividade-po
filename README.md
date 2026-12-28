@@ -58,7 +58,7 @@ Um único arquivo `index.html`: sem instalação, sem conta, sem servidor. Os da
 2. Dê dois cliques nele. Abre no Chrome ou no Edge.
 3. Entram dados de demonstração para você explorar. Para começar do zero, apague as linhas de exemplo nas tabelas (selecione, **Delete**; **Ctrl+Z** desfaz) ou, em **Configuração**, use **Importar backup** com um arquivo seu.
 
-Prefere abrir por um endereço da web, instalar como aplicativo e usar offline? Veja [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
+Prefere abrir por um endereço da web, instalar como aplicativo e usar offline? Veja [docs/PUBLICACAO.md](docs/PUBLICACAO.md). Também dá para hospedar em casa, sem banco de terceiros: [docs/SERVIDOR-DE-CASA.md](docs/SERVIDOR-DE-CASA.md).
 
 ## O que tem
 
@@ -164,6 +164,7 @@ index.html              o aplicativo
 manifest.webmanifest    PWA
 sw.js                   service worker (abre offline após a primeira visita)
 entrar.html             tela de login do endereço publicado (com acesso à demo)
+casa/                   servidor no próprio computador: instalador, serviço e backup cifrado
 middleware.ts, api/, servidor/   login em duas etapas e sincronização na Vercel
 scripts/gerar_senha.py  gera as variáveis do login
 vercel.json             rotas e cabeçalhos de segurança da publicação
