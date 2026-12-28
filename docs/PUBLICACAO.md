@@ -9,7 +9,22 @@ resto). O banco é opcional: sem ele, os registros ficam só no navegador.
 | `/entrar` | todos | Tela de login, com o botão **Ver demo sem login** |
 | `/demo` | todos | O aplicativo com dados fictícios; nada é salvo |
 
-## Configurar o login
+## Login com senha temporária
+
+Com o banco ligado (veja [Ligar a sincronização](#ligar-a-sincronização)), bastam três variáveis em *Production*:
+`LOGIN_USUARIO`, `LOGIN_SENHA_HASH` (o hash de uma senha temporária) e `SESSAO_SEGREDO`. **Não** cadastre
+`LOGIN_TOTP_SEGREDO`.
+
+1. Entre com o usuário e a senha temporária, com o campo do código em branco.
+2. Crie a senha definitiva e cadastre a chave mostrada no Google Authenticator.
+3. A temporária deixa de valer. A senha definitiva (hash) e a chave do autenticador ficam cifradas no banco.
+
+**Esqueceu a senha ou perdeu o celular?** Troque `LOGIN_SENHA_HASH` pelo hash de outra senha temporária e publique de
+novo: o primeiro acesso recomeça e as sessões abertas caem. Não troque a `CHAVE_DADOS`, se ela existir.
+
+A sincronização dos registros é separada: só liga quando `CHAVE_DADOS` também estiver cadastrada.
+
+## Configurar o login pelas variáveis
 
 1. No computador, rode `python3 scripts/gerar_senha.py`. Ele pede a senha (mínimo de 12 caracteres), mostra a chave
    para cadastrar no Google Authenticator e confere um código antes de continuar.

@@ -16,6 +16,7 @@ async function vercelLocal() {
   const porta = (await import("../servidor/porta.mjs")).default;
   const api = {
     "/api/entrar": (await import("../api/entrar.mjs")).default,
+    "/api/primeiro-acesso": (await import("../api/primeiro-acesso.mjs")).default,
     "/api/dados": (await import("../api/dados.mjs")).default,
     "/api/sair": (await import("../api/sair.mjs")).default,
   };
@@ -39,7 +40,7 @@ async function vercelLocal() {
     // atalho só deste servidor de teste: entra sem gastar um código do autenticador
     if (p === "/teste-entrar") return envia(s.irPara("/", s.cookies(s.criarSessao(s.configuracao()))));
     if (p === "/" || p === "/index.html") {
-      const r = porta(pedido);
+      const r = await porta(pedido);
       if (!r.headers.has("x-middleware-next")) return envia(r);
     }
     p = VERCEL.rewrites.find((r) => r.source === p)?.destination || p;
@@ -56,10 +57,12 @@ async function vercelLocal() {
 }
 
 /* Redis de mentira: só os comandos que o servidor usa. */
-const redis = { h: {}, n: {} };
+const redis = { h: {}, n: {}, s: {} };
 async function redisLocal() {
   const cmd = {
     HMGET: ([k, ...f]) => f.map((x) => redis.h[k]?.[x] ?? null),
+    GET: ([k]) => redis.s[k] ?? null,
+    SET: ([k, v, nx]) => (nx === "NX" && k in redis.s ? null : ((redis.s[k] = v), "OK")),
     DEL: ([k]) => (delete redis.n[k], 1),
     EVAL: ([lua, , k, a, b]) => {
       if (lua.includes("INCR")) return (redis.n[k] = (redis.n[k] || 0) + 1);
@@ -346,5 +349,76 @@ test("api/dados: exige sessão, mesma origem, formato válido e versão atual", 
     assert.equal((await fetch(V.base + "/api/dados", { headers: { cookie } })).status, 501);
   } finally {
     process.env.CHAVE_DADOS = k;
+  }
+});
+
+test("primeiro acesso: a senha temporária só serve para criar a definitiva e o autenticador", async () => {
+  const t = await import("../servidor/totp.mjs");
+  const nova = "minha senha definitiva";
+  delete process.env.LOGIN_TOTP_SEGREDO;
+  redis.s = {};
+  redis.n = {};
+  const ctx = await B.newContext({ viewport: { width: 390, height: 800 } });
+  try {
+    const p = await ctx.newPage();
+    await p.goto(V.base + "/primeiro-acesso");
+    assert.equal(new URL(p.url()).pathname, "/entrar", "sem a senha temporária não abre");
+    const temporaria = async () => {
+      await p.fill("[name=usuario]", "po");
+      await p.fill("[name=senha]", SENHA);
+      await p.click("button");
+    };
+    await temporaria();
+    assert.equal(new URL(p.url()).pathname, "/primeiro-acesso");
+    await p.evaluate(fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"));
+    assert.deepEqual(await p.evaluate(async () => (await axe.run()).violations.map((v) => v.id)), []);
+    assert.ok((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390);
+    const bilhete = (await ctx.cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
+    // o bilhete não vale como sessão
+    for (const u of ["/", "/api/dados"])
+      assert.notEqual((await fetch(V.base + u, { headers: { cookie: bilhete }, redirect: "manual" })).status, 200);
+
+    const chave = (await p.locator(".chave").innerText()).replace(/\s/g, "");
+    assert.match(chave, /^[A-Z2-7]{32}$/);
+    const salva = async (senha, repete, codigo) => {
+      await p.fill("[name=senha]", senha);
+      await p.fill("[name=repete]", repete);
+      await p.fill("[name=codigo]", codigo);
+      await p.click("button");
+    };
+    const agora = () => t.codigo(chave, t.passoDe());
+    await salva(SENHA, SENHA, agora());
+    assert.match(p.url(), /#senha$/, "não aceita repetir a temporária");
+    await salva(nova, nova + "x", agora());
+    assert.match(p.url(), /#senha$/);
+    await salva(nova, nova, t.codigo(chave, t.passoDe() + 50));
+    assert.match(p.url(), /#codigo$/);
+    assert.deepEqual(redis.s, {}, "nada gravado antes de tudo conferir");
+    await salva(nova, nova, agora());
+    assert.equal(new URL(p.url()).pathname, "/");
+    assert.ok(await p.locator("#sair").isVisible());
+    assert.doesNotMatch(JSON.stringify(redis.s), new RegExp(chave));
+
+    const vai = async (d) => (await post(d, { "x-real-ip": "203.0.113.20" })).headers.get("location");
+    assert.match(await vai({ usuario: "po", senha: SENHA }), /#erro/, "temporária morta");
+    assert.match(await vai({ usuario: "po", senha: nova }), /#erro/, "definitiva exige código");
+    assert.equal(await vai({ usuario: "po", senha: nova, codigo: t.codigo(chave, t.passoDe() + 1) }), "/");
+    const velho = await fetch(V.base + "/primeiro-acesso", { headers: { cookie: bilhete }, redirect: "manual" });
+    assert.match(velho.headers.get("location"), /entrar/, "bilhete não serve de novo");
+
+    // banco fora do ar: ninguém entra
+    const url = process.env.KV_REST_API_URL;
+    process.env.KV_REST_API_URL = "http://localhost:1";
+    try {
+      const cookie = (await ctx.cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
+      const r = await fetch(V.base + "/", { headers: { cookie }, redirect: "manual" });
+      assert.match(r.headers.get("location"), /#fora/);
+      assert.match(await vai({ usuario: "po", senha: SENHA }), /#fora/);
+    } finally {
+      process.env.KV_REST_API_URL = url;
+    }
+  } finally {
+    process.env.LOGIN_TOTP_SEGREDO = TOTP;
+    await ctx.close();
   }
 });

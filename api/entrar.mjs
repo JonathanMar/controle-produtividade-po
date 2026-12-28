@@ -1,5 +1,6 @@
 import { banco } from "../servidor/banco.mjs";
-import { configuracao, cookies, credencialValida, criarSessao, irPara, mesmoSite } from "../servidor/sessao.mjs";
+import { conta, cookieBilhete } from "../servidor/conta.mjs";
+import { cookies, credencialValida, criarSessao, irPara, mesmoSite } from "../servidor/sessao.mjs";
 import { conferir } from "../servidor/totp.mjs";
 
 /* Freio de tentativas e bloqueio de código já usado. Com o banco ligado valem para todas as instâncias da função;
@@ -38,7 +39,13 @@ export default {
   async fetch(request) {
     if (request.method !== "POST") return irPara("/entrar");
     if (!mesmoSite(request)) return new Response("Recusado", { status: 403 });
-    const c = configuracao();
+    let c;
+    try {
+      c = await conta();
+    } catch (e) {
+      console.error(e.message);
+      return irPara("/entrar#fora");
+    }
     if (!c) return irPara("/entrar#config");
 
     // conta antes de conferir, para pedidos simultâneos não passarem juntos
@@ -48,10 +55,15 @@ export default {
     if (+(request.headers.get("content-length") || 0) > 4096) return irPara("/entrar#erro");
     const d = new URLSearchParams((await request.text()).slice(0, 4096));
     const senhaOk = await credencialValida(c, d.get("usuario") || "", d.get("senha") || "");
+    if (c.temporaria) {
+      if (!senhaOk) return irPara("/entrar#erro");
+      await esquecer(tentativas);
+      return irPara("/primeiro-acesso", [cookieBilhete(c)]);
+    }
     const passo = conferir(c.totp, d.get("codigo") || "");
     // a mensagem é uma só: não revela qual dos três está errado
     if (!senhaOk || passo === null) return irPara("/entrar#erro");
-    if ((await contar("codigo:" + passo, 120)) > 1) return irPara("/entrar#usado");
+    if ((await contar(`codigo:${c.sal.slice(0, 8)}:${passo}`, 120)) > 1) return irPara("/entrar#usado");
     await esquecer(tentativas);
     return irPara("/", cookies(criarSessao(c)));
   },

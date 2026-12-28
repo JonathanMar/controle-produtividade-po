@@ -1,6 +1,5 @@
-/* Login de uma pessoa só, sem banco: a senha existe apenas como hash em variável de ambiente e a sessão é um cookie
-   assinado. Sem as variáveis configuradas ninguém entra (falha fechada). */
-import { createHmac, scrypt, timingSafeEqual } from "node:crypto";
+/* Login de uma pessoa só: a senha existe apenas como hash e a sessão é um cookie assinado. Sem as variáveis configuradas ninguém entra (falha fechada). */
+import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
 export const COOKIE = "__Host-sessao";
@@ -12,7 +11,8 @@ export function configuracao(env = process.env) {
   const [, sal, hash] = /^([0-9a-f]{32}):([0-9a-f]{128})$/.exec((env.LOGIN_SENHA_HASH || "").trim()) || [];
   const segredo = (env.SESSAO_SEGREDO || "").trim();
   const totp = (env.LOGIN_TOTP_SEGREDO || "").trim();
-  const completo = usuario && hash && /^[A-Z2-7]{32}$/.test(totp) && segredo.length >= 32;
+  // sem LOGIN_TOTP_SEGREDO a senha é temporária (ver conta.mjs)
+  const completo = usuario && hash && /^([A-Z2-7]{32})?$/.test(totp) && segredo.length >= 32;
   return completo ? { usuario, sal, hash, totp, segredo } : null;
 }
 
@@ -22,6 +22,12 @@ const assinar = (c, texto) =>
   createHmac("sha256", c.segredo + c.hash + c.totp)
     .update(texto)
     .digest();
+
+export async function gerarHash(senha) {
+  const sal = randomBytes(16);
+  const hash = await derivar(String(senha).normalize("NFKC"), sal, 64);
+  return { sal: sal.toString("hex"), hash: hash.toString("hex") };
+}
 
 export async function credencialValida(c, usuario, senha) {
   const calc = await derivar(String(senha).normalize("NFKC"), Buffer.from(c.sal, "hex"), 64);
@@ -38,7 +44,7 @@ export function criarSessao(c, agora = Date.now()) {
 export function sessaoValida(c, cabecalhoCookie, agora = Date.now()) {
   const par = (cabecalhoCookie || "").split(/;\s*/).find((x) => x.startsWith(COOKIE + "="));
   const [, exp, ass] = /^(\d{13})\.([\w-]{43})$/.exec(par ? par.slice(COOKIE.length + 1) : "") || [];
-  return !!c && !!exp && +exp > agora && iguais(Buffer.from(ass, "base64url"), assinar(c, "sessao:" + exp));
+  return !!c?.totp && !!exp && +exp > agora && iguais(Buffer.from(ass, "base64url"), assinar(c, "sessao:" + exp));
 }
 
 /** Cookies de entrada (com token) ou de saída (sem token). "logado" só avisa a página para mostrar o botão Sair. */

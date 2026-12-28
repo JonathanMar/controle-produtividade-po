@@ -67,6 +67,16 @@
     {
       "source": "/sair",
       "destination": "/api/sair"
+    },
+    {
+      "source": "/primeiro-acesso",
+      "destination": "/api/primeiro-acesso"
     }
-  ]
+  ],
+  "functions": {
+    "api/primeiro-acesso.mjs": {
+      "includeFiles": "entrar.html"
+    }
+  },
+  "regions": ["gru1"]
 }

@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.8.0] — 2026-12-28
+
+### Adicionado
+- Primeiro acesso com senha temporária: a pessoa cria a própria senha e cadastra o Google Authenticator pela tela, e a temporária deixa de valer. Precisa do banco ligado.
+
 ## [3.7.1] — 2026-12-28
 
 ### Corrigido
