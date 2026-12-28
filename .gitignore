@@ -1,0 +1,14 @@
+# dependências e resultados de teste
+node_modules/
+test-results/
+playwright-report/
+
+# dados pessoais: nunca versionar
+backup-produtividade-*.json
+ajustes-pessoais*.json
+ajustes-produtividade*.json
+
+# sistema / editor
+.DS_Store
+Thumbs.db
+*.log

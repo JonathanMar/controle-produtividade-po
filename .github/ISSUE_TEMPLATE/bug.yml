@@ -1,0 +1,47 @@
+name: Problema (bug)
+description: Algo não funciona como o esperado
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Não cole dados pessoais ou da sua empresa** (nomes de projetos, links internos, backups). Descreva com exemplos genéricos.
+  - type: textarea
+    id: o-que-aconteceu
+    attributes:
+      label: O que aconteceu?
+      description: E o que você esperava que acontecesse.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir a aba Diário
+        2. Selecionar uma célula e colar…
+    validations:
+      required: true
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador e versão
+      placeholder: Chrome 140, Edge 140…
+    validations:
+      required: true
+  - type: dropdown
+    id: como-abre
+    attributes:
+      label: Como você abre o aplicativo?
+      options:
+        - Arquivo local (dois cliques no index.html)
+        - GitHub Pages ou outro endereço https://
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: erro
+    attributes:
+      label: Mensagem de erro (se houver)
+      description: "Em problemas de backup, copie o texto completo, inclusive o nome do erro entre colchetes (ex.: [SecurityError])."
+      render: text

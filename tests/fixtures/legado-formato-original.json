@@ -1,0 +1,456 @@
+{
+  "diario": [
+    {
+      "data": "2026-03-02",
+      "frente": "Reuniões & comunicação",
+      "tipo": "Reunião",
+      "atividade": "Reunião diária da equipe (exemplo).",
+      "link": "",
+      "entId": "",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 0.5,
+      "hReal": 0.5,
+      "bloqueio": "",
+      "eu": ""
+    },
+    {
+      "data": "2026-03-03",
+      "frente": "Reuniões & comunicação",
+      "tipo": "Reunião",
+      "atividade": "Reunião diária da equipe (exemplo).",
+      "link": "",
+      "entId": "",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 0.5,
+      "hReal": 0.5,
+      "bloqueio": "",
+      "eu": ""
+    },
+    {
+      "data": "2026-03-04",
+      "frente": "Reuniões & comunicação",
+      "tipo": "Reunião",
+      "atividade": "Reunião diária da equipe (exemplo).",
+      "link": "",
+      "entId": "",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 0.5,
+      "hReal": 0.5,
+      "bloqueio": "",
+      "eu": ""
+    },
+    {
+      "data": "2026-03-05",
+      "frente": "Reuniões & comunicação",
+      "tipo": "Reunião",
+      "atividade": "Reunião diária da equipe (exemplo).",
+      "link": "",
+      "entId": "",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 0.5,
+      "hReal": 0.5,
+      "bloqueio": "",
+      "eu": ""
+    },
+    {
+      "data": "2026-03-06",
+      "frente": "Reuniões & comunicação",
+      "tipo": "Reunião",
+      "atividade": "Reunião diária da equipe (exemplo).",
+      "link": "",
+      "entId": "",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 0.5,
+      "hReal": 0.5,
+      "bloqueio": "",
+      "eu": ""
+    },
+    {
+      "data": "2026-03-02",
+      "frente": "Backlog & priorização",
+      "tipo": "Refinamento",
+      "atividade": "Refinamento da HU 111 com o time.",
+      "link": "",
+      "entId": "111",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 1.5,
+      "hReal": 1.5,
+      "bloqueio": "",
+      "eu": "u_hu1"
+    },
+    {
+      "data": "2026-03-03",
+      "frente": "Backlog & priorização",
+      "tipo": "Atividade",
+      "atividade": "Escrever critérios de aceite da HU 112.",
+      "link": "",
+      "entId": "112",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 2,
+      "hReal": 2,
+      "bloqueio": "",
+      "eu": "u_hu2"
+    },
+    {
+      "data": "2026-03-04",
+      "frente": "Discovery & pesquisa",
+      "tipo": "Discovery",
+      "atividade": "Spike de biblioteca de máscara (TS 120).",
+      "link": "",
+      "entId": "120",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 2,
+      "hReal": 2,
+      "bloqueio": "",
+      "eu": "u_ts1"
+    },
+    {
+      "data": "2026-03-05",
+      "frente": "Delivery & acompanhamento",
+      "tipo": "Atividade",
+      "atividade": "Acompanhar desenvolvimento da HU 112.",
+      "link": "",
+      "entId": "112",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 1,
+      "hReal": 1,
+      "bloqueio": "",
+      "eu": "u_hu2"
+    },
+    {
+      "data": "2026-03-05",
+      "frente": "Imprevistos",
+      "tipo": "Imprevisto",
+      "atividade": "Incidente em produção: apoio ao suporte.",
+      "link": "",
+      "entId": "",
+      "prioridade": "Média",
+      "planejada": "Não",
+      "hPlan": 1.25,
+      "hReal": 1.25,
+      "bloqueio": "",
+      "eu": ""
+    },
+    {
+      "data": "2026-03-06",
+      "frente": "Stakeholders & alinhamento",
+      "tipo": "Reunião",
+      "atividade": "Alinhamento com a área de negócio.",
+      "link": "",
+      "entId": "",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 1,
+      "hReal": 1,
+      "bloqueio": "",
+      "eu": ""
+    },
+    {
+      "data": "2026-03-06",
+      "frente": "Dados & métricas",
+      "tipo": "Atividade",
+      "atividade": "Levantar métricas de abandono do cadastro.",
+      "link": "",
+      "entId": "110",
+      "prioridade": "Média",
+      "planejada": "Sim",
+      "hPlan": 1.5,
+      "hReal": 1.5,
+      "bloqueio": "",
+      "eu": "u_feat1"
+    }
+  ],
+  "ent": [
+    {
+      "id": "100",
+      "tipo": "Epic",
+      "status": "Em andamento",
+      "titulo": "Epic 100 — Portal do cliente",
+      "doc": "",
+      "produto": "Produto Exemplo",
+      "frente": "Backlog & priorização",
+      "prioridade": "Média",
+      "inicio": "2026-03-02",
+      "prazo": "",
+      "conclusao": "",
+      "hPlan": 0,
+      "hReal": 0,
+      "bloqueio": "",
+      "obs": "",
+      "uid": "u_epic1",
+      "pai": "",
+      "epic": "",
+      "feat": ""
+    },
+    {
+      "id": "110",
+      "tipo": "Feature",
+      "status": "Em andamento",
+      "titulo": "Feature 110 — Cadastro simplificado",
+      "doc": "",
+      "produto": "Produto Exemplo",
+      "frente": "Backlog & priorização",
+      "prioridade": "Média",
+      "inicio": "2026-03-02",
+      "prazo": "",
+      "conclusao": "",
+      "hPlan": 0,
+      "hReal": 0,
+      "bloqueio": "",
+      "obs": "",
+      "uid": "u_feat1",
+      "pai": "u_epic1",
+      "epic": "u_epic1",
+      "feat": ""
+    },
+    {
+      "id": "111",
+      "tipo": "HU",
+      "status": "Concluído",
+      "titulo": "HU 111 — Validar CPF no cadastro",
+      "doc": "",
+      "produto": "Produto Exemplo",
+      "frente": "Backlog & priorização",
+      "prioridade": "Média",
+      "inicio": "2026-03-02",
+      "prazo": "",
+      "conclusao": "2026-03-10",
+      "hPlan": 6,
+      "hReal": 5.5,
+      "bloqueio": "",
+      "obs": "",
+      "uid": "u_hu1",
+      "pai": "u_feat1",
+      "epic": "u_epic1",
+      "feat": "u_feat1"
+    },
+    {
+      "id": "112",
+      "tipo": "HU",
+      "status": "Em Desenvolvimento",
+      "titulo": "HU 112 — Mensagem de erro amigável",
+      "doc": "",
+      "produto": "Produto Exemplo",
+      "frente": "Backlog & priorização",
+      "prioridade": "Média",
+      "inicio": "2026-03-02",
+      "prazo": "",
+      "conclusao": "",
+      "hPlan": 4,
+      "hReal": 2.5,
+      "bloqueio": "",
+      "obs": "",
+      "uid": "u_hu2",
+      "pai": "u_feat1",
+      "epic": "u_epic1",
+      "feat": "u_feat1"
+    },
+    {
+      "id": "113",
+      "tipo": "HU",
+      "status": "A fazer",
+      "titulo": "HU 113 — Reenviar e-mail de confirmação",
+      "doc": "",
+      "produto": "Produto Exemplo",
+      "frente": "Backlog & priorização",
+      "prioridade": "Média",
+      "inicio": "2026-03-02",
+      "prazo": "",
+      "conclusao": "",
+      "hPlan": 3,
+      "hReal": 0,
+      "bloqueio": "",
+      "obs": "",
+      "uid": "u_hu3",
+      "pai": "u_feat1",
+      "epic": "u_epic1",
+      "feat": "u_feat1"
+    },
+    {
+      "id": "120",
+      "tipo": "TS",
+      "status": "Concluído",
+      "titulo": "TS 120 — Spike: biblioteca de máscara de campos",
+      "doc": "",
+      "produto": "Produto Exemplo",
+      "frente": "Backlog & priorização",
+      "prioridade": "Média",
+      "inicio": "2026-03-02",
+      "prazo": "",
+      "conclusao": "2026-03-06",
+      "hPlan": 2,
+      "hReal": 2,
+      "bloqueio": "",
+      "obs": "",
+      "uid": "u_ts1",
+      "pai": "",
+      "epic": "",
+      "feat": ""
+    }
+  ],
+  "cfg": {
+    "fr": [
+      {
+        "n": "Estratégia & objetivos",
+        "c": "#7c3aed"
+      },
+      {
+        "n": "Discovery & pesquisa",
+        "c": "#0891b2"
+      },
+      {
+        "n": "Backlog & priorização",
+        "c": "#2f5bea"
+      },
+      {
+        "n": "Stakeholders & alinhamento",
+        "c": "#db2777"
+      },
+      {
+        "n": "Delivery & acompanhamento",
+        "c": "#1a8a5a"
+      },
+      {
+        "n": "Dados & métricas",
+        "c": "#0d9488"
+      },
+      {
+        "n": "Operação & processos",
+        "c": "#64748b"
+      },
+      {
+        "n": "Reuniões & comunicação",
+        "c": "#c27a0a"
+      },
+      {
+        "n": "Imprevistos",
+        "c": "#c93a3a"
+      }
+    ],
+    "dt": [
+      {
+        "n": "Reunião",
+        "c": "#2f5bea"
+      },
+      {
+        "n": "Atividade",
+        "c": "#1a8a5a"
+      },
+      {
+        "n": "Imprevisto",
+        "c": "#c93a3a"
+      },
+      {
+        "n": "Discovery",
+        "c": "#8b5cf6"
+      },
+      {
+        "n": "Refinamento",
+        "c": "#0891b2"
+      }
+    ],
+    "et": [
+      {
+        "n": "Epic",
+        "c": "#7c3aed"
+      },
+      {
+        "n": "Feature",
+        "c": "#db2777"
+      },
+      {
+        "n": "HU",
+        "c": "#2f5bea"
+      },
+      {
+        "n": "TS",
+        "c": "#8b5cf6"
+      },
+      {
+        "n": "Bug",
+        "c": "#c93a3a"
+      },
+      {
+        "n": "Decisão",
+        "c": "#c27a0a"
+      },
+      {
+        "n": "Outro",
+        "c": "#64748b"
+      }
+    ],
+    "st": [
+      {
+        "n": "A fazer",
+        "c": "#64748b"
+      },
+      {
+        "n": "Em andamento",
+        "c": "#2f5bea"
+      },
+      {
+        "n": "Aguardando Refinamento",
+        "c": "#8b5cf6"
+      },
+      {
+        "n": "Bloqueado",
+        "c": "#c93a3a"
+      },
+      {
+        "n": "Aguardando Retorno",
+        "c": "#c27a0a"
+      },
+      {
+        "n": "Pronto para Desenvolvimento",
+        "c": "#0891b2"
+      },
+      {
+        "n": "Em Desenvolvimento",
+        "c": "#4f46e5"
+      },
+      {
+        "n": "Cancelado",
+        "c": "#9ca3af"
+      },
+      {
+        "n": "Concluído",
+        "c": "#1a8a5a"
+      }
+    ],
+    "pr": [
+      {
+        "n": "Baixa",
+        "c": "#64748b"
+      },
+      {
+        "n": "Média",
+        "c": "#2f5bea"
+      },
+      {
+        "n": "Alta",
+        "c": "#d97706"
+      },
+      {
+        "n": "Crítica",
+        "c": "#c93a3a"
+      }
+    ]
+  },
+  "ui": {
+    "h": "72vh",
+    "cp": 0
+  },
+  "meta": 8,
+  "pm": 2,
+  "p1": "2026-03-06",
+  "p0": "2026-03-02"
+}

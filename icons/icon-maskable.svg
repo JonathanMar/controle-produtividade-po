@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Controle de Produtividade">
+  <rect width="512" height="512" fill="#1b2127"/>
+  <g fill="#f2f3f1" transform="translate(256 256) scale(.8) translate(-256 -256)">
+    <rect x="112" y="144" width="272" height="54" rx="14"/>
+    <rect x="112" y="229" width="176" height="54" rx="14"/>
+    <rect x="112" y="314" width="224" height="54" rx="14"/>
+  </g>
+  <rect x="0" y="0" width="0" height="0"/>
+  <g transform="translate(256 256) scale(.8) translate(-256 -256)"><rect x="392" y="104" width="29" height="304" rx="14.5" fill="#e0a43a"/></g>
+</svg>
