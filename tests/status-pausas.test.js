@@ -14,7 +14,7 @@ test("status: grava a data de cada alteração, sem inventar datas antigas, e de
   const log = () => p.evaluate(() => S.ent[0].stLog.map((x) => [x.de, x.para, x.t > 0]));
   assert.deepStrictEqual(await log(), [["", "A fazer", false]]);
   await p.evaluate(() => (applyEdit("ent", 0, "status", "Em andamento"), save()));
-  await p.evaluate(() => (S.ent[0].stLog.at(-1).t -= 60000, save()));
+  await p.evaluate(() => ((S.ent[0].stLog.at(-1).t -= 60000), save()));
   await p.evaluate(() => (applyEdit("ent", 0, "status", "Concluído"), save()));
   assert.deepStrictEqual((await log()).slice(1), [
     ["A fazer", "Em andamento", true],
@@ -35,7 +35,11 @@ test("status: grava a data de cada alteração, sem inventar datas antigas, e de
 test("status: renomear a tag atualiza o histórico sem criar mudança; cópia começa do zero", async () => {
   const p = await t.open("/index.html", dados());
   const r = await p.evaluate(() => {
-    cRen("st", S.cfg.st.findIndex((x) => x.n == "A fazer"), "Na fila");
+    cRen(
+      "st",
+      S.cfg.st.findIndex((x) => x.n == "A fazer"),
+      "Na fila",
+    );
     return { log: S.ent[0].stLog.map((x) => x.para), copia: cloneRow("ent", S.ent[0]).stLog };
   });
   assert.deepStrictEqual(r, { log: ["Na fila"], copia: undefined });
@@ -51,7 +55,12 @@ test("pausas: fecham o dia sem contar como trabalho; repetir dia não as copia",
   await p.click("text=Completar o dia");
   const r = await p.evaluate(() => {
     const s = stats();
-    return { trabalho: s.hP, pausa: s.hPa, linhas: S.diario.map((x) => x.hReal).sort(), semRegistro: s.alerts.at(-2).ids };
+    return {
+      trabalho: s.hP,
+      pausa: s.hPa,
+      linhas: S.diario.map((x) => x.hReal).sort(),
+      semRegistro: s.alerts.at(-2).ids,
+    };
   });
   assert.strictEqual(r.trabalho, 0);
   assert.strictEqual(r.pausa, 8);

@@ -10,12 +10,15 @@ function pdf(linhas) {
     [...t]
       .map((c) => {
         const n = chars.indexOf(c) + 1;
-        return String.fromCharCode(n >> 8, n & 255).replace(/[\\()]/g, "\\$&").replace(/\r/g, "\\r");
+        return String.fromCharCode(n >> 8, n & 255)
+          .replace(/[\\()]/g, "\\$&")
+          .replace(/\r/g, "\\r");
       })
       .join("");
   const cmap = `beginbfchar\n${chars.map((c, i) => `<${h(i + 1)}> <${h(c.charCodeAt(0))}>`).join("\n")}\nendbfchar`;
   const body = linhas.map((l, i) => `BT /F1 9 Tf 1 0 0 1 2 ${-20 * (i + 1)} Tm (${lit(l)})' ET`).join("\n");
-  const obj = (n, d, s) => `${n} 0 obj\n<< ${d} ${s === undefined ? ">>" : `/Length ${s.length} >>\nstream\n${s}\nendstream`}\nendobj\n`;
+  const obj = (n, d, s) =>
+    `${n} 0 obj\n<< ${d} ${s === undefined ? ">>" : `/Length ${s.length} >>\nstream\n${s}\nendstream`}\nendobj\n`;
   return Buffer.from(
     "%PDF-1.7\n" +
       obj(1, "/Type /Page /Contents 2 0 R /Resources << /Font << /F1 3 0 R >> >>") +
@@ -57,7 +60,11 @@ test("ponto: importa o PDF, confere o total, compara com o Diário e desfaz", as
 
 test("ponto: arquivo que não é o extrato não altera nada", async () => {
   const p = await t.open("/index.html", {});
-  await p.setInputFiles('input[accept*="pdf"]', { name: "x.pdf", mimeType: "application/pdf", buffer: pdf(["Nota fiscal"]) });
+  await p.setInputFiles('input[accept*="pdf"]', {
+    name: "x.pdf",
+    mimeType: "application/pdf",
+    buffer: pdf(["Nota fiscal"]),
+  });
   await p.waitForSelector("text=Não encontrei marcações");
   assert.strictEqual(await p.evaluate(() => Object.keys(S.ponto).length), 0);
   await p.close();

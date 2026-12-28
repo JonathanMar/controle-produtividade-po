@@ -3106,8 +3106,7 @@
         return o
           .sort((a, b) => a.t - b.t)
           .map(
-            (x) =>
-              `- ${stWhen(x.t)} ${x.e.id ? x.e.id + " " : ""}${x.e.titulo || "(sem título)"}: ${x.de} → ${x.para}`,
+            (x) => `- ${stWhen(x.t)} ${x.e.id ? x.e.id + " " : ""}${x.e.titulo || "(sem título)"}: ${x.de} → ${x.para}`,
           )
           .join("\n");
       }
@@ -3290,15 +3289,21 @@
                   (/^[0-7]/.test(c) ? String.fromCharCode(parseInt(c, 8)) : c),
               );
               let t = "";
-              for (let i = 0; i + 1 < b.length; i += 2)
-                t += font[b.charCodeAt(i) * 256 + b.charCodeAt(i + 1)] || "";
+              for (let i = 0; i + 1 < b.length; i += 2) t += font[b.charCodeAt(i) * 256 + b.charCodeAt(i + 1)] || "";
               if (t.trim()) items.push({ x, y, t });
             }
           }
           items.sort((a, b) => b.y - a.y || a.x - b.x);
           let row = [],
             ry = null;
-          const flush = () => row.length && lines.push(row.sort((a, b) => a.x - b.x).map((i) => i.t).join(" "));
+          const flush = () =>
+            row.length &&
+            lines.push(
+              row
+                .sort((a, b) => a.x - b.x)
+                .map((i) => i.t)
+                .join(" "),
+            );
           for (const it of items) {
             if (ry !== null && Math.abs(it.y - ry) > 3) {
               flush();
@@ -3323,7 +3328,20 @@
         return h < 24 && +m[2] < 60 ? String(h).padStart(2, "0") + ":" + m[2] : "";
       }
       function pontoParse(txt) {
-        const MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+        const MES = [
+            "janeiro",
+            "fevereiro",
+            "março",
+            "abril",
+            "maio",
+            "junho",
+            "julho",
+            "agosto",
+            "setembro",
+            "outubro",
+            "novembro",
+            "dezembro",
+          ],
           head = txt.match(/Extrato\s*·?\s*(\p{L}+)\s*\/\s*(\d{4})/iu),
           mi = head ? MES.indexOf(head[1].toLowerCase()) + 1 : 0;
         if (!mi) return null;
@@ -3382,7 +3400,9 @@
           r = pontoParse(await pdfText(await f.arrayBuffer()));
         } catch (e) {}
         if (!r || !Object.keys(r.days).length)
-          return info("Não encontrei marcações de ponto neste arquivo. Envie o extrato mensal em PDF gerado pelo app de ponto. Nada foi alterado.");
+          return info(
+            "Não encontrei marcações de ponto neste arquivo. Envie o extrato mensal em PDF gerado pelo app de ponto. Nada foi alterado.",
+          );
         const L = Object.entries(r.days).sort(),
           soma = L.reduce((s, [, x]) => s + x.min, 0),
           fer = L.filter(([, x]) => x.obs),
@@ -3420,7 +3440,11 @@
       const ativMin = (d) =>
         Math.round(sum([...S.diario, ...manualRows()].filter((r) => r.data == d && !isPa(r))) * 60);
       const saldoTxt = (p, a) =>
-        p === a ? "tudo classificado" : p > a ? "falta classificar " + fmtMin(p - a) : fmtMin(a - p) + " a mais que o ponto";
+        p === a
+          ? "tudo classificado"
+          : p > a
+            ? "falta classificar " + fmtMin(p - a)
+            : fmtMin(a - p) + " a mais que o ponto";
       function pontoDia(d) {
         const x = S.ponto[d];
         if (!x) return `<div class="tools" style="margin:8px 0 0">${pontoBtn()}</div>`;
@@ -3502,13 +3526,17 @@
           });
         L.sort((a, b) => a.data.localeCompare(b.data));
         return dsCsv(
-          "data origem atividade tipo frente prioridade planejada entregavel_id entregavel entregavel_tipo epic produto status_atual min_atividade min_pausa min_ponto min_planejado ponto_incompleto".split(" "),
+          "data origem atividade tipo frente prioridade planejada entregavel_id entregavel entregavel_tipo epic produto status_atual min_atividade min_pausa min_ponto min_planejado ponto_incompleto".split(
+            " ",
+          ),
           L,
         );
       }
       function dsEntregaveis() {
         return dsCsv(
-          "entregavel_id entregavel entregavel_tipo epic produto status_atual frente prioridade inicio prazo conclusao status_desde cycle_dias min_planejado min_realizado".split(" "),
+          "entregavel_id entregavel entregavel_tipo epic produto status_atual frente prioridade inicio prazo conclusao status_desde cycle_dias min_planejado min_realizado".split(
+            " ",
+          ),
           S.ent.map((e) => ({
             ...dsItem(e),
             frente: e.frente,
@@ -3558,13 +3586,7 @@
         try {
           S = JSON.parse(RAW);
         } catch (e) {}
-        if (
-          !S ||
-          !Array.isArray(S.diario) ||
-          !Array.isArray(S.ent) ||
-          !S.diario.every(isObj) ||
-          !S.ent.every(isObj)
-        ) {
+        if (!S || !Array.isArray(S.diario) || !Array.isArray(S.ent) || !S.diario.every(isObj) || !S.ent.every(isObj)) {
           BROKEN = RAW;
           S = { diario: [], ent: [] };
         }
@@ -3586,7 +3608,15 @@
         STALE = false;
       const HIST = { u: [], r: [], last: "" };
       const dataSnap = () =>
-        JSON.stringify({ diario: S.diario, ent: S.ent, cfg: S.cfg, app: S.app, meta: S.meta, demo: S.demo, ponto: S.ponto });
+        JSON.stringify({
+          diario: S.diario,
+          ent: S.ent,
+          cfg: S.cfg,
+          app: S.app,
+          meta: S.meta,
+          demo: S.demo,
+          ponto: S.ponto,
+        });
       function persist() {
         if (STALE || BROKEN !== null) return;
         try {
@@ -3955,12 +3985,13 @@
           full = Math.max(g, tot, 1),
           cor = (x) => (x && col("fr", x)) || "var(--mut)",
           fl = [...FR, ""].map((x) => [x, sum(R.filter((r) => (r.frente || "") == x))]).filter((x) => x[1] > 0),
-          seg = fl
-            .map(
-              ([x, v]) =>
-                `<i style="flex:${v} 1 0;background:${cor(x)}" title="${esc(x || "Sem frente")}: ${nh(v)} h"></i>`,
-            )
-            .join("") +
+          seg =
+            fl
+              .map(
+                ([x, v]) =>
+                  `<i style="flex:${v} 1 0;background:${cor(x)}" title="${esc(x || "Sem frente")}: ${nh(v)} h"></i>`,
+              )
+              .join("") +
             (pa
               ? `<i style="flex:${pa} 1 0;background:repeating-linear-gradient(45deg,#94a3b8 0 4px,#cbd5e1 4px 8px)" title="Pausas e ausências: ${nh(pa)} h"></i>`
               : ""),
@@ -3971,7 +4002,9 @@
             )
             .join(""),
           man = manNote(DD).trim();
-        const paLeg = pa ? `<span class="lg"><i style="background:#94a3b8"></i>Pausas e ausências <b>${nh(pa)} h</b></span>` : "";
+        const paLeg = pa
+          ? `<span class="lg"><i style="background:#94a3b8"></i>Pausas e ausências <b>${nh(pa)} h</b></span>`
+          : "";
         return `<section class="hero" aria-label="Meu dia"><div class="hh"><h2>Meu dia</h2><div class="hday"><button type="button" class="g ib" onclick="dayGo(-1)" title="Dia anterior" aria-label="Dia anterior">${ic("prev")}</button><input type="date" aria-label="Dia" value="${DD}" onchange="DD=this.value||today;draw()"><button type="button" class="g ib" onclick="dayGo(1)" title="Próximo dia" aria-label="Próximo dia">${ic("next")}</button>${DD != today ? `<button type="button" class="g" onclick="dayGo(0)">Voltar para hoje</button>` : ""}</div><label class="hmeta">Meta do dia <input type="number" aria-label="Meta de horas por dia" value="${g}" step="0.5" min="1" onchange="S.meta=num(this.value)||8;save();draw()"> h</label></div>
  <div class="hnum"><b>${nh(t)}</b><span class="u">h</span><span class="of">de ${nh(g)} h</span><span class="st ${tot >= g ? "ok" : ""}">${tot >= g ? "Dia fechado." : "Faltam " + nh(g - tot) + " h para fechar o dia."}${pa ? ` (${nh(t)} h trabalhadas + ${nh(pa)} h de pausas/ausências)` : ""}</span></div>
  <div class="dwrap"><div class="dbar" role="img" aria-label="${nh(t)} de ${nh(g)} horas registradas no dia${pa ? ", mais " + nh(pa) + " h de pausas ou ausências" : ""}"><div class="dfill" style="width:${(tot / full) * 100}%">${seg}</div></div><span class="tick" style="left:${(g / full) * 100}%"></span><span class="tklab" style="left:${(g / full) * 100}%">meta ${nh(g)} h</span></div>
@@ -4105,9 +4138,9 @@
             A("Dados inconsistentes (status x datas)", E.filter(inconsistent)),
             ...dayAl(D),
           ],
-          cyc: E.filter(
-            (e) => e.status == "Concluído" && e.inicio && e.conclusao >= S.p0 && e.conclusao <= S.p1,
-          ).map((e) => days(e.inicio, e.conclusao)),
+          cyc: E.filter((e) => e.status == "Concluído" && e.inicio && e.conclusao >= S.p0 && e.conclusao <= S.p1).map(
+            (e) => days(e.inicio, e.conclusao),
+          ),
         };
       }
       const K = (l, v, c = "", u = "") =>
@@ -4839,7 +4872,13 @@
                     f
                       .map((x) =>
                         q(
-                          x[2] == "p" || x[2] == "e" ? plab(r[x[0]]) : x[2] == "c" ? hd(r.uid) : x[2] == "r" ? stSince(r) : r[x[0]],
+                          x[2] == "p" || x[2] == "e"
+                            ? plab(r[x[0]])
+                            : x[2] == "c"
+                              ? hd(r.uid)
+                              : x[2] == "r"
+                                ? stSince(r)
+                                : r[x[0]],
                           x[2] == "n" || x[2] == "c",
                         ),
                       )
@@ -6085,8 +6124,7 @@
         const t = f[2],
           d = so.dir == "desc" ? -1 : 1,
           N = t == "n" || t == "c",
-          g = (r) =>
-            t == "c" ? hd(r.uid) : t == "r" ? stLast(r) : t == "p" || t == "e" ? plab(r[f[0]]) : r[f[0]];
+          g = (r) => (t == "c" ? hd(r.uid) : t == "r" ? stLast(r) : t == "p" || t == "e" ? plab(r[f[0]]) : r[f[0]]);
         R.sort((a, b) => {
           const x = g(a),
             y = g(b),
