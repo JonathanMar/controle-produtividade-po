@@ -9,7 +9,8 @@ o [SECURITY.md](SECURITY.md).
 
 1. **Um arquivo, sem etapa de build.** O aplicativo é o `index.html` (HTML + CSS + JS) e funciona sem servidor. O login
    existe só no endereço publicado. Nada de bundler, framework ou CDN.
-2. **Sem rede.** A página tem CSP com `connect-src 'none'` e um teste garante que nenhuma requisição externa acontece. Recursos que precisem de rede devem ser *opt-in* e discutidos em issue antes.
+2. **Sem terceiros.** A CSP só permite o próprio site (`connect-src 'self'`) e um teste garante que nenhuma requisição
+   externa acontece. O arquivo aberto do disco funciona inteiro sem rede.
 3. **Funciona sem administrador e sem executáveis.** Nada que exija instalar programa para **usar** o aplicativo.
 4. **Dados do usuário são sagrados.** Toda operação destrutiva cria ponto de restauração ou permite desfazer. Dados importados são validados.
 5. **Sem dados pessoais** no código, nos testes e nos exemplos (links internos, nomes de projetos reais, e-mails).

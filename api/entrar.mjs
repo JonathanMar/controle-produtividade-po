@@ -1,32 +1,58 @@
-import { configuracao, cookies, credencialValida, criarSessao, irPara } from "../servidor/sessao.mjs";
+import { banco } from "../servidor/banco.mjs";
+import { configuracao, cookies, credencialValida, criarSessao, irPara, mesmoSite } from "../servidor/sessao.mjs";
+import { conferir } from "../servidor/totp.mjs";
 
-/* Freio de tentativas por endereço. Vale por instância da função (não há banco): atrasa um ataque simples, e a defesa
-   principal é a senha longa exigida em scripts/gerar_senha.py. */
+/* Freio de tentativas e bloqueio de código já usado. Com o banco ligado valem para todas as instâncias da função;
+   sem ele (ou se ele falhar), valem na memória desta instância. */
 const LIMITE = 5;
-const JANELA = 15 * 60e3;
-const falhas = new Map();
+const JANELA = 15 * 60;
+const memoria = new Map();
+
+function naMemoria(chave, segundos) {
+  const agora = Date.now();
+  for (const [k, v] of memoria) if (v.ate < agora) memoria.delete(k);
+  const v = memoria.get(chave) || { n: 0, ate: agora + segundos * 1e3 };
+  v.n++;
+  memoria.set(chave, v);
+  return v.n;
+}
+/** Quantas vezes a chave apareceu na janela, contando esta. */
+async function contar(chave, segundos) {
+  const local = naMemoria(chave, segundos);
+  const db = banco();
+  if (!db) return local;
+  try {
+    const lua = "local n=redis.call('INCR',KEYS[1]) if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end return n";
+    return Math.max(local, await db("EVAL", lua, 1, "po:" + chave, segundos));
+  } catch (e) {
+    console.error(e.message);
+    return local;
+  }
+}
+async function esquecer(chave) {
+  memoria.delete(chave);
+  await banco()?.("DEL", "po:" + chave).catch((e) => console.error(e.message));
+}
 
 export default {
   async fetch(request) {
     if (request.method !== "POST") return irPara("/entrar");
-    // o formulário só vale se veio deste próprio site
-    if (request.headers.get("origin") !== new URL(request.url).origin) return new Response("Recusado", { status: 403 });
+    if (!mesmoSite(request)) return new Response("Recusado", { status: 403 });
     const c = configuracao();
     if (!c) return irPara("/entrar#config");
 
-    const ip = request.headers.get("x-real-ip") || "?";
-    const agora = Date.now();
-    for (const [k, v] of falhas) if (v.ate < agora) falhas.delete(k);
-    const f = falhas.get(ip) || { n: 0, ate: agora + JANELA };
-    if (f.n >= LIMITE) return irPara("/entrar#espera");
     // conta antes de conferir, para pedidos simultâneos não passarem juntos
-    f.n++;
-    falhas.set(ip, f);
+    const tentativas = "tentativas:" + (request.headers.get("x-real-ip") || "?");
+    if ((await contar(tentativas, JANELA)) > LIMITE) return irPara("/entrar#espera");
 
     if (+(request.headers.get("content-length") || 0) > 4096) return irPara("/entrar#erro");
     const d = new URLSearchParams((await request.text()).slice(0, 4096));
-    if (!(await credencialValida(c, d.get("usuario") || "", d.get("senha") || ""))) return irPara("/entrar#erro");
-    falhas.delete(ip);
+    const senhaOk = await credencialValida(c, d.get("usuario") || "", d.get("senha") || "");
+    const passo = conferir(c.totp, d.get("codigo") || "");
+    // a mensagem é uma só: não revela qual dos três está errado
+    if (!senhaOk || passo === null) return irPara("/entrar#erro");
+    if ((await contar("codigo:" + passo, 120)) > 1) return irPara("/entrar#usado");
+    await esquecer(tentativas);
     return irPara("/", cookies(criarSessao(c)));
   },
 };

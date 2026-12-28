@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta name="color-scheme" content="light dark" />
@@ -2695,7 +2695,7 @@
       const KEY = DEMO ? "po-demo" : "po-controle-v2",
         OLD_KEY = DEMO ? "po-demo" : "po-controle-v1",
         THEME_KEY = "po-tema",
-        APP_VERSION = "3.6.0",
+        APP_VERSION = "3.7.0",
         BASE_TITLE = document.title;
 
       const FR = [
@@ -3724,7 +3724,184 @@
         } catch (e) {
           SE = 1;
         }
+        nvMudou();
         subUpd();
+      }
+
+      /* ---------- Nuvem (só no endereço publicado, depois do login) ----------
+         O navegador continua sendo a cópia de trabalho; a nuvem guarda a última versão enviada. Cada versão tem um
+         número: se outro computador gravou antes, o servidor recusa e a pessoa escolhe qual versão fica. */
+      const NV_KEY = "po-nuvem",
+        LOGADO = !DEMO && /(^|; )logado=1/.test(document.cookie);
+      const NV = {
+        pronta: false,
+        on: false,
+        desligada: false,
+        rev: 0,
+        sujo: false,
+        st: "",
+        ult: "",
+        t: 0,
+        busy: false,
+      };
+      const nvGuarda = () => {
+        try {
+          localStorage.setItem(NV_KEY, JSON.stringify({ rev: NV.rev, sujo: NV.sujo }));
+        } catch (e) {}
+      };
+      const nvDiz = (st) => {
+        NV.st = st;
+        subUpd();
+      };
+      function nvMudou() {
+        // antes de nvInicia ler a versão guardada, uma gravação da abertura apagaria esse número
+        if (!NV.pronta || NV.desligada || S.demo) return;
+        const agora = dataSnap();
+        if (agora === NV.ult) return;
+        NV.ult = agora;
+        NV.sujo = true;
+        nvGuarda();
+        NV.st = "espera";
+        clearTimeout(NV.t);
+        NV.t = setTimeout(nvSync, 2500);
+      }
+      const nvPede = (op) => fetch("/api/dados", { cache: "no-store", redirect: "error", ...op });
+      /** Troca os dados da tela pelos da nuvem, com ponto de restauração antes. */
+      async function nvAplica(r) {
+        if (S.diario.length + S.ent.length && !S.demo) await snapPut("Antes de receber da nuvem", "p");
+        const keep = { ab: S.ab, tm: S.tm };
+        S = JSON.parse(JSON.stringify(r.dados));
+        S.ab = keep.ab;
+        S.tm = keep.tm;
+        delete S.demo;
+        norm();
+        HIST.u.length = HIST.r.length = 0;
+        HIST.last = NV.ult = dataSnap();
+        NV.rev = r.rev;
+        NV.sujo = false;
+        nvGuarda();
+        persist();
+        draw();
+      }
+      const nvEscolhe = () =>
+        new Promise((ok) => {
+          let v = null;
+          const m = modal(
+            `<h3>Duas versões dos seus registros</h3><p>Os registros deste navegador e os da nuvem mudaram separadamente. Qual deve ficar? A outra vira um ponto de restauração em Configuração.</p><div class="tools"><button class="b" type="button" data-v="nuvem">Ficar com a da nuvem</button><button class="g" type="button" data-v="aqui">Ficar com a deste navegador</button></div>`,
+            () => ok(v),
+          );
+          m.el.querySelectorAll("[data-v]").forEach(
+            (b) =>
+              (b.onclick = () => {
+                v = b.dataset.v;
+                m.close();
+              }),
+          );
+        });
+      const nvOcupada = () =>
+        !!document.querySelector(".mdl") ||
+        !!(document.activeElement && document.activeElement.matches("input,textarea"));
+      /** Busca a versão da nuvem, resolve a diferença e envia o que estiver pendente. */
+      async function nvSync() {
+        if (!LOGADO || NV.desligada || NV.busy || STALE || BROKEN !== null) return;
+        NV.busy = true;
+        try {
+          const g = await nvPede();
+          if (g.status == 501) {
+            NV.desligada = true;
+            return nvDiz("");
+          }
+          if (g.status == 401) return nvDiz("sessao");
+          if (!g.ok) throw 0;
+          const r = await g.json(),
+            meus = !S.demo && S.diario.length + S.ent.length > 0;
+          NV.on = true;
+          if (r.dados && r.rev !== NV.rev) {
+            // nunca sincronizado aqui (rev 0) e com registros próprios também é conflito
+            if (meus && (NV.sujo || !NV.rev)) {
+              if (nvOcupada()) return nvDiz("conflito");
+              const v = await nvEscolhe();
+              if (!v) return nvDiz("conflito");
+              if (v == "nuvem") await nvAplica(r);
+              else {
+                await snapPutTexto("Versão da nuvem substituída", r.dados);
+                NV.rev = r.rev;
+                NV.sujo = true;
+              }
+            } else if (nvOcupada()) return nvDiz("espera");
+            else await nvAplica(r);
+          } else if (!r.dados) {
+            NV.rev = r.rev;
+            NV.sujo = meus;
+          }
+          if (NV.sujo && !S.demo) {
+            nvDiz("envia");
+            const enviado = dataSnap(),
+              w = await nvPede({
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ rev: NV.rev, dados: exportObj() }),
+              });
+            if (w.status == 401) return nvDiz("sessao");
+            if (w.status == 413) return nvDiz("tamanho");
+            if (w.status == 409) return void setTimeout(nvSync, 500);
+            if (!w.ok) throw 0;
+            NV.rev = (await w.json()).rev;
+            NV.sujo = dataSnap() !== enviado;
+            nvGuarda();
+          }
+          nvDiz(NV.sujo ? "espera" : "ok");
+        } catch (e) {
+          nvDiz("off");
+        } finally {
+          NV.busy = false;
+          if (NV.st == "espera") {
+            clearTimeout(NV.t);
+            NV.t = setTimeout(nvSync, 2500);
+          }
+        }
+      }
+      const NV_TXT = {
+        ok: "Registros sincronizados com a nuvem. ",
+        espera: "Alterações salvas aqui; sincronizando com a nuvem… ",
+        envia: "Alterações salvas aqui; sincronizando com a nuvem… ",
+        off: "Salvo neste navegador. Sem contato com a nuvem: envio de novo em instantes. ",
+        sessao: "Salvo neste navegador. A sessão venceu: entre de novo para sincronizar. ",
+        conflito: "Salvo neste navegador. Há outra versão na nuvem: recarregue a página para escolher. ",
+        tamanho: "Salvo neste navegador. Os registros passaram do limite da nuvem (4 MB): remova os antigos. ",
+      };
+      function nvInicia() {
+        if (!LOGADO) return;
+        try {
+          const g = JSON.parse(localStorage.getItem(NV_KEY)) || {};
+          NV.rev = RAW !== null && Number.isSafeInteger(g.rev) ? g.rev : 0;
+          NV.sujo = !!g.sujo;
+        } catch (e) {}
+        NV.pronta = true;
+        NV.ult = dataSnap(); // antes do primeiro contato: o que mudar sem rede já conta como pendente
+        const s = document.getElementById("sair");
+        s.hidden = false;
+        s.onclick = nvSair;
+        nvSync();
+        addEventListener("online", nvSync);
+        document.addEventListener("visibilitychange", nvSync);
+        setInterval(() => (NV.st == "off" || NV.sujo) && nvSync(), 60e3);
+      }
+      /** Com tudo na nuvem, oferece limpar este navegador ao sair (computador compartilhado). */
+      function nvSair(e) {
+        if (!NV.on || NV.st != "ok" || NV.sujo) return;
+        e.preventDefault();
+        const m = modal(
+          `<h3>Sair</h3><p>Seus registros estão na nuvem. Em computador compartilhado, apague a cópia deste navegador, inclusive os pontos de restauração.</p><div class="tools"><button class="b" type="button" data-v="limpa">Apagar daqui e sair</button><button class="g" type="button" data-v="sai">Só sair</button></div>`,
+        );
+        m.el.querySelector("[data-v=sai]").onclick = () => (location.href = "/sair");
+        m.el.querySelector("[data-v=limpa]").onclick = async () => {
+          STALE = true; // nada mais é gravado nesta aba
+          [KEY, OLD_KEY, KEY + "-ilegivel", NV_KEY].forEach((k) => localStorage.removeItem(k));
+          await sdb("readwrite", (s) => s.clear()).catch(() => {});
+          await idb("readwrite", (s) => s.clear()).catch(() => {});
+          location.href = "/sair";
+        };
       }
       function trackHistory() {
         stSync();
@@ -6853,6 +7030,13 @@
           return false;
         }
       }
+      /** Guarda como ponto de restauração um estado que não é o da tela. */
+      const snapPutTexto = (label, d) => {
+        const ts = Date.now();
+        return sdb("readwrite", (s) =>
+          s.put({ k: "p-" + ts, ts, label, n: d.diario.length + "/" + d.ent.length, json: JSON.stringify(d) }),
+        ).catch(() => {});
+      };
       function snapAuto() {
         if (dataSnap() !== SNAPLAST) snapPut("Automático (diário)", "d");
       }
@@ -6972,10 +7156,10 @@
         const a = S.bk ? Math.floor((Date.now() - S.bk) / 864e5) : null;
         const uso = usoLocal(),
           cheio = uso >= 0.8;
-        const ruim = a === null || a > 6 || SE || cheio;
+        const ruim = a === null || a > 6 || SE || cheio || /off|sessao|conflito|tamanho/.test(NV.st);
         el.className = ruim ? "warn" : "";
         el.textContent =
-          "Dados salvos só neste navegador. " +
+          (NV_TXT[NV.st] || "Dados salvos só neste navegador. ") +
           (a === null
             ? "Nenhum backup feito ainda."
             : a > 6
@@ -7286,9 +7470,9 @@
       updHist();
       tmUi();
       if (!DEMO) askPersist();
-      if (!DEMO && /(^|; )logado=1/.test(document.cookie)) document.getElementById("sair").hidden = false;
 
       draw();
+      nvInicia();
     </script>
   </body>
 </html>

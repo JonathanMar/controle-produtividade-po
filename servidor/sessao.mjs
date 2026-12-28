@@ -4,20 +4,22 @@ import { createHmac, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
 export const COOKIE = "__Host-sessao";
-const DIAS = 30;
+const DIAS = 7;
 const derivar = promisify(scrypt);
 
 export function configuracao(env = process.env) {
   const usuario = (env.LOGIN_USUARIO || "").trim();
   const [, sal, hash] = /^([0-9a-f]{32}):([0-9a-f]{128})$/.exec((env.LOGIN_SENHA_HASH || "").trim()) || [];
   const segredo = (env.SESSAO_SEGREDO || "").trim();
-  return usuario && hash && segredo.length >= 32 ? { usuario, sal, hash, segredo } : null;
+  const totp = (env.LOGIN_TOTP_SEGREDO || "").trim();
+  const completo = usuario && hash && /^[A-Z2-7]{32}$/.test(totp) && segredo.length >= 32;
+  return completo ? { usuario, sal, hash, totp, segredo } : null;
 }
 
 const iguais = (a, b) => a.length === b.length && timingSafeEqual(a, b);
-// o hash da senha entra na chave: trocar a senha encerra as sessões abertas
+// senha e autenticador entram na chave: trocar um deles encerra as sessões abertas
 const assinar = (c, texto) =>
-  createHmac("sha256", c.segredo + c.hash)
+  createHmac("sha256", c.segredo + c.hash + c.totp)
     .update(texto)
     .digest();
 
@@ -43,6 +45,13 @@ export function sessaoValida(c, cabecalhoCookie, agora = Date.now()) {
 export function cookies(token) {
   const fim = `; Path=/; Secure; SameSite=Lax; Max-Age=${token ? DIAS * 86400 : 0}`;
   return [`${COOKIE}=${token || ""}; HttpOnly${fim}`, `logado=${token ? 1 : ""}${fim}`];
+}
+
+/** O pedido veio de uma página deste próprio site? */
+export function mesmoSite(request) {
+  const origem = request.headers.get("origin") || "";
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || new URL(request.url).host;
+  return URL.canParse(origem) && new URL(origem).host === host;
 }
 
 export function irPara(destino, setCookies = []) {

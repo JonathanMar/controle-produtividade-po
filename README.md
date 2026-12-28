@@ -3,7 +3,7 @@
 # 📒 Controle de Produtividade
 
 **Diário de horas, entregáveis e dashboard para quem trabalha como Product Owner.**
-Um único arquivo `index.html`: sem instalação, sem conta, sem servidor. Os dados ficam somente no seu navegador.
+Um único arquivo `index.html`: sem instalação, sem conta, sem servidor. Os dados ficam no seu navegador, com nuvem cifrada opcional.
 
 <sub>Offline-first time log, deliverables tree and dashboard for Product Owners · one HTML file, no dependencies, no network. Docs in Brazilian Portuguese; <a href="#english-summary">English summary</a> below.</sub>
 
@@ -113,7 +113,8 @@ Ao preencher **H. real. (manual)** numa linha de Entregáveis, essas horas conta
 ## Seus dados
 
 - Ficam no `localStorage` e no `IndexedDB` do navegador, **neste endereço** (por um endereço da web, cada origem tem os seus). **Atenção ao abrir o arquivo direto do disco:** no Chromium, outros arquivos `.html` locais (inclusive cópias antigas deste app) enxergam e podem sobrescrever os mesmos dados. Não abra HTML de origem desconhecida e não mantenha duas versões em uso.
-- Nada é enviado pela rede: a página tem uma política de segurança (CSP) com `connect-src 'none'`, e há um teste automatizado que garante que nenhuma requisição externa é feita. Mesmo no endereço publicado, que pede login, só o aplicativo vem do servidor: os registros não saem do seu navegador.
+- **Aberto do disco, nada é enviado pela rede.** A política de segurança (CSP) só permite contato com o próprio site (`connect-src 'self'`), e um teste garante que nenhuma requisição externa é feita.
+- **No endereço publicado, depois do login**, os registros também são guardados cifrados em um banco, para abrir em outro computador. Quem publica decide se liga esse banco: [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
 - O limite do navegador é de cerca de 5 MB. A Configuração mostra quanto já foi usado e o cabeçalho avisa a partir de 80%. **Faça backup.**
 
 ### Backup
@@ -163,7 +164,7 @@ index.html              o aplicativo
 manifest.webmanifest    PWA
 sw.js                   service worker (abre offline após a primeira visita)
 entrar.html             tela de login do endereço publicado (com acesso à demo)
-middleware.ts, api/, servidor/   login na Vercel, sem banco de dados
+middleware.ts, api/, servidor/   login em duas etapas e sincronização na Vercel
 scripts/gerar_senha.py  gera as variáveis do login
 vercel.json             rotas e cabeçalhos de segurança da publicação
 icons/                  ícones do PWA
@@ -185,7 +186,7 @@ As etapas de design, UX, desenvolvimento, teste, QA, segurança e publicação e
 
 ## Limitações conhecidas
 
-- É uma ferramenta **individual**: não há sincronização entre pessoas ou dispositivos (use Exportar/Importar ou a pasta de backup em uma pasta sincronizada pelo OneDrive/Drive).
+- É uma ferramenta **individual**: a sincronização é entre os computadores de uma pessoa só, e apenas no endereço publicado. No arquivo local, use Exportar/Importar ou a pasta de backup.
 - Os dados são **por navegador e por endereço**; limpar os dados do site apaga tudo (por isso os backups).
 - A pasta de backup não funciona em Firefox/Safari, e o Chrome/Edge recusam algumas pastas sensíveis (veja [docs/BACKUP.md](docs/BACKUP.md)).
 
@@ -207,7 +208,8 @@ Leia o [CONTRIBUTING.md](CONTRIBUTING.md) e o [Código de Conduta](CODE_OF_CONDU
 **Controle de Produtividade** is a single-file web app for Product Owners. It links a daily time log to deliverables
 (Epic → Feature → User Story) and rolls hours up the tree, with a dashboard, status reports, CSV export and
 spreadsheet-like keyboard editing. It has no dependencies and no build step, works offline and stores everything in the
-browser: a strict Content Security Policy blocks network requests. Backups go to a local folder, internal restore
+browser. The hosted version adds two-factor login and optional encrypted sync; a strict Content Security Policy blocks
+any third-party request. Backups go to a local folder, internal restore
 points or a JSON file.
 
 Quick start: download `index.html` and open it in Chrome or Edge. Tests run on Chromium with Playwright, axe and

@@ -57,10 +57,10 @@ test("backup malicioso: nenhum campo do estado vira HTML", async () => {
   await p.close();
 });
 
-test("CSP: rede bloqueada na página e nenhuma origem externa liberada", async () => {
+test("CSP: a página só fala com o próprio site e nenhuma origem externa liberada", async () => {
   const p = await T.open("/index.html", null);
   const csp = await p.getAttribute('meta[http-equiv="Content-Security-Policy"]', "content");
-  for (const d of ["default-src 'none'", "connect-src 'none'", "form-action 'none'", "base-uri 'none'"])
+  for (const d of ["default-src 'none'", "connect-src 'self'", "form-action 'none'", "base-uri 'none'"])
     assert.ok(csp.includes(d), "faltou " + d);
   assert.doesNotMatch(csp, /https?:|\*|unsafe-eval/);
   await p.close();

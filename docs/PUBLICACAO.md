@@ -1,29 +1,52 @@
 # Publicação
 
 A Vercel recebe só o aplicativo, a tela de entrada e o código do login (o [`.vercelignore`](../.vercelignore) barra o
-resto). Não há banco de dados: os registros nunca passam pelo servidor.
+resto). O banco é opcional: sem ele, os registros ficam só no navegador.
 
 | Endereço | Quem vê | O que abre |
 |---|---|---|
-| `/` | só com login | O aplicativo, com os registros deste navegador |
+| `/` | só com login | O aplicativo, com os seus registros |
 | `/entrar` | todos | Tela de login, com o botão **Ver demo sem login** |
 | `/demo` | todos | O aplicativo com dados fictícios; nada é salvo |
 
 ## Configurar o login
 
-1. No computador, rode `python3 scripts/gerar_senha.py` e digite a senha (mínimo de 12 caracteres).
-2. Na Vercel: projeto → **Settings → Environment Variables**. Cadastre `LOGIN_USUARIO`, `LOGIN_SENHA_HASH` e
-   `SESSAO_SEGREDO` em *Production*, marcadas como **Sensitive**.
-3. **Deployments → Redeploy**, porque a variável só vale para publicações novas.
+1. No computador, rode `python3 scripts/gerar_senha.py`. Ele pede a senha (mínimo de 12 caracteres), mostra a chave
+   para cadastrar no Google Authenticator e confere um código antes de continuar.
+2. Na Vercel: projeto → **Settings → Environment Variables**. Cadastre em *Production*, como **Sensitive**, as cinco
+   variáveis que ele mostra: `LOGIN_USUARIO`, `LOGIN_SENHA_HASH`, `LOGIN_TOTP_SEGREDO`, `SESSAO_SEGREDO` e
+   `CHAVE_DADOS`.
+3. Guarde uma cópia da `CHAVE_DADOS` no gerenciador de senhas e limpe o terminal.
+4. **Deployments → Redeploy**, porque a variável só vale para publicações novas.
 
-Sem essas variáveis ninguém entra; a demonstração continua aberta. Trocar a senha encerra as sessões abertas.
+Sem as variáveis do login ninguém entra; a demonstração continua aberta. Trocar a senha ou o autenticador encerra as
+sessões abertas.
 
-### O que o login protege, e o que não protege
+**Perdeu o celular?** Rode o script de novo e troque as variáveis `LOGIN_*`. **Não troque a `CHAVE_DADOS`**: sem a
+chave original, a cópia na nuvem não abre mais.
 
-- Protege o **aplicativo neste endereço**. Não sincroniza registros: entrar em outro computador abre o app vazio.
-- **Não criptografa** o que está no navegador. Quem usa o mesmo perfil do navegador pode alcançar os registros, mesmo
-  depois de **Sair**. Em computador compartilhado, use um perfil só seu.
-- O freio de cinco tentativas vale por instância do servidor, não é global. Por isso a senha precisa ser longa.
+## Ligar a sincronização
+
+1. Na Vercel: projeto → **Storage → Create Database → Upstash (Redis)**, plano gratuito, e conecte ao projeto só em
+   *Production*. As variáveis `KV_REST_API_URL` e `KV_REST_API_TOKEN` entram sozinhas.
+2. **Redeploy**.
+
+O navegador continua sendo a cópia de trabalho: funciona sem rede e envia depois. Se dois computadores mudarem os
+registros, o aplicativo pergunta qual versão fica e guarda a outra como ponto de restauração. O limite é de 4 MB.
+
+### O que vai para a nuvem
+
+Todo o conteúdo do backup: títulos, atividades, horas, ponto, observações e links. Os links do Azure DevOps e do Drive
+continuam exigindo o acesso de cada serviço, mas **os textos em si vão junto**. Se são dados de trabalho, confirme que a
+empresa permite.
+
+O banco recebe tudo cifrado (AES-256-GCM) e não tem a chave. O servidor na Vercel tem: a cifra protege contra vazamento
+do banco, não contra quem controla a conta da Vercel. Proteja também essa conta com duas etapas.
+
+### O que o login não protege
+
+- **O que está no navegador não é cifrado.** Em computador compartilhado, use **Sair → Apagar daqui e sair**.
+- O freio é de cinco tentativas por endereço de rede a cada 15 minutos. Sem o banco, vale por instância do servidor.
 
 ## Como sai no ar
 
@@ -31,15 +54,13 @@ Sem essas variáveis ninguém entra; a demonstração continua aberta. Trocar a 
 - **Merge na `main`** publica em produção. A `main` só aceita pull request com o CI verde.
 - Os cabeçalhos de segurança ficam em [`vercel.json`](../vercel.json).
 
-## Seus dados não vão junto
+## Levar o que você já tem
 
-Os registros ficam no navegador e **são específicos por endereço**. Para levar o que você já tem no arquivo local:
+Os registros são **específicos por endereço**. Para levar os do arquivo local:
 
 1. No aplicativo atual: **Exportar backup (JSON)**.
-2. No endereço publicado: **Importar backup**.
+2. No endereço publicado, depois do login: **Importar backup**. Com a sincronização ligada, basta fazer uma vez.
 3. Configure de novo a pasta de backup: a permissão vale por endereço.
-
-Use sempre o mesmo endereço, o de produção. Cada prévia tem armazenamento próprio e vazio.
 
 ## Reverter
 

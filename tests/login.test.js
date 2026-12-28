@@ -16,8 +16,10 @@ async function vercelLocal() {
   const porta = (await import("../servidor/porta.mjs")).default;
   const api = {
     "/api/entrar": (await import("../api/entrar.mjs")).default,
+    "/api/dados": (await import("../api/dados.mjs")).default,
     "/api/sair": (await import("../api/sair.mjs")).default,
   };
+  const s = await import("../servidor/sessao.mjs");
   const srv = http.createServer(async (req, res) => {
     const base = "http://" + req.headers.host;
     const corpo = [];
@@ -34,6 +36,8 @@ async function vercelLocal() {
       res.end(Buffer.from(await r.arrayBuffer()));
     };
     let p = new URL(pedido.url).pathname;
+    // atalho só deste servidor de teste: entra sem gastar um código do autenticador
+    if (p === "/teste-entrar") return envia(s.irPara("/", s.cookies(s.criarSessao(s.configuracao()))));
     if (p === "/" || p === "/index.html") {
       const r = porta(pedido);
       if (!r.headers.has("x-middleware-next")) return envia(r);
@@ -51,7 +55,32 @@ async function vercelLocal() {
   return { srv, base: "http://localhost:" + srv.address().port };
 }
 
-let V, B;
+/* Redis de mentira: só os comandos que o servidor usa. */
+const redis = { h: {}, n: {} };
+async function redisLocal() {
+  const cmd = {
+    HMGET: ([k, ...f]) => f.map((x) => redis.h[k]?.[x] ?? null),
+    DEL: ([k]) => (delete redis.n[k], 1),
+    EVAL: ([lua, , k, a, b]) => {
+      if (lua.includes("INCR")) return (redis.n[k] = (redis.n[k] || 0) + 1);
+      const rev = redis.h[k]?.rev || "0";
+      if (rev !== a) return [0, rev];
+      redis.h[k] = { rev: String(+rev + 1), d: b };
+      return [1, redis.h[k].rev];
+    },
+  };
+  const srv = http.createServer(async (req, res) => {
+    const c = [];
+    for await (const x of req) c.push(x);
+    const [nome, ...arg] = JSON.parse(Buffer.concat(c));
+    res.end(JSON.stringify({ result: cmd[nome](arg) }));
+  });
+  await new Promise((ok) => srv.listen(0, "localhost", ok));
+  return { srv, url: "http://localhost:" + srv.address().port };
+}
+
+const TOTP = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"; // segredo de exemplo da RFC 6238
+let V, B, R, codigoDe;
 test.before(async () => {
   // usa o próprio script que gera a senha: prova que Python e Node chegam ao mesmo hash
   process.env.LOGIN_SENHA_HASH = execFileSync(
@@ -61,10 +90,17 @@ test.before(async () => {
   );
   process.env.LOGIN_USUARIO = "po";
   process.env.SESSAO_SEGREDO = "s".repeat(64);
+  process.env.LOGIN_TOTP_SEGREDO = TOTP;
+  process.env.CHAVE_DADOS = "ab".repeat(32);
+  R = await redisLocal();
+  process.env.KV_REST_API_URL = R.url;
+  process.env.KV_REST_API_TOKEN = "teste";
+  const t = await import("../servidor/totp.mjs");
+  codigoDe = (d = 0) => t.codigo(TOTP, t.passoDe() + d);
   V = await vercelLocal();
   B = await chromium.launch();
 });
-test.after(async () => (await B.close(), V.srv.close()));
+test.after(async () => (await B.close(), V.srv.close(), R.srv.close()));
 
 const post = (corpo, extra = {}) =>
   fetch(V.base + "/api/entrar", {
@@ -127,6 +163,7 @@ test("login: senha errada avisa, senha certa abre o aplicativo e Sair encerra", 
   const entra = async (senha) => {
     await p.fill("[name=usuario]", "PO");
     await p.fill("[name=senha]", senha);
+    await p.fill("[name=codigo]", codigoDe());
     await p.click("form button");
   };
   await p.goto(V.base + "/");
@@ -139,7 +176,9 @@ test("login: senha errada avisa, senha certa abre o aplicativo e Sair encerra", 
   assert.equal(await p.evaluate(() => DEMO), false);
   const c = (await ctx.cookies()).find((x) => x.name === "__Host-sessao");
   assert.ok(c.httpOnly && c.secure && c.sameSite === "Lax");
+  await p.waitForFunction(() => NV.st === "ok");
   await p.click("#sair");
+  await p.click("text=Só sair");
   await p.waitForURL(/entrar/);
   await p.goto(V.base + "/");
   assert.equal(new URL(p.url()).pathname, "/entrar");
@@ -155,6 +194,7 @@ test("sessão: cookie forjado, vencido ou de antes da troca de senha não entra"
   assert.equal(s.sessaoValida(c, ck(bom.replace(/^\d/, "9"))), false);
   assert.equal(s.sessaoValida(c, ck(s.criarSessao(c, Date.now() - 31 * 864e5))), false);
   assert.equal(s.sessaoValida({ ...c, hash: "0".repeat(128) }, ck(bom)), false);
+  assert.equal(s.sessaoValida({ ...c, totp: "A".repeat(32) }, ck(bom)), false);
   for (const ruim of ["", "a.b", "9999999999999.", undefined]) assert.equal(s.sessaoValida(c, ck(ruim)), false);
   assert.equal(s.sessaoValida(null, ck(bom)), false);
 });
@@ -175,5 +215,136 @@ test("entrada: recusa outro site, freia tentativas e fica fechada sem configura�
     assert.equal((await fetch(V.base + "/", { redirect: "manual" })).status, 303);
   } finally {
     process.env.SESSAO_SEGREDO = seg;
+  }
+});
+
+test("autenticador: vetores da RFC 6238, igual ao script, e código não vale duas vezes nem sem a senha", async () => {
+  const t = await import("../servidor/totp.mjs");
+  for (const [s, c] of [
+    [59, "287082"],
+    [1111111109, "081804"],
+    [20000000000, "353130"],
+  ]) {
+    assert.equal(t.codigo(TOTP, Math.floor(s / 30)), c);
+    const py = execFileSync(
+      "python3",
+      [
+        "-B",
+        "-c",
+        "import sys; from gerar_senha import codigo; print(codigo(sys.argv[1], int(sys.argv[2])//30))",
+        TOTP,
+        s,
+      ],
+      { cwd: path.join(RAIZ, "scripts"), encoding: "utf8" },
+    );
+    assert.equal(py.trim(), c);
+  }
+  assert.equal(t.conferir(TOTP, "287082", 59e3 + 90e3), null, "código antigo");
+  const ip = { "x-real-ip": "203.0.113.9" };
+  const tenta = async (d) => (await post(d, ip)).headers.get("location");
+  // +1: passo ainda não usado pelos outros testes
+  const codigo = codigoDe(1);
+  assert.match(await tenta({ usuario: "po", senha: SENHA }), /#erro/);
+  assert.match(await tenta({ usuario: "po", senha: "errada", codigo }), /#erro/);
+  assert.equal(await tenta({ usuario: "po", senha: SENHA, codigo }), "/");
+  assert.match(await tenta({ usuario: "po", senha: SENHA, codigo }), /#usado/);
+});
+
+test("nuvem: sincroniza entre computadores, cifra no banco, trata conflito e limpa ao sair", async () => {
+  redis.h = {};
+  const computador = async () => {
+    const ctx = await B.newContext();
+    const p = await ctx.newPage();
+    await p.goto(V.base + "/teste-entrar");
+    await p.waitForFunction(() => NV.st === "ok");
+    return p;
+  };
+  const muda = (p, titulo) =>
+    p.evaluate((t) => {
+      delete S.demo;
+      S.diario = [];
+      S.ent = [{ uid: "x1", id: "77", tipo: "HU", status: "A fazer", titulo: t }];
+      norm();
+      save();
+      draw();
+    }, titulo);
+  const titulo = (p) => p.evaluate(() => S.ent[0]?.titulo);
+  const ok = (p) => p.waitForFunction(() => NV.st === "ok" && !NV.sujo, null, { timeout: 10000 });
+
+  const a = await computador();
+  assert.equal(redis.h["po:dados"], undefined, "dados de exemplo não sobem");
+  await muda(a, "TITULO SIGILOSO");
+  await ok(a);
+  assert.doesNotMatch(Buffer.from(redis.h["po:dados"].d, "base64").toString("latin1"), /SIGILOSO/);
+
+  const b = await computador();
+  assert.equal(await titulo(b), "TITULO SIGILOSO");
+
+  // B grava; A, sem saber, também muda: A precisa escolher
+  await muda(b, "de B");
+  await ok(b);
+  await muda(a, "de A");
+  await a.click("text=Ficar com a deste navegador");
+  await ok(a);
+  assert.ok(await a.evaluate(() => sdb("readonly", (x) => x.getAll()).then((L) => L.some((x) => /de B/.test(x.json)))));
+  // B está limpo: recebe sem perguntar
+  await b.reload();
+  await ok(b);
+  assert.equal(await titulo(b), "de A");
+
+  // aberto já sem contato com a nuvem: o que muda ali também fica pendente e é enviado depois
+  await b.route("**/api/dados", (r) => r.abort());
+  await b.reload();
+  await b.waitForFunction(() => NV.st === "off");
+  await muda(b, "aberto sem rede");
+  await b.reload();
+  await b.waitForFunction(() => NV.st === "off" && NV.sujo);
+  await b.unroute("**/api/dados");
+  await b.evaluate(() => nvSync());
+  await ok(b);
+  assert.equal(redis.h["po:dados"].rev, "4");
+
+  // sem rede: salva aqui e envia depois
+  await b.context().setOffline(true);
+  await muda(b, "sem rede");
+  await b.waitForFunction(() => NV.st === "off");
+  await b.context().setOffline(false);
+  await b.evaluate(() => nvSync());
+  await ok(b);
+
+  await b.click("#sair");
+  await b.click("text=Apagar daqui e sair");
+  await b.waitForURL(/entrar/);
+  assert.ok(!(await b.evaluate(() => JSON.stringify(localStorage))).includes("sem rede"));
+  await a.context().close();
+  await b.context().close();
+});
+
+test("api/dados: exige sessão, mesma origem, formato válido e versão atual", async () => {
+  const s = await import("../servidor/sessao.mjs");
+  const cookie = `${s.COOKIE}=${s.criarSessao(s.configuracao())}`;
+  const dados = { diario: [], ent: [] };
+  const put = (corpo, h = {}) =>
+    fetch(V.base + "/api/dados", {
+      method: "PUT",
+      headers: { cookie, origin: V.base, ...h },
+      body: JSON.stringify(corpo),
+    });
+  redis.h = {};
+  assert.equal((await fetch(V.base + "/api/dados")).status, 401);
+  assert.equal((await put({ rev: 0, dados }, { cookie: "" })).status, 401);
+  assert.equal((await put({ rev: 0, dados }, { origin: "https://outro.test" })).status, 403);
+  for (const ruim of [null, {}, { rev: 0 }, { rev: "0", dados }, { rev: 0, dados: { diario: [1], ent: [] } }])
+    assert.equal((await put(ruim)).status, 400);
+  assert.equal((await put({ rev: 0, dados })).status, 200);
+  assert.equal((await put({ rev: 0, dados })).status, 409);
+  redis.h["po:dados"].d = "A" + redis.h["po:dados"].d.slice(1).replace(/^./, (c) => (c === "B" ? "C" : "B"));
+  assert.equal((await fetch(V.base + "/api/dados", { headers: { cookie } })).status, 503, "conteúdo adulterado");
+  const k = process.env.CHAVE_DADOS;
+  delete process.env.CHAVE_DADOS;
+  try {
+    assert.equal((await fetch(V.base + "/api/dados", { headers: { cookie } })).status, 501);
+  } finally {
+    process.env.CHAVE_DADOS = k;
   }
 });
