@@ -20,7 +20,7 @@ Ideias priorizadas por valor para um PO individual. Nada abaixo está implementa
 
 ## Fora de escopo
 
-- Multiusuário em tempo real, contas e servidor próprio.
+- Multiusuário em tempo real, cadastro de contas e registros guardados em servidor.
 - Qualquer coisa que exija instalar programa ou permissão de administrador.
 
 Sugestões: abra uma issue com o modelo "Ideia".

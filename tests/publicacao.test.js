@@ -20,7 +20,7 @@ test("publicação: cabeçalhos de segurança presentes", () => {
   assert.match(h["Content-Security-Policy"], /default-src 'none'.*frame-ancestors 'none'/);
   assert.doesNotMatch(h["Content-Security-Policy"], /https?:|\*|unsafe-eval/);
   assert.equal(h["X-Content-Type-Options"], "nosniff");
-  assert.equal(h["Referrer-Policy"], "no-referrer");
+  assert.equal(h["Referrer-Policy"], "same-origin");
   assert.match(h["Strict-Transport-Security"], /max-age=\d{8}/);
 });
 

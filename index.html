@@ -1179,6 +1179,23 @@
         height: 28px;
         border-radius: 5px;
       }
+      #sair {
+        padding: 5px 12px;
+        margin-left: 6px;
+        text-decoration: none;
+      }
+      #sair[hidden] {
+        display: none;
+      }
+      a.b {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 6px;
+        background: var(--tx);
+        color: var(--card);
+        font-weight: 600;
+        text-decoration: none;
+      }
       .hb .ib {
         border-color: transparent;
         background: transparent;
@@ -2485,6 +2502,7 @@
             onclick="themeNext()"
             aria-label="Alternar tema claro/escuro"
           ></button>
+          <a id="sair" class="g" href="/sair" hidden>Sair</a>
         </div>
       </div>
       <p id="sub"></p>
@@ -2671,10 +2689,13 @@
         return { v: 3, diario: D, ent, meta: 8 };
       }
 
-      const KEY = "po-controle-v2",
-        OLD_KEY = "po-controle-v1",
+      /* Demonstração pública (endereço /demo): dados fictícios só na memória, com nomes de armazenamento próprios, para
+         nunca ler nem alterar os registros de quem usa o aplicativo neste mesmo navegador. */
+      const DEMO = /^https?:$/.test(location.protocol) && /^\/demo\/?$/.test(location.pathname);
+      const KEY = DEMO ? "po-demo" : "po-controle-v2",
+        OLD_KEY = DEMO ? "po-demo" : "po-controle-v1",
         THEME_KEY = "po-tema",
-        APP_VERSION = "3.5.0",
+        APP_VERSION = "3.6.0",
         BASE_TITLE = document.title;
 
       const FR = [
@@ -3257,9 +3278,11 @@
 
       /* ---------- Demonstração e proteção do armazenamento ---------- */
       const demoBar = () =>
-        S.demo
-          ? `<div class="box" style="margin-bottom:12px">Você está vendo <b>dados de exemplo</b>. <button class="b" onclick="demoClear()">Começar do zero</button> <button class="g" onclick="delete S.demo;save();draw()">Os dados já são meus</button></div>`
-          : "";
+        DEMO
+          ? `<div class="box" style="margin-bottom:12px">Você está na <b>demonstração</b>: os dados são fictícios e nada é salvo. Ao recarregar, tudo volta ao início. <a class="b" href="/entrar">Entrar</a></div>`
+          : S.demo
+            ? `<div class="box" style="margin-bottom:12px">Você está vendo <b>dados de exemplo</b>. <button class="b" onclick="demoClear()">Começar do zero</button> <button class="g" onclick="delete S.demo;save();draw()">Os dados já são meus</button></div>`
+            : "";
       async function demoClear() {
         if (!(await askY("Apagar todos os registros e entregáveis desta tela? Ctrl+Z desfaz."))) return;
         await snapPut("Antes de começar do zero", "p");
@@ -3641,7 +3664,7 @@
       let BROKEN = null,
         RAW = null;
       try {
-        RAW = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
+        if (!DEMO) RAW = localStorage.getItem(KEY) ?? localStorage.getItem(OLD_KEY);
       } catch (e) {}
       if (RAW !== null) {
         try {
@@ -3694,6 +3717,7 @@
       }
       function persist() {
         if (STALE || BROKEN !== null) return;
+        if (DEMO) return subUpd();
         try {
           localStorage.setItem(KEY, JSON.stringify(S));
           SE = 0;
@@ -6450,8 +6474,8 @@
           };
         });
       };
-      const idb = (m, f) => idbRun("po-bk", "h", undefined, m, f);
-      const sdb = (m, f) => idbRun("po-snap", "s", { keyPath: "k" }, m, f);
+      const idb = (m, f) => idbRun(DEMO ? "po-demo-bk" : "po-bk", "h", undefined, m, f);
+      const sdb = (m, f) => idbRun(DEMO ? "po-demo-snap" : "po-snap", "s", { keyPath: "k" }, m, f);
 
       /* ---- Configuração do backup em pastas ---- */
       function abInit() {
@@ -6944,6 +6968,7 @@
       function subUpd() {
         const el = document.getElementById("sub");
         if (!el) return;
+        if (DEMO) return void (el.textContent = "Demonstração com dados fictícios. Nada é salvo.");
         const a = S.bk ? Math.floor((Date.now() - S.bk) / 864e5) : null;
         const uso = usoLocal(),
           cheio = uso >= 0.8;
@@ -7251,12 +7276,17 @@
       });
       setTimeout(snapAuto, 2500);
       setInterval(snapAuto, 10 * 60e3);
-      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost"))
+      if (
+        !DEMO &&
+        "serviceWorker" in navigator &&
+        (location.protocol === "https:" || location.hostname === "localhost")
+      )
         navigator.serviceWorker.register("sw.js").catch(() => {});
       themeApply();
       updHist();
       tmUi();
-      askPersist();
+      if (!DEMO) askPersist();
+      if (!DEMO && /(^|; )logado=1/.test(document.cookie)) document.getElementById("sair").hidden = false;
 
       draw();
     </script>

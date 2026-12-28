@@ -3,7 +3,7 @@
   "short_name": "Produtividade PO",
   "description": "Diário de horas, entregáveis (Epic/Feature/HU), dashboard e relatórios. Funciona offline; os dados ficam só no seu navegador.",
   "lang": "pt-BR",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#eceeed",
