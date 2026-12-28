@@ -1,6 +1,6 @@
 {
   "name": "controle-produtividade-po",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "Diário de horas, entregáveis e dashboard para Product Owner. Arquivo único, offline, sem servidor.",
   "private": true,
   "license": "MIT",
@@ -9,9 +9,14 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test --test-timeout=60000"
+    "test": "node --test --test-timeout=60000",
+    "formato": "prettier --check index.html sw.js vercel.json \"tests/*.js\"",
+    "formatar": "prettier --write index.html sw.js vercel.json \"tests/*.js\"",
+    "verificar": "npm run formato && npm audit && npm test"
   },
   "devDependencies": {
-    "playwright": "^1.63.0"
+    "axe-core": "^4.14.1",
+    "playwright": "^1.63.0",
+    "prettier": "^3.10.3"
   }
 }

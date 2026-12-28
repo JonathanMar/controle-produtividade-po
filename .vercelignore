@@ -1,0 +1,7 @@
+# Só o aplicativo vai para o ar: index.html, sw.js, manifest.webmanifest e icons/
+/*
+!/index.html
+!/sw.js
+!/manifest.webmanifest
+!/icons
+!/vercel.json

@@ -1,7 +1,7 @@
 /* Service worker: deixa o aplicativo abrir offline depois da primeira visita (só em https:// ou localhost).
    Estratégia: tenta a rede primeiro (para receber atualizações) e cai para o cache se estiver offline.
    Os DADOS do usuário nunca passam por aqui: ficam no localStorage/IndexedDB do navegador. */
-const CACHE = "po-controle-v3.4.0";
+const CACHE = "po-controle-v3.5.0";
 const ARQUIVOS = [
   "./",
   "./index.html",
@@ -33,12 +33,18 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(r)
       .then((res) => {
-        if (res.ok) {
+        // só guarda resposta normal do próprio site: um redirecionamento para tela de login não pode virar "o aplicativo"
+        if (res.ok && !res.redirected) {
           const copia = res.clone();
-          caches.open(CACHE).then((c) => c.put(r, copia));
+          e.waitUntil(caches.open(CACHE).then((c) => c.put(r, copia)));
         }
         return res;
       })
-      .catch(() => caches.match(r).then((hit) => hit || caches.match("./index.html"))),
+      .catch(async () => {
+        const guardado = await caches.match(r, { ignoreSearch: true });
+        if (guardado) return guardado;
+        // a página só substitui navegação; um ícone que falta não deve receber HTML no lugar
+        return (r.mode === "navigate" && (await caches.match("./index.html"))) || Response.error();
+      }),
   );
 });
