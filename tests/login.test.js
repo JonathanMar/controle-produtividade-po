@@ -5,9 +5,16 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { chromium } = require("playwright");
+const jsQR = require("jsqr");
+const { PNG } = require("pngjs");
 
 const RAIZ = path.resolve(__dirname, "..");
 const SENHA = "quatro palavras bem açucaradas";
+
+function lerQr(png) {
+  const { data, width, height } = PNG.sync.read(png);
+  return jsQR(new Uint8ClampedArray(data), width, height)?.data;
+}
 
 /* O servidor de casa, de verdade: usa a mesma porta, as mesmas funções e as rotas do vercel.json. */
 async function servidorLocal() {
@@ -342,8 +349,15 @@ test("primeiro acesso: a senha temporária só serve para criar a definitiva e o
     for (const u of ["/", "/api/dados"])
       assert.notEqual((await fetch(V.base + u, { headers: { cookie: bilhete }, redirect: "manual" })).status, 200);
 
+    // um leitor independente abre o QR code como aparece na tela
+    const lido = lerQr(await p.locator(".qr").screenshot());
+    await p.click("summary");
     const chave = (await p.locator(".chave").innerText()).replace(/\s/g, "");
     assert.match(chave, /^[A-Z2-7]{32}$/);
+    assert.equal(
+      lido,
+      `otpauth://totp/Controle%20de%20Produtividade:po?secret=${chave}&issuer=Controle%20de%20Produtividade`,
+    );
     const salva = async (senha, repete, codigo) => {
       await p.fill("[name=senha]", senha);
       await p.fill("[name=repete]", repete);
@@ -385,4 +399,18 @@ test("primeiro acesso: a senha temporária só serve para criar a definitiva e o
     process.env.LOGIN_TOTP_SEGREDO = TOTP;
     await ctx.close();
   }
+});
+
+test("QR code: todos os tamanhos aceitos são lidos por um leitor independente", async () => {
+  const { qr } = await import("../servidor/qr.mjs");
+  for (let n = 1; n <= 271; n += 3) {
+    const texto = Array.from({ length: n }, (_, i) => String.fromCharCode(33 + ((i * 37 + n) % 90))).join("");
+    const m = qr(texto);
+    const t = (m.length + 8) * 4;
+    const px = new Uint8ClampedArray(t * t * 4).fill(255);
+    for (let y = 0; y < t; y++)
+      for (let x = 0; x < t; x++) if (m[(y >> 2) - 4]?.[(x >> 2) - 4]) px.fill(0, (y * t + x) * 4, (y * t + x) * 4 + 3);
+    assert.equal(jsQR(px, t, t)?.data, texto, n + " caracteres");
+  }
+  assert.throws(() => qr("x".repeat(272)));
 });

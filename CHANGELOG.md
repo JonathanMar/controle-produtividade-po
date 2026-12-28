@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.10.0] — 2026-12-28
+
+### Adicionado
+- QR code no primeiro acesso, para cadastrar o Google Authenticator sem digitar a chave. É gerado no próprio servidor.
+
 ## [3.9.0] — 2026-12-28
 
 ### Adicionado
