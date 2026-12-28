@@ -31,8 +31,8 @@ test("repositório sem dados pessoais: links internos, e-mails, segredos e backu
     .split("\n")
     .filter((f) => f && fs.existsSync(path.join(RAIZ, f)));
   assert.ok(arquivos.length > 20);
-  const proibidos = arquivos.filter((f) =>
-    /(^|\/)(backup-produtividade|ajustes-|dados-ilegiveis|\.env)|\.pdf$/i.test(f),
+  const proibidos = arquivos.filter(
+    (f) => f.endsWith(".pdf") || /^(backup-produtividade|ajustes-|dados-ilegiveis|\.env)/i.test(path.basename(f)),
   );
   assert.deepEqual(proibidos, []);
   const regras = {

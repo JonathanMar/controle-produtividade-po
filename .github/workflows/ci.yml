@@ -48,7 +48,7 @@ jobs:
         run: npm test
 
   codeql:
-    name: CodeQL
+    name: Análise CodeQL
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -60,4 +60,8 @@ jobs:
         with:
           languages: javascript-typescript
           queries: security-extended
+          # só o que vai ao ar: nos testes há regex que procura vazamento em texto e payload de ataque de propósito
+          config: |
+            paths-ignore:
+              - tests
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
