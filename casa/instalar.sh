@@ -78,7 +78,7 @@ if [[ -n "$SENHA" ]]; then
   echo
   echo "  Usuário:          $(sed -n 's/^LOGIN_USUARIO=//p' "$ENVF")"
   echo "  Senha temporária: $SENHA"
-  echo "Entre agora, com o código em branco, e crie a sua senha. Até lá, quem tiver a temporária entra no seu lugar."
+  echo "Entre agora e crie a sua senha. Até lá, quem tiver a temporária entra no seu lugar."
 fi
 if [[ -n "${CHAVE:-}" ]]; then
   echo

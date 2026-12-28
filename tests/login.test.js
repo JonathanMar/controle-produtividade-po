@@ -323,7 +323,7 @@ test("api/dados: exige sessão, mesma origem, formato válido e versão atual", 
   }
 });
 
-test("primeiro acesso: a senha temporária só serve para criar a definitiva e o autenticador", async () => {
+test("primeiro acesso só pede a senha nova; as duas etapas se ligam e desligam na conta", async () => {
   const t = await import("../servidor/totp.mjs");
   const nova = "minha senha definitiva";
   delete process.env.LOGIN_TOTP_SEGREDO;
@@ -349,8 +349,39 @@ test("primeiro acesso: a senha temporária só serve para criar a definitiva e o
     for (const u of ["/", "/api/dados"])
       assert.notEqual((await fetch(V.base + u, { headers: { cookie: bilhete }, redirect: "manual" })).status, 200);
 
-    // um leitor independente abre o QR code como aparece na tela
-    const lido = lerQr(await p.locator(".qr").screenshot());
+    assert.equal(await p.locator(".qr").count(), 0);
+    const salva = async (senha, repete) => {
+      await p.fill("[name=senha]", senha);
+      await p.fill("[name=repete]", repete);
+      await p.click("button");
+    };
+    await salva(SENHA, SENHA);
+    assert.match(p.url(), /#senha$/, "não aceita repetir a temporária");
+    await salva(nova, nova + "x");
+    assert.match(p.url(), /#senha$/);
+    assert.deepEqual(redis.s, {}, "nada gravado antes de conferir");
+    await salva(nova, nova);
+    assert.equal(new URL(p.url()).pathname, "/");
+    assert.ok(await p.locator("#sair").isVisible());
+
+    const vai = async (d) => (await post(d, { "x-forwarded-for": "203.0.113.20" })).headers.get("location");
+    assert.match(await vai({ usuario: "po", senha: SENHA }), /#erro/, "temporária morta");
+    assert.equal(await vai({ usuario: "po", senha: nova }), "/", "sem duas etapas, basta a senha");
+    const cookiesDe = async () => (await ctx.cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
+    const antiga = await cookiesDe();
+
+    // ativa pela tela de Configuração
+    assert.equal((await fetch(V.base + "/conta", { redirect: "manual" })).headers.get("location"), "/entrar");
+    await p.evaluate(() => {
+      tab = "cfg";
+      draw();
+    });
+    await p.click('a[href="/conta"]');
+    assert.equal(new URL(p.url()).pathname, "/conta");
+    await p.evaluate(fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"));
+    assert.deepEqual(await p.evaluate(async () => (await axe.run()).violations.map((v) => v.id)), []);
+    assert.ok((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390);
+    const lido = lerQr(await p.locator(".qr").screenshot()); // leitor independente
     await p.click("summary");
     const chave = (await p.locator(".chave").innerText()).replace(/\s/g, "");
     assert.match(chave, /^[A-Z2-7]{32}$/);
@@ -358,29 +389,31 @@ test("primeiro acesso: a senha temporária só serve para criar a definitiva e o
       lido,
       `otpauth://totp/Controle%20de%20Produtividade:po?secret=${chave}&issuer=Controle%20de%20Produtividade`,
     );
-    const salva = async (senha, repete, codigo) => {
+    const confirma = async (senha, codigo) => {
       await p.fill("[name=senha]", senha);
-      await p.fill("[name=repete]", repete);
       await p.fill("[name=codigo]", codigo);
       await p.click("button");
     };
-    const agora = () => t.codigo(chave, t.passoDe());
-    await salva(SENHA, SENHA, agora());
-    assert.match(p.url(), /#senha$/, "não aceita repetir a temporária");
-    await salva(nova, nova + "x", agora());
-    assert.match(p.url(), /#senha$/);
-    await salva(nova, nova, t.codigo(chave, t.passoDe() + 50));
-    assert.match(p.url(), /#codigo$/);
-    assert.deepEqual(redis.s, {}, "nada gravado antes de tudo conferir");
-    await salva(nova, nova, agora());
-    assert.equal(new URL(p.url()).pathname, "/");
-    assert.ok(await p.locator("#sair").isVisible());
+    await confirma("senha errada aqui", t.codigo(chave, t.passoDe()));
+    assert.match(p.url(), /#erro$/);
+    await confirma(nova, t.codigo(chave, t.passoDe() + 50));
+    assert.match(p.url(), /#erro$/);
+    assert.equal(await vai({ usuario: "po", senha: nova }), "/", "nada ligado antes de conferir");
+    await confirma(nova, t.codigo(chave, t.passoDe()));
+    assert.match(await p.locator("form").innerText(), /duas etapas: ativada/);
     assert.doesNotMatch(JSON.stringify(redis.s), new RegExp(chave));
-
-    const vai = async (d) => (await post(d, { "x-forwarded-for": "203.0.113.20" })).headers.get("location");
-    assert.match(await vai({ usuario: "po", senha: SENHA }), /#erro/, "temporária morta");
-    assert.match(await vai({ usuario: "po", senha: nova }), /#erro/, "definitiva exige código");
+    assert.match(await vai({ usuario: "po", senha: nova }), /#erro/, "agora exige código");
     assert.equal(await vai({ usuario: "po", senha: nova, codigo: t.codigo(chave, t.passoDe() + 1) }), "/");
+    const outra = await fetch(V.base + "/", { headers: { cookie: antiga }, redirect: "manual" });
+    assert.equal(outra.headers.get("location"), "/entrar", "as outras sessões caem");
+
+    // de outro site não muda nada; pela tela desativa
+    const forjado = { method: "POST", redirect: "manual", body: "acao=desativar" };
+    const deFora = { cookie: await cookiesDe(), origin: "https://outro.test" };
+    assert.equal((await fetch(V.base + "/conta", { ...forjado, headers: deFora })).status, 403);
+    await confirma(nova, t.codigo(chave, t.passoDe() - 1));
+    assert.match(await p.locator("form").innerText(), /duas etapas: desativada/);
+    assert.equal(await vai({ usuario: "po", senha: nova }), "/");
     const velho = await fetch(V.base + "/primeiro-acesso", { headers: { cookie: bilhete }, redirect: "manual" });
     assert.match(velho.headers.get("location"), /entrar/, "bilhete não serve de novo");
 

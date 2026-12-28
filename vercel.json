@@ -71,10 +71,14 @@
     {
       "source": "/primeiro-acesso",
       "destination": "/api/primeiro-acesso"
+    },
+    {
+      "source": "/conta",
+      "destination": "/api/conta"
     }
   ],
   "functions": {
-    "api/primeiro-acesso.mjs": {
+    "api/{conta,primeiro-acesso}.mjs": {
       "includeFiles": "entrar.html"
     }
   },

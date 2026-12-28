@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.12.0] — 2026-12-28
+
+### Adicionado
+- Tela de conta, em **Configuração → Conta e segurança**, para ativar e desativar a verificação em duas etapas com QR code.
+
+### Alterado
+- O primeiro acesso pede só a senha nova. A verificação em duas etapas passou a ser opcional.
+
 ## [3.11.0] — 2026-12-28
 
 ### Adicionado

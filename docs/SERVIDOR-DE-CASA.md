@@ -1,6 +1,6 @@
 # Servidor de casa
 
-O aplicativo publicado a partir do seu computador, com login em duas etapas. Os registros ficam em arquivos cifrados
+O aplicativo publicado a partir do seu computador, com login. Os registros ficam em arquivos cifrados
 nele, não em um banco de terceiros. Feito para Linux x86_64 com systemd e [Tailscale](https://tailscale.com).
 
 ```
@@ -15,7 +15,8 @@ sudo casa/instalar.sh NomeDeUsuario
 ```
 
 Ele mostra **uma única vez** a senha temporária e a `CHAVE_DADOS`. Guarde a chave no gerenciador de senhas, abra o
-endereço que aparece, entre com o código em branco e crie a sua senha.
+endereço que aparece, entre e crie a sua senha. A verificação em duas
+etapas se ativa depois, em **Configuração → Conta e segurança**.
 
 | Para | Comando |
 |---|---|
@@ -31,7 +32,8 @@ endereço que aparece, entre com o código em branco e crie a sua senha.
   a internet ou a rede de casa.
 - **Registros e login cifrados** (AES-256-GCM). As chaves ficam em `/etc/controle-po/env`, que só o administrador lê.
 - **Nenhuma porta aberta no roteador.** O HTTPS termina neste computador, pelo Tailscale.
-- **Freio de tentativas:** cinco por endereço de rede a cada 15 minutos, além da senha longa e do código de uso único.
+- **Freio de tentativas:** cinco por endereço de rede a cada 15 minutos, além da senha longa e, se ativado, do código
+  de uso único.
 
 Limites: a tela de login fica visível na internet. Quem for administrador deste computador consegue ler as chaves; com o
 computador desligado, quem protege é a cifra do disco. O endereço só responde com o computador ligado; sem ele, o

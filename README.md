@@ -165,7 +165,7 @@ manifest.webmanifest    PWA
 sw.js                   service worker (abre offline após a primeira visita)
 entrar.html             tela de login do endereço publicado (com acesso à demo)
 casa/                   servidor no próprio computador: instalador, serviço e backup cifrado
-middleware.ts, api/, servidor/   login em duas etapas e sincronização na Vercel
+middleware.ts, api/, servidor/   login (duas etapas opcional) e sincronização
 scripts/gerar_senha.py  gera as variáveis do login
 vercel.json             rotas e cabeçalhos de segurança da publicação
 icons/                  ícones do PWA
