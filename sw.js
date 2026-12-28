@@ -1,7 +1,7 @@
 /* Service worker: deixa o aplicativo abrir offline depois da primeira visita (só em https:// ou localhost).
    Estratégia: tenta a rede primeiro (para receber atualizações) e cai para o cache se estiver offline.
    Os DADOS do usuário nunca passam por aqui: ficam no localStorage/IndexedDB do navegador. */
-const CACHE = "po-controle-v3.5.0";
+const CACHE = "po-controle-v3.6.0";
 const ARQUIVOS = [
   "./",
   "./index.html",
@@ -15,7 +15,16 @@ self.addEventListener("install", (e) => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then((c) => c.addAll(ARQUIVOS))
+      .then((c) =>
+        Promise.all(
+          ARQUIVOS.map(async (a) => {
+            const r = await fetch(a, { cache: "reload" });
+            // sessão vencida: o servidor manda para a tela de entrada, que não pode ser guardada como o aplicativo
+            if (!r.ok || r.redirected) throw new Error("não guardado: " + a);
+            await c.put(a, r);
+          }),
+        ),
+      )
       .then(() => self.skipWaiting()),
   );
 });
@@ -29,7 +38,10 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   const r = e.request;
-  if (r.method !== "GET" || new URL(r.url).origin !== self.location.origin) return;
+  const u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== self.location.origin) return;
+  // login e demonstração não passam pelo cache
+  if (/^\/(api\/|entrar|sair|demo)/.test(u.pathname)) return;
   e.respondWith(
     fetch(r)
       .then((res) => {

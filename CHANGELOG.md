@@ -2,6 +2,16 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.6.0] — 2026-12-28
+
+### Adicionado
+- Login no endereço publicado: usuário e senha conferidos no servidor, sessão de 30 dias e botão Sair. O arquivo aberto do disco continua sem login.
+- Demonstração pública em `/demo`, com dados fictícios só na memória e isolada dos registros reais.
+- `scripts/gerar_senha.py`, que gera as variáveis do login sem gravar a senha.
+
+### Alterado
+- O service worker não guarda a tela de entrada no lugar do aplicativo quando a sessão vence.
+
 ## [3.5.0] — 2026-12-28
 
 ### Segurança

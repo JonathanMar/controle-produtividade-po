@@ -19,6 +19,7 @@ inicial vem em até 7 dias. Pedimos que a falha não seja divulgada antes da cor
 
 - HTML ou JavaScript executado a partir de dados: backup importado, linhas coladas, extrato de ponto em PDF.
 - Qualquer forma de os registros saírem do navegador.
+- Entrar no endereço publicado sem senha, ou a demonstração alcançar registros reais.
 - Perda ou sobrescrita silenciosa de dados.
 
 ## Modelo
@@ -30,6 +31,9 @@ inicial vem em até 7 dias. Pedimos que a falha não seja divulgada antes da cor
 - **Limite conhecido:** a CSP permite script embutido (`unsafe-inline`) e não impede navegação. Um código injetado
   ainda poderia levar dados embutidos num endereço. Por isso o escape é a defesa principal.
 - Aberto do disco, o armazenamento é compartilhado com outros arquivos HTML locais (verificado no Chromium).
+- **Login do endereço publicado:** a senha só existe como hash scrypt em variável de ambiente; a sessão é um cookie
+  assinado, `HttpOnly` e `Secure`. O login não criptografa os registros do navegador. Limites em
+  [docs/PUBLICACAO.md](docs/PUBLICACAO.md#o-que-o-login-protege-e-o-que-não-protege).
 - Backups são arquivos JSON comuns, **sem criptografia**: proteja a pasta onde ficam, principalmente se for
   sincronizada com a nuvem.
 

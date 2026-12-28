@@ -1,7 +1,29 @@
 # Publicação
 
-O aplicativo é estático: a Vercel só entrega `index.html`, `sw.js`, `manifest.webmanifest` e `icons/` (o
-[`.vercelignore`](../.vercelignore) barra o resto). Não há banco, função nem variável de ambiente.
+A Vercel recebe só o aplicativo, a tela de entrada e o código do login (o [`.vercelignore`](../.vercelignore) barra o
+resto). Não há banco de dados: os registros nunca passam pelo servidor.
+
+| Endereço | Quem vê | O que abre |
+|---|---|---|
+| `/` | só com login | O aplicativo, com os registros deste navegador |
+| `/entrar` | todos | Tela de login, com o botão **Ver demo sem login** |
+| `/demo` | todos | O aplicativo com dados fictícios; nada é salvo |
+
+## Configurar o login
+
+1. No computador, rode `python3 scripts/gerar_senha.py` e digite a senha (mínimo de 12 caracteres).
+2. Na Vercel: projeto → **Settings → Environment Variables**. Cadastre `LOGIN_USUARIO`, `LOGIN_SENHA_HASH` e
+   `SESSAO_SEGREDO` em *Production*, marcadas como **Sensitive**.
+3. **Deployments → Redeploy**, porque a variável só vale para publicações novas.
+
+Sem essas variáveis ninguém entra; a demonstração continua aberta. Trocar a senha encerra as sessões abertas.
+
+### O que o login protege, e o que não protege
+
+- Protege o **aplicativo neste endereço**. Não sincroniza registros: entrar em outro computador abre o app vazio.
+- **Não criptografa** o que está no navegador. Quem usa o mesmo perfil do navegador pode alcançar os registros, mesmo
+  depois de **Sair**. Em computador compartilhado, use um perfil só seu.
+- O freio de cinco tentativas vale por instância do servidor, não é global. Por isso a senha precisa ser longa.
 
 ## Como sai no ar
 
@@ -29,5 +51,5 @@ Os dados não são afetados, mas exporte um backup antes.
 
 ## Sem a Vercel
 
-O `index.html` funciona sozinho: baixe e abra com dois cliques. Também roda no GitHub Pages (**Settings → Pages →
+O `index.html` funciona sozinho: baixe e abra com dois cliques. Aberto assim, não há login. Também roda no GitHub Pages (**Settings → Pages →
 Deploy from a branch → `main` / root**), mas lá os cabeçalhos do `vercel.json` não se aplicam; vale só a CSP da página.

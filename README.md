@@ -113,7 +113,7 @@ Ao preencher **H. real. (manual)** numa linha de Entregáveis, essas horas conta
 ## Seus dados
 
 - Ficam no `localStorage` e no `IndexedDB` do navegador, **neste endereço** (por um endereço da web, cada origem tem os seus). **Atenção ao abrir o arquivo direto do disco:** no Chromium, outros arquivos `.html` locais (inclusive cópias antigas deste app) enxergam e podem sobrescrever os mesmos dados. Não abra HTML de origem desconhecida e não mantenha duas versões em uso.
-- Nada é enviado pela rede: a página tem uma política de segurança (CSP) com `connect-src 'none'`, e há um teste automatizado que garante que nenhuma requisição externa é feita. Mesmo aberto pela Vercel, só o aplicativo vem de lá: os registros não saem do seu navegador.
+- Nada é enviado pela rede: a página tem uma política de segurança (CSP) com `connect-src 'none'`, e há um teste automatizado que garante que nenhuma requisição externa é feita. Mesmo no endereço publicado, que pede login, só o aplicativo vem do servidor: os registros não saem do seu navegador.
 - O limite do navegador é de cerca de 5 MB. A Configuração mostra quanto já foi usado e o cabeçalho avisa a partir de 80%. **Faça backup.**
 
 ### Backup
@@ -162,7 +162,10 @@ Não há etapa de *build*: o aplicativo é o próprio `index.html` (HTML + CSS +
 index.html              o aplicativo
 manifest.webmanifest    PWA
 sw.js                   service worker (abre offline após a primeira visita)
-vercel.json             cabeçalhos de segurança da publicação
+entrar.html             tela de login do endereço publicado (com acesso à demo)
+middleware.ts, api/, servidor/   login na Vercel, sem banco de dados
+scripts/gerar_senha.py  gera as variáveis do login
+vercel.json             rotas e cabeçalhos de segurança da publicação
 icons/                  ícones do PWA
 tests/                  testes ponta a ponta (Playwright, axe e node:test)
 docs/                   esteira, publicação, design, backup e análise crítica
