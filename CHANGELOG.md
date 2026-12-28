@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.11.0] — 2026-12-28
+
+### Adicionado
+- Cópia diária do backup cifrado no Google Drive, com permissão restrita aos próprios arquivos (`casa/drive.sh`).
+
 ## [3.10.0] — 2026-12-28
 
 ### Adicionado
