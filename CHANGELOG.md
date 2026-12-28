@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.7.0] — 2026-12-28
+
+### Adicionado
+- Verificação em duas etapas no login, com Google Authenticator ou similar. Cada código vale uma vez.
+- Sincronização dos registros entre computadores, só no endereço publicado e depois do login. Vão cifrados para o banco; se dois computadores mudarem os dados, você escolhe a versão que fica.
+- Ao sair, opção de apagar os registros daquele navegador.
+
+### Alterado
+- A sessão dura 7 dias (eram 30).
+- A política da página permite contato com o próprio site (`connect-src 'self'`), necessário para sincronizar. Outros endereços continuam bloqueados.
+
 ## [3.6.0] — 2026-12-28
 
 ### Adicionado

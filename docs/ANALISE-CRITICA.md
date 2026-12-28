@@ -69,15 +69,15 @@ Preços coletados nas páginas dos fornecedores em dezembro de 2026 (podem varia
 
 ### Onde perde (e o que isso significa)
 
-- **Sem colaboração nem sincronização**: o time não vê seus dados. Mitigação: relatório em texto, CSV, pasta de backup em local sincronizado.
+- **Sem colaboração**: o time não vê seus dados. Desde a 3.7.0 há sincronização entre os seus próprios computadores. Mitigação: relatório em texto, CSV, pasta de backup em local sincronizado.
 - **Dados presos ao navegador/endereço** e limitados pelo armazenamento do navegador. Mitigação: três camadas de backup.
-- **Sem integração por API** (CSP `connect-src 'none'`). É uma decisão: ganhar privacidade e auditabilidade perdendo automação. Se isso virar prioridade, o ROADMAP descreve um caminho opt-in.
+- **Sem integração por API** (a CSP só permite o próprio site). É uma decisão: ganhar privacidade e auditabilidade perdendo automação. Se isso virar prioridade, o ROADMAP descreve um caminho opt-in.
 - **Sem aplicativo móvel**; abre no navegador do celular, mas a grade é pensada para teclado.
 
 ## 4. Boas práticas aplicadas
 
 - Escape de todo texto vindo dos dados; só URLs `http(s)` viram link; IDs saneados na importação.
-- CSP restritiva; nenhuma dependência externa em tempo de execução; nenhuma requisição de rede.
+- CSP restritiva; nenhuma dependência externa em tempo de execução; nenhuma requisição a terceiros.
 - Normalização e validação de qualquer dado importado, com **ponto de restauração antes** de substituir dados.
 - Mensagens de erro que dizem a causa e o próximo passo.
 - Testes de ponta a ponta no navegador (Chromium) cobrindo grade, backup, migração, segurança, PWA e ausência de rede; CI no GitHub.

@@ -105,7 +105,7 @@ test("nenhuma requisição sai do computador (offline por construção)", async 
   await p.waitForTimeout(300);
   assert.deepEqual(externas, []);
   const csp = await p.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]').content);
-  assert.match(csp, /connect-src 'none'/);
+  assert.match(csp, /connect-src 'self'/);
   await p.close();
 });
 

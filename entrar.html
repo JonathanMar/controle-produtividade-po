@@ -155,8 +155,9 @@
           <p>Diário de horas e entregáveis do Product Owner</p>
         </div>
       </header>
-      <p class="msg" id="erro" role="alert">Usuário ou senha incorretos. Confira e tente de novo.</p>
+      <p class="msg" id="erro" role="alert">Usuário, senha ou código incorretos. Confira e tente de novo.</p>
       <p class="msg" id="espera" role="alert">Muitas tentativas seguidas. Aguarde 15 minutos e tente de novo.</p>
+      <p class="msg" id="usado" role="alert">Esse código já foi usado. Espere o próximo aparecer no aplicativo.</p>
       <p class="msg" id="config" role="alert">
         O login ainda não foi configurado neste endereço. Enquanto isso, use a demonstração.
       </p>
@@ -168,6 +169,18 @@
         <label>
           Senha
           <input name="senha" type="password" autocomplete="current-password" required maxlength="200" />
+        </label>
+        <label>
+          Código do Google Authenticator
+          <input
+            name="codigo"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9 ]{6,7}"
+            title="Os 6 números que aparecem no aplicativo"
+            required
+            maxlength="7"
+          />
         </label>
         <button>Entrar</button>
       </form>
