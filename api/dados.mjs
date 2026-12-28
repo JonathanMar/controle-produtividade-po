@@ -2,7 +2,8 @@
    computador nunca apagar em silêncio o que o outro gravou. */
 import { banco } from "../servidor/banco.mjs";
 import { chaveDados, cifrar, decifrar } from "../servidor/cofre.mjs";
-import { configuracao, mesmoSite, sessaoValida } from "../servidor/sessao.mjs";
+import { conta } from "../servidor/conta.mjs";
+import { mesmoSite, sessaoValida } from "../servidor/sessao.mjs";
 
 const CHAVE = "po:dados";
 const MAXIMO = 4 * 1024 * 1024;
@@ -16,7 +17,12 @@ const lista = (x) => Array.isArray(x) && x.every((i) => i && typeof i === "objec
 
 export default {
   async fetch(request) {
-    if (!sessaoValida(configuracao(), request.headers.get("cookie"))) return responde(401, { erro: "sessao" });
+    try {
+      if (!sessaoValida(await conta(), request.headers.get("cookie"))) return responde(401, { erro: "sessao" });
+    } catch (e) {
+      console.error(e.message);
+      return responde(503, { erro: "banco" });
+    }
     const db = banco(),
       chave = chaveDados();
     if (!db || !chave) return responde(501, { erro: "desligado" });

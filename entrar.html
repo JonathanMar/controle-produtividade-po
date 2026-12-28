@@ -128,6 +128,26 @@
         margin: 0 0 14px;
         color: var(--mut);
       }
+      small {
+        display: block;
+        margin-top: 5px;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--mut);
+      }
+      form a {
+        color: var(--ac);
+      }
+      [hidden] {
+        display: none;
+      }
+      .chave {
+        padding: 10px 12px;
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        font-size: 16px;
+        user-select: all;
+      }
       :focus-visible {
         outline: 2px solid var(--ac);
         outline-offset: 2px;
@@ -158,6 +178,7 @@
       <p class="msg" id="erro" role="alert">Usuário, senha ou código incorretos. Confira e tente de novo.</p>
       <p class="msg" id="espera" role="alert">Muitas tentativas seguidas. Aguarde 15 minutos e tente de novo.</p>
       <p class="msg" id="usado" role="alert">Esse código já foi usado. Espere o próximo aparecer no aplicativo.</p>
+      <p class="msg" id="fora" role="alert">O login está fora do ar neste momento. Tente de novo em alguns minutos.</p>
       <p class="msg" id="config" role="alert">
         O login ainda não foi configurado neste endereço. Enquanto isso, use a demonstração.
       </p>
@@ -178,9 +199,10 @@
             autocomplete="one-time-code"
             pattern="[0-9 ]{6,7}"
             title="Os 6 números que aparecem no aplicativo"
-            required
             maxlength="7"
+            aria-describedby="dica"
           />
+          <small id="dica">No primeiro acesso, deixe em branco.</small>
         </label>
         <button>Entrar</button>
       </form>

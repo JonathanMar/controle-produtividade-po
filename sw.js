@@ -1,7 +1,7 @@
 /* Service worker: deixa o aplicativo abrir offline depois da primeira visita (só em https:// ou localhost).
    Estratégia: tenta a rede primeiro (para receber atualizações) e cai para o cache se estiver offline.
    Os DADOS do usuário nunca passam por aqui: ficam no localStorage/IndexedDB do navegador. */
-const CACHE = "po-controle-v3.7.1";
+const CACHE = "po-controle-v3.8.0";
 const ARQUIVOS = [
   "./",
   "./index.html",
@@ -41,7 +41,7 @@ self.addEventListener("fetch", (e) => {
   const u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== self.location.origin) return;
   // login e demonstração não passam pelo cache
-  if (/^\/(api\/|entrar|sair|demo)/.test(u.pathname)) return;
+  if (/^\/(api\/|entrar|primeiro-acesso|sair|demo)/.test(u.pathname)) return;
   e.respondWith(
     fetch(r)
       .then((res) => {

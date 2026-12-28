@@ -8,6 +8,13 @@ export function base32(texto) {
   for (const c of texto) bits += ALFABETO.indexOf(c).toString(2).padStart(5, "0");
   return Buffer.from((bits.match(/.{8}/g) || []).map((b) => parseInt(b, 2)));
 }
+export function paraBase32(bytes) {
+  const bits = [...bytes].map((b) => b.toString(2).padStart(8, "0")).join("");
+  return bits
+    .match(/.{5}/g)
+    .map((b) => ALFABETO[parseInt(b, 2)])
+    .join("");
+}
 export const passoDe = (agora = Date.now()) => Math.floor(agora / 30e3);
 
 export function codigo(segredo, passo) {
