@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.7.1] — 2026-12-28
+
+### Corrigido
+- Erro 500 no endereço principal: a Vercel compilava o middleware em um formato que não carrega os módulos do login. O projeto agora é declarado como módulo ES e o `package.json` vai junto na publicação.
+
 ## [3.7.0] — 2026-12-28
 
 ### Adicionado

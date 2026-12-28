@@ -1,10 +1,10 @@
 {
   "name": "controle-produtividade-po",
-  "version": "3.7.0",
+  "version": "3.7.1",
   "description": "Diário de horas, entregáveis e dashboard para Product Owner. Arquivo único, offline, sem servidor.",
   "private": true,
   "license": "MIT",
-  "type": "commonjs",
+  "type": "module",
   "engines": {
     "node": ">=20"
   },

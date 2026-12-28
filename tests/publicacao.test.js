@@ -24,6 +24,12 @@ test("publicação: cabeçalhos de segurança presentes", () => {
   assert.match(h["Strict-Transport-Security"], /max-age=\d{8}/);
 });
 
+test("publicação: o middleware consegue carregar os módulos do login na Vercel", () => {
+  // sem "type": "module" no pacote enviado, a Vercel compila middleware.ts para CommonJS e "/" responde 500
+  assert.equal(JSON.parse(le("package.json")).type, "module");
+  assert.match(le(".vercelignore"), /^!\/package\.json$/m);
+});
+
 /* O repositório é público: barra o que já vazou na versão original (organização do Azure DevOps, links de reunião,
    documentos) e arquivos de backup com registros reais. */
 test("repositório sem dados pessoais: links internos, e-mails, segredos e backups", () => {
