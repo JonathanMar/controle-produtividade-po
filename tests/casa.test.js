@@ -96,10 +96,12 @@ test("servidor: só entrega a lista fechada, com os cabeçalhos de segurança", 
   }
 });
 
-test("instalador: script válido e versão do Node fixada por SHA-256", () => {
-  const f = path.join(RAIZ, "casa/instalar.sh");
-  execFileSync("bash", ["-n", f]);
-  const t = fs.readFileSync(f, "utf8");
-  assert.match(t, /^NODE_SHA=[0-9a-f]{64}$/m);
-  assert.match(t, /sha256sum -c/);
+test("instaladores: scripts válidos e programas baixados fixados por SHA-256", () => {
+  for (const nome of ["casa/instalar.sh", "casa/drive.sh"]) {
+    const f = path.join(RAIZ, nome);
+    execFileSync("bash", ["-n", f]);
+    const t = fs.readFileSync(f, "utf8");
+    assert.match(t, /^(NODE|RCLONE)_SHA=[0-9a-f]{64}$/m);
+    assert.match(t, /sha256sum -c/);
+  }
 });

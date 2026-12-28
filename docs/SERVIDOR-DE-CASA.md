@@ -42,8 +42,16 @@ aplicativo continua abrindo no navegador que já foi usado e sincroniza depois.
 Todo dia às 19h, ou assim que o computador voltar, se houve mudança. O arquivo é decifrado e conferido antes de ser
 guardado. Ficam os 30 mais novos e o último de cada mês, por 12 meses.
 
-**Backup no mesmo disco se perde com ele.** Copie `/var/backups/controle-po` para um pendrive ou serviço de arquivos: já
-está cifrado, e só a `CHAVE_DADOS` abre.
+**Backup no mesmo disco se perde com ele.** Para copiar todo dia para o Google Drive, rode uma vez, **sem sudo**:
+
+```
+casa/drive.sh
+```
+
+O navegador abre para autorizar. A permissão alcança só os arquivos criados por este programa, não o resto do Drive. Os
+arquivos vão para a pasta `Backup Controle de Produtividade` já cifrados: o Google não consegue abrir, só a `CHAVE_DADOS`.
+A cópia roda às 19h30, confere o que chegou e nunca apaga nada no Drive. Para ver se funcionou:
+`systemctl --user status controle-po-drive`.
 
 Para recuperar, em qualquer computador com Node 24:
 
