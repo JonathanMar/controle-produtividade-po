@@ -2,6 +2,9 @@
 
 Obrigado por querer ajudar. O projeto é pequeno de propósito.
 
+Ao participar, você concorda com o [Código de Conduta](CODE_OF_CONDUCT.md). Vulnerabilidade? Não abra issue pública: siga
+o [SECURITY.md](SECURITY.md).
+
 ## Princípios
 
 1. **Um arquivo, sem etapa de build.** O aplicativo é o `index.html` (HTML + CSS + JS). Nada de bundler, framework ou CDN.
@@ -15,9 +18,9 @@ Obrigado por querer ajudar. O projeto é pequeno de propósito.
 Precisa de Node 20+ (só para os testes; o aplicativo não usa Node).
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium
-npm test
+npm run verificar    # formatação + npm audit + testes
 ```
 
 Os testes abrem o `index.html` em um Chromium real e simulam teclado, colagem, backup e migração. Para rodar um arquivo só: `node --test tests/grid.test.js`.
@@ -25,10 +28,13 @@ Os testes abrem o `index.html` em um Chromium real e simulam teclado, colagem, b
 ## Fluxo
 
 1. Abra uma issue (use os modelos) descrevendo o problema ou a ideia.
-2. Faça a alteração no `index.html`. O código é formatado com Prettier (`printWidth` 120, veja `.prettierrc.json`).
+2. Faça a alteração no `index.html`. Rode `npm run formatar` antes do commit.
 3. Adicione ou ajuste testes em `tests/`.
 4. Atualize `CHANGELOG.md` (seção "Não lançado") e a documentação.
-5. Abra o pull request com o modelo preenchido.
+5. Abra o pull request com o modelo preenchido. As etapas até a publicação estão em [docs/ESTEIRA.md](docs/ESTEIRA.md).
+
+Commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/) em português: `feat:`, `fix:`,
+`docs:`, `test:`, `chore:`.
 
 ## Estilo
 

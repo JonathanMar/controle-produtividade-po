@@ -1,16 +1,39 @@
-# Segurança
+# Política de segurança
+
+## Versões com suporte
+
+| Versão | Suporte |
+|---|---|
+| 3.5 ou mais nova (`main`) | sim |
+| 3.4 ou anterior | não: um backup adulterado pode executar código ao ser importado |
+
+## Como relatar uma vulnerabilidade
+
+**Não abra uma issue pública.** Use o relato privado do GitHub:
+[**Security → Report a vulnerability**](https://github.com/JonathanMar/controle-produtividade-po/security/advisories/new).
+
+Inclua os passos para reproduzir, o impacto e, se puder, uma sugestão de correção. Use dados fictícios. A resposta
+inicial vem em até 7 dias. Pedimos que a falha não seja divulgada antes da correção.
+
+## O que está no escopo
+
+- HTML ou JavaScript executado a partir de dados: backup importado, linhas coladas, extrato de ponto em PDF.
+- Qualquer forma de os registros saírem do navegador.
+- Perda ou sobrescrita silenciosa de dados.
 
 ## Modelo
 
-- O aplicativo **não faz requisições de rede** (CSP com `connect-src 'none'`) e não carrega código externo. A CSP permite script embutido e não impede navegação: um código injetado ainda poderia levar dados embutidos num endereço. A defesa principal é o escape dos textos. Aberto do disco, o armazenamento é compartilhado com outros arquivos HTML locais (verificado no Chromium). Os dados ficam no `localStorage`/`IndexedDB` do navegador, neste endereço.
-- Todo texto dos dados é escapado antes de virar HTML; só URLs `http://` e `https://` viram links; IDs usados em atributos são saneados na importação.
-- Backups são arquivos JSON comuns, **sem criptografia**: proteja a pasta onde ficam (principalmente se for sincronizada com a nuvem).
+- O aplicativo **não faz requisições de rede com dados** (CSP com `connect-src 'none'` na página) e não carrega código
+  externo. Os registros ficam no `localStorage` e no `IndexedDB` do navegador, neste endereço.
+- Todo texto dos dados é escapado antes de virar HTML; só `http://` e `https://` viram links; IDs usados em atributos
+  são saneados na importação. Um teste troca cada campo do estado por um ataque e confere todas as abas.
+- **Limite conhecido:** a CSP permite script embutido (`unsafe-inline`) e não impede navegação. Um código injetado
+  ainda poderia levar dados embutidos num endereço. Por isso o escape é a defesa principal.
+- Aberto do disco, o armazenamento é compartilhado com outros arquivos HTML locais (verificado no Chromium).
+- Backups são arquivos JSON comuns, **sem criptografia**: proteja a pasta onde ficam, principalmente se for
+  sincronizada com a nuvem.
 
 ## Fora do modelo
 
 - Quem tem acesso ao seu usuário do computador ou ao seu navegador tem acesso aos dados.
 - Extensões do navegador podem ler a página.
-
-## Como relatar uma vulnerabilidade
-
-Se o repositório tiver o recurso habilitado, use **Security → Report a vulnerability** (relato privado). Caso contrário, abra uma issue **sem detalhes que permitam explorar** e peça um canal privado. Não inclua dados reais.
