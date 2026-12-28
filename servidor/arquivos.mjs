@@ -40,6 +40,7 @@ export function arquivos(pasta) {
       gravarInteiro(lugar(chave), valor);
       return true;
     },
+    trocar: async (chave, valor) => gravarInteiro(lugar(chave), valor),
     lerRegistros: async () => lerRegistros(),
     async gravarRegistros(rev, d) {
       const atual = lerRegistros().rev;

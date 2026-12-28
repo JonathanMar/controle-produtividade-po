@@ -15,9 +15,11 @@ Com o banco ligado (veja [Ligar a sincronização](#ligar-a-sincronização)), b
 `LOGIN_USUARIO`, `LOGIN_SENHA_HASH` (o hash de uma senha temporária) e `SESSAO_SEGREDO`. **Não** cadastre
 `LOGIN_TOTP_SEGREDO`.
 
-1. Entre com o usuário e a senha temporária, com o campo do código em branco.
-2. Crie a senha definitiva e cadastre a chave mostrada no Google Authenticator.
-3. A temporária deixa de valer. A senha definitiva (hash) e a chave do autenticador ficam cifradas no banco.
+1. Entre com o usuário e a senha temporária.
+2. Crie a senha definitiva.
+3. A temporária deixa de valer. A definitiva (hash) fica cifrada no banco.
+4. Para o login pedir também um código do celular: **Configuração → Conta e segurança**. Recomendado, porque o endereço
+   fica aberto na internet.
 
 **Esqueceu a senha ou perdeu o celular?** Troque `LOGIN_SENHA_HASH` pelo hash de outra senha temporária e publique de
 novo: o primeiro acesso recomeça e as sessões abertas caem. Não troque a `CHAVE_DADOS`, se ela existir.

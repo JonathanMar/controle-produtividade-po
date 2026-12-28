@@ -38,6 +38,7 @@ function redis(url, token) {
     ler: (chave) => db("GET", "po:" + chave),
     /** Grava só se a chave ainda não existir. */
     criar: async (chave, valor) => (await db("SET", "po:" + chave, valor, "NX")) === "OK",
+    trocar: (chave, valor) => db("SET", "po:" + chave, valor),
     async lerRegistros() {
       const [rev, d] = await db("HMGET", REGISTROS, "rev", "d");
       return { rev: +rev || 0, d };

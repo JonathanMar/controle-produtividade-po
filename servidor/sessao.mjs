@@ -41,10 +41,16 @@ export function criarSessao(c, agora = Date.now()) {
   return exp + "." + assinar(c, "sessao:" + exp).toString("base64url");
 }
 
+export function lerCookie(cabecalho, nome) {
+  const par = (cabecalho || "").split(/;\s*/).find((x) => x.startsWith(nome + "="));
+  return par ? par.slice(nome.length + 1) : "";
+}
+
 export function sessaoValida(c, cabecalhoCookie, agora = Date.now()) {
-  const par = (cabecalhoCookie || "").split(/;\s*/).find((x) => x.startsWith(COOKIE + "="));
-  const [, exp, ass] = /^(\d{13})\.([\w-]{43})$/.exec(par ? par.slice(COOKIE.length + 1) : "") || [];
-  return !!c?.totp && !!exp && +exp > agora && iguais(Buffer.from(ass, "base64url"), assinar(c, "sessao:" + exp));
+  const [, exp, ass] = /^(\d{13})\.([\w-]{43})$/.exec(lerCookie(cabecalhoCookie, COOKIE)) || [];
+  return (
+    !!c && !c.temporaria && !!exp && +exp > agora && iguais(Buffer.from(ass, "base64url"), assinar(c, "sessao:" + exp))
+  );
 }
 
 /** Cookies de entrada (com token) ou de saída (sem token). "logado" só avisa a página para mostrar o botão Sair. */

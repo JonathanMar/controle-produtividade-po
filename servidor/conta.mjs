@@ -1,12 +1,12 @@
 /* Conta de quem usa. Dois modos:
    - com LOGIN_TOTP_SEGREDO: senha e autenticador vêm das variáveis de ambiente (scripts/gerar_senha.py);
-   - sem ela: LOGIN_SENHA_HASH é uma senha TEMPORÁRIA, que só abre a tela de primeiro acesso. A senha definitiva e o
-     autenticador ficam cifrados no banco, e a temporária deixa de valer.
+   - sem ela: LOGIN_SENHA_HASH é uma senha TEMPORÁRIA, que só abre a tela de primeiro acesso. A senha definitiva fica
+     cifrada no banco, e a temporária deixa de valer. O autenticador é opcional e se liga depois, em /conta.
    A chave no banco depende da senha temporária: trocar LOGIN_SENHA_HASH reinicia o primeiro acesso. */
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { banco } from "./banco.mjs";
 import { cifrar, decifrar } from "./cofre.mjs";
-import { configuracao, gerarHash } from "./sessao.mjs";
+import { configuracao, COOKIE as SESSAO, gerarHash, lerCookie } from "./sessao.mjs";
 import { paraBase32 } from "./totp.mjs";
 
 const COOKIE = "__Host-primeiro";
@@ -17,7 +17,8 @@ const derivada = (c, uso) => createHmac("sha256", c.segredo).update(uso).digest(
 /** Conta em vigor; null sem configuração. Se o banco falhar, lança erro: quem chama deve recusar a entrada. */
 export async function conta() {
   const c = configuracao();
-  if (!c || c.totp) return c;
+  if (!c) return null;
+  if (c.totp) return { ...c, fixa: true };
   const db = banco();
   if (!db) return null;
   const v = await db.ler(lugar(c));
@@ -27,15 +28,25 @@ export async function conta() {
 }
 
 /** Grava a senha definitiva. Devolve a conta nova, ou null se o primeiro acesso já tinha sido feito. */
-export async function definirConta(c, senha, totp) {
-  const nova = { ...(await gerarHash(senha)), totp };
+export async function definirConta(c, senha) {
+  const nova = { ...(await gerarHash(senha)), totp: null };
   const valor = await cifrar(derivada(c, "conta"), JSON.stringify(nova));
   if (!(await banco().criar(lugar(c), valor))) return null;
   return { ...c, ...nova, temporaria: false };
 }
 
-/* Bilhete de 15 minutos entre a senha temporária e a tela de primeiro acesso. A chave do autenticador é derivada dele:
-   recarregar a página mostra a mesma chave, e nada é gravado antes de o código ser conferido. */
+/** Liga (com a chave) ou desliga (null) o autenticador. Muda a assinatura: as outras sessões abertas caem. */
+export async function definirAutenticador(c, totp) {
+  const { sal, hash } = c;
+  const base = configuracao();
+  await banco().trocar(lugar(base), await cifrar(derivada(c, "conta"), JSON.stringify({ sal, hash, totp })));
+  return { ...c, totp };
+}
+/** Chave proposta para esta sessão: recarregar a página mostra a mesma, e nada é gravado antes de conferir o código. */
+export const chaveProposta = (c, cabecalhoCookie) =>
+  paraBase32(derivada(c, "totp:" + c.hash + lerCookie(cabecalhoCookie, SESSAO)).subarray(0, 20));
+
+// bilhete de 15 minutos entre a senha temporária e a tela de primeiro acesso
 const assinar = (c, t) =>
   createHmac("sha256", c.segredo + c.hash)
     .update("primeiro:" + t)
@@ -47,11 +58,7 @@ export function cookieBilhete(c, agora = Date.now()) {
 }
 export const cookieSemBilhete = `${COOKIE}=; HttpOnly; Path=/; Secure; SameSite=Strict; Max-Age=0`;
 
-/** Chave do autenticador deste bilhete, ou null se ele não vale. */
-export function totpDoBilhete(c, cabecalhoCookie, agora = Date.now()) {
-  const par = (cabecalhoCookie || "").split(/;\s*/).find((x) => x.startsWith(COOKIE + "="));
-  const [, t, exp, ass] = /^((\d{13})\.[\w-]{22})\.([\w-]{43})$/.exec(par ? par.slice(COOKIE.length + 1) : "") || [];
-  if (!c?.temporaria || !t || +exp <= agora || !timingSafeEqual(Buffer.from(ass, "base64url"), assinar(c, t)))
-    return null;
-  return paraBase32(derivada(c, "totp:" + t).subarray(0, 20));
+export function bilheteValido(c, cabecalhoCookie, agora = Date.now()) {
+  const [, t, exp, ass] = /^((\d{13})\.[\w-]{22})\.([\w-]{43})$/.exec(lerCookie(cabecalhoCookie, COOKIE)) || [];
+  return !!c?.temporaria && !!t && +exp > agora && timingSafeEqual(Buffer.from(ass, "base64url"), assinar(c, t));
 }
