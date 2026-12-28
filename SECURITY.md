@@ -28,6 +28,8 @@ inicial vem em até 7 dias. Pedimos que a falha não seja divulgada antes da cor
   disco, não faz requisição nenhuma. Os registros ficam no `localStorage` e no `IndexedDB`, neste endereço.
 - **Sincronização (opcional, só no endereço publicado):** os registros vão cifrados com AES-256-GCM para o banco. A
   chave fica no servidor; não é cifra de ponta a ponta.
+- **Servidor de casa:** serviço isolado, chaves legíveis só pelo administrador e backup cifrado. Limites em
+  [docs/SERVIDOR-DE-CASA.md](docs/SERVIDOR-DE-CASA.md).
 - Todo texto dos dados é escapado antes de virar HTML; só `http://` e `https://` viram links; IDs usados em atributos
   são saneados na importação. Um teste troca cada campo do estado por um ataque e confere todas as abas.
 - **Limite conhecido:** a CSP permite script embutido (`unsafe-inline`) e não impede navegação. Um código injetado

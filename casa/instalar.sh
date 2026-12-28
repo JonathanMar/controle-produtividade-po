@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Instala ou atualiza o servidor de casa.
+#   sudo casa/instalar.sh NomeDeUsuario      primeira vez: gera a senha temporária e as chaves
+#   sudo casa/instalar.sh                    atualiza o aplicativo; senha, chaves e registros ficam
+#   sudo casa/instalar.sh --nova-senha       esqueceu a senha ou perdeu o celular: recomeça o primeiro acesso
+set -euo pipefail
+
+NODE=v24.24.0
+NODE_SHA=e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
+PORTA=8787
+D="${DESTDIR:-}" # só para testes: instala numa pasta, sem ligar nada
+OPT="$D/opt/controle-po"
+ENVF="$D/etc/controle-po/env"
+AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+[[ -n "$D" || $EUID -eq 0 ]] || { echo "Rode com sudo."; exit 1; }
+[[ "$(uname -m)" == x86_64 ]] || { echo "Este instalador é só para computadores x86_64."; exit 1; }
+[[ -f "$ENVF" || "${1:-}" =~ ^[A-Za-z0-9._-]{2,60}$ ]] || { echo "Uso na primeira vez: sudo casa/instalar.sh NomeDeUsuario"; exit 1; }
+if [[ -f "$ENVF" && -n "${1:-}" && "$1" != --nova-senha ]]; then
+  echo "Já está instalado. Para atualizar, rode sem o nome; para trocar a senha, use --nova-senha."; exit 1
+fi
+
+umask 022
+# nada é apagado: cada versão fica na sua pasta, e os atalhos "node" e "app" apontam para a atual
+mkdir -p "$OPT/versoes"
+if [[ ! -x "$OPT/versoes/node-$NODE/bin/node" ]]; then
+  echo "Baixando o Node $NODE (nodejs.org)..."
+  PACOTE="$OPT/versoes/node-$NODE.tar.xz"
+  curl -fsSL --proto '=https' -o "$PACOTE" "https://nodejs.org/dist/$NODE/node-$NODE-linux-x64.tar.xz"
+  echo "$NODE_SHA  $PACOTE" | sha256sum -c --quiet
+  mkdir -p "$OPT/versoes/node-$NODE"
+  tar -xJf "$PACOTE" -C "$OPT/versoes/node-$NODE" --strip-components=1 --no-same-owner "node-$NODE-linux-x64/bin/node" "node-$NODE-linux-x64/LICENSE"
+fi
+ln -sfn "versoes/node-$NODE" "$OPT/node"
+
+NOVA="app-$(date +%Y%m%d-%H%M%S)"
+mkdir "$OPT/versoes/$NOVA"
+(cd "$AQUI" && cp -r index.html entrar.html sw.js manifest.webmanifest vercel.json package.json LICENSE icons servidor api casa "$OPT/versoes/$NOVA/")
+chmod -R u=rwX,go=rX "$OPT/versoes/$NOVA"
+ln -sfn "versoes/$NOVA" "$OPT/app"
+
+aleatorio() { "$OPT/node/bin/node" -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))'; }
+SENHA=
+if [[ ! -f "$ENVF" || "${1:-}" == --nova-senha ]]; then
+  # a senha passa por variável de ambiente, não por argumento, que outros programas conseguem ver
+  SENHA="$("$OPT/node/bin/node" -e 'const l="abcdefghjkmnpqrstuvwxyz23456789",{randomInt}=require("node:crypto");console.log(Array.from({length:4},()=>Array.from({length:4},()=>l[randomInt(l.length)]).join("")).join("-"))')"
+  HASH="$(SENHA="$SENHA" MOD="$OPT/app/servidor/sessao.mjs" "$OPT/node/bin/node" --input-type=module -e 'const {gerarHash}=await import(process.env.MOD);const h=await gerarHash(process.env.SENHA);console.log(h.sal+":"+h.hash)')"
+  install -d -m 700 "$(dirname "$ENVF")"
+  if [[ -f "$ENVF" ]]; then
+    (umask 077; sed "s/^LOGIN_SENHA_HASH=.*/LOGIN_SENHA_HASH=$HASH/" "$ENVF" > "$ENVF.novo")
+  else
+    CHAVE="$(aleatorio)"
+    (umask 077; printf 'LOGIN_USUARIO=%s\nLOGIN_SENHA_HASH=%s\nSESSAO_SEGREDO=%s\nCHAVE_DADOS=%s\nPORTA=%s\n' "$1" "$HASH" "$(aleatorio)" "$CHAVE" "$PORTA" > "$ENVF.novo")
+  fi
+  mv "$ENVF.novo" "$ENVF"
+fi
+
+install -d -m 755 "$D/var/backups/controle-po" "$D/etc/systemd/system"
+install -m 644 "$AQUI"/casa/controle-po{,-backup}.service "$AQUI/casa/controle-po-backup.timer" "$D/etc/systemd/system/"
+
+if [[ -z "$D" ]]; then
+  systemctl daemon-reload
+  systemctl enable -q controle-po.service controle-po-backup.timer
+  systemctl restart controle-po.service
+  systemctl start controle-po-backup.timer
+  for _ in $(seq 20); do curl -fs -o /dev/null "http://127.0.0.1:$PORTA/entrar" && ok=1 && break; sleep 0.5; done
+  [[ -n "${ok:-}" ]] || { echo "O servidor não subiu. Veja: journalctl -u controle-po -n 30"; exit 1; }
+  if command -v tailscale >/dev/null; then
+    timeout 60 tailscale funnel --bg "$PORTA" || echo "O endereço público não foi ligado. Rode: sudo tailscale funnel --bg $PORTA"
+  else
+    echo "Tailscale não encontrado: o aplicativo só abre neste computador, em http://localhost:$PORTA"
+  fi
+fi
+
+echo
+echo "Servidor instalado."
+if [[ -n "$SENHA" ]]; then
+  echo
+  echo "  Usuário:          $(sed -n 's/^LOGIN_USUARIO=//p' "$ENVF")"
+  echo "  Senha temporária: $SENHA"
+  echo "Entre agora, com o código em branco, e crie a sua senha. Até lá, quem tiver a temporária entra no seu lugar."
+fi
+if [[ -n "${CHAVE:-}" ]]; then
+  echo
+  echo "  CHAVE_DADOS: $CHAVE"
+  echo "Guarde no gerenciador de senhas. Se este computador se perder, só ela abre os backups."
+  echo
+  echo "Depois de anotar, feche este terminal."
+fi

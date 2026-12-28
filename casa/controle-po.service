@@ -1,0 +1,51 @@
+[Unit]
+Description=Controle de Produtividade (servidor de casa)
+After=network.target
+
+[Service]
+ExecStart=/opt/controle-po/node/bin/node /opt/controle-po/app/casa/servidor.mjs
+EnvironmentFile=/etc/controle-po/env
+Environment=PASTA_DADOS=/var/lib/controle-po NODE_ENV=production
+Restart=always
+RestartSec=3
+
+# usuário próprio e descartável, sem acesso às pastas pessoais nem a outros programas
+DynamicUser=yes
+StateDirectory=controle-po
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateUsers=yes
+ProtectProc=invisible
+ProcSubset=pid
+ProtectClock=yes
+ProtectHostname=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+SystemCallErrorNumber=EPERM
+
+# só conversa com este computador: mesmo invadido, não alcança a internet nem a rede de casa
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+MemoryMax=768M
+TasksMax=64
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

@@ -2,6 +2,15 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.9.0] — 2026-12-28
+
+### Adicionado
+- Servidor de casa: login e sincronização rodando no próprio computador, em serviço isolado, publicado pelo Tailscale Funnel. Instalador em `casa/instalar.sh`.
+- Backup cifrado diário no servidor, conferido antes de guardar, com rodízio e ferramenta de restauração.
+
+### Alterado
+- Os avisos do aplicativo falam em "servidor", e não mais em "nuvem".
+
 ## [3.8.0] — 2026-12-28
 
 ### Adicionado

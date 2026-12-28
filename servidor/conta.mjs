@@ -11,7 +11,7 @@ import { paraBase32 } from "./totp.mjs";
 
 const COOKIE = "__Host-primeiro";
 const MINUTOS = 15;
-const lugar = (c) => "po:conta:" + createHash("sha256").update(c.hash).digest("hex").slice(0, 32);
+const lugar = (c) => "conta:" + createHash("sha256").update(c.hash).digest("hex").slice(0, 32);
 const derivada = (c, uso) => createHmac("sha256", c.segredo).update(uso).digest();
 
 /** Conta em vigor; null sem configuração. Se o banco falhar, lança erro: quem chama deve recusar a entrada. */
@@ -20,7 +20,7 @@ export async function conta() {
   if (!c || c.totp) return c;
   const db = banco();
   if (!db) return null;
-  const v = await db("GET", lugar(c));
+  const v = await db.ler(lugar(c));
   if (!v) return { ...c, temporaria: true };
   const { sal, hash, totp } = JSON.parse(await decifrar(derivada(c, "conta"), v));
   return { ...c, sal, hash, totp };
@@ -30,7 +30,7 @@ export async function conta() {
 export async function definirConta(c, senha, totp) {
   const nova = { ...(await gerarHash(senha)), totp };
   const valor = await cifrar(derivada(c, "conta"), JSON.stringify(nova));
-  if ((await banco()("SET", lugar(c), valor, "NX")) !== "OK") return null;
+  if (!(await banco().criar(lugar(c), valor))) return null;
   return { ...c, ...nova, temporaria: false };
 }
 

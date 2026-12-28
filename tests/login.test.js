@@ -7,51 +7,15 @@ const { execFileSync } = require("node:child_process");
 const { chromium } = require("playwright");
 
 const RAIZ = path.resolve(__dirname, "..");
-const VERCEL = JSON.parse(fs.readFileSync(path.join(RAIZ, "vercel.json"), "utf8"));
 const SENHA = "quatro palavras bem açucaradas";
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".svg": "image/svg+xml" };
 
-/* Imita a Vercel com as peças reais: porta (middleware), rewrites e cabeçalhos do vercel.json, funções de api/. */
-async function vercelLocal() {
-  const porta = (await import("../servidor/porta.mjs")).default;
-  const api = {
-    "/api/entrar": (await import("../api/entrar.mjs")).default,
-    "/api/primeiro-acesso": (await import("../api/primeiro-acesso.mjs")).default,
-    "/api/dados": (await import("../api/dados.mjs")).default,
-    "/api/sair": (await import("../api/sair.mjs")).default,
-  };
+/* O servidor de casa, de verdade: usa a mesma porta, as mesmas funções e as rotas do vercel.json. */
+async function servidorLocal() {
+  const { criarServidor } = await import("../casa/servidor.mjs");
   const s = await import("../servidor/sessao.mjs");
-  const srv = http.createServer(async (req, res) => {
-    const base = "http://" + req.headers.host;
-    const corpo = [];
-    for await (const x of req) corpo.push(x);
-    const pedido = new Request(base + req.url, {
-      method: req.method,
-      headers: req.headers,
-      body: corpo.length ? Buffer.concat(corpo) : undefined,
-    });
-    const envia = async (r) => {
-      res.statusCode = r.status;
-      r.headers.forEach((v, k) => k !== "set-cookie" && res.setHeader(k, v));
-      if (r.headers.getSetCookie().length) res.setHeader("set-cookie", r.headers.getSetCookie());
-      res.end(Buffer.from(await r.arrayBuffer()));
-    };
-    let p = new URL(pedido.url).pathname;
-    // atalho só deste servidor de teste: entra sem gastar um código do autenticador
-    if (p === "/teste-entrar") return envia(s.irPara("/", s.cookies(s.criarSessao(s.configuracao()))));
-    if (p === "/" || p === "/index.html") {
-      const r = await porta(pedido);
-      if (!r.headers.has("x-middleware-next")) return envia(r);
-    }
-    p = VERCEL.rewrites.find((r) => r.source === p)?.destination || p;
-    if (api[p]) return envia(await api[p].fetch(pedido));
-    const f = path.join(RAIZ, p === "/" ? "index.html" : path.normalize(p));
-    if (!fs.existsSync(f)) return ((res.statusCode = 404), res.end());
-    // HSTS fica de fora: o teste roda em http
-    for (const h of VERCEL.headers[0].headers) if (!/^Strict/.test(h.key)) res.setHeader(h.key, h.value);
-    res.setHeader("Content-Type", TIPOS[path.extname(f)] || "application/octet-stream");
-    res.end(fs.readFileSync(f));
-  });
+  // atalho só destes testes: entra sem gastar um código do autenticador
+  const extra = (p) => p === "/teste-entrar" && s.irPara("/", s.cookies(s.criarSessao(s.configuracao())));
+  const srv = criarServidor({ extra });
   await new Promise((ok) => srv.listen(0, "localhost", ok));
   return { srv, base: "http://localhost:" + srv.address().port };
 }
@@ -100,7 +64,7 @@ test.before(async () => {
   process.env.KV_REST_API_TOKEN = "teste";
   const t = await import("../servidor/totp.mjs");
   codigoDe = (d = 0) => t.codigo(TOTP, t.passoDe() + d);
-  V = await vercelLocal();
+  V = await servidorLocal();
   B = await chromium.launch();
 });
 test.after(async () => (await B.close(), V.srv.close(), R.srv.close()));
@@ -204,7 +168,7 @@ test("sessão: cookie forjado, vencido ou de antes da troca de senha não entra"
 
 test("entrada: recusa outro site, freia tentativas e fica fechada sem configuração", async () => {
   assert.equal((await post({ usuario: "po", senha: SENHA }, { origin: "https://outro.test" })).status, 403);
-  const ip = { "x-real-ip": "203.0.113.7" };
+  const ip = { "x-forwarded-for": "203.0.113.7" };
   for (let i = 0; i < 5; i++)
     assert.match((await post({ usuario: "po", senha: "x" + i }, ip)).headers.get("location"), /#erro/);
   const r = await post({ usuario: "po", senha: SENHA }, ip);
@@ -243,7 +207,7 @@ test("autenticador: vetores da RFC 6238, igual ao script, e código não vale du
     assert.equal(py.trim(), c);
   }
   assert.equal(t.conferir(TOTP, "287082", 59e3 + 90e3), null, "código antigo");
-  const ip = { "x-real-ip": "203.0.113.9" };
+  const ip = { "x-forwarded-for": "203.0.113.9" };
   const tenta = async (d) => (await post(d, ip)).headers.get("location");
   // +1: passo ainda não usado pelos outros testes
   const codigo = codigoDe(1);
@@ -399,7 +363,7 @@ test("primeiro acesso: a senha temporária só serve para criar a definitiva e o
     assert.ok(await p.locator("#sair").isVisible());
     assert.doesNotMatch(JSON.stringify(redis.s), new RegExp(chave));
 
-    const vai = async (d) => (await post(d, { "x-real-ip": "203.0.113.20" })).headers.get("location");
+    const vai = async (d) => (await post(d, { "x-forwarded-for": "203.0.113.20" })).headers.get("location");
     assert.match(await vai({ usuario: "po", senha: SENHA }), /#erro/, "temporária morta");
     assert.match(await vai({ usuario: "po", senha: nova }), /#erro/, "definitiva exige código");
     assert.equal(await vai({ usuario: "po", senha: nova, codigo: t.codigo(chave, t.passoDe() + 1) }), "/");

@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup diário do Controle de Produtividade
+
+[Timer]
+OnCalendar=*-*-* 19:00
+# computador desligado ou suspenso na hora: faz assim que voltar
+Persistent=true
+
+[Install]
+WantedBy=timers.target
