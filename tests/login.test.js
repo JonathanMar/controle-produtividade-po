@@ -491,3 +491,68 @@ test("QR code: todos os tamanhos aceitos são lidos por um leitor independente",
   }
   assert.throws(() => qr("x".repeat(272)));
 });
+
+test("ponte da Vercel: entra com a conta de casa, grava em casa e recusa outro site", async () => {
+  const { default: ponte } = await import("../servidor/ponte.mjs");
+  // sal próprio: os códigos que os outros testes já usaram não contam aqui
+  const h = await (await import("../servidor/sessao.mjs")).gerarHash(SENHA);
+  process.env.LOGIN_SENHA_HASH = `${h.sal}:${h.hash}`;
+  process.env.LOGIN_TOTP_SEGREDO = TOTP;
+  redis.s = {};
+  redis.n = {};
+  redis.h = {};
+  let casa = V.base;
+  const srv = http.createServer(async (req, res) => {
+    const c = [];
+    for await (const x of req) c.push(x);
+    if (req.url === "/entrar")
+      return res.setHeader("content-type", "text/html").end(fs.readFileSync(path.join(RAIZ, "entrar.html")));
+    const url = "http://" + req.headers.host + req.url;
+    const corpo = c.length ? Buffer.concat(c) : undefined;
+    const r = await ponte(new Request(url, { method: req.method, headers: req.headers, body: corpo }), casa);
+    r.headers.forEach((v, k) => k !== "set-cookie" && res.setHeader(k, v));
+    if (r.headers.getSetCookie().length) res.setHeader("set-cookie", r.headers.getSetCookie());
+    res.writeHead(r.status).end(Buffer.from(await r.arrayBuffer()));
+  });
+  await new Promise((ok) => srv.listen(0, "localhost", ok));
+  const base = "http://localhost:" + srv.address().port;
+  const ctx = await B.newContext();
+  try {
+    const p = await ctx.newPage();
+    await p.goto(base);
+    assert.equal(p.url(), base + "/entrar");
+    await p.fill("[name=usuario]", "po");
+    await p.fill("[name=senha]", SENHA);
+    await p.click("form button");
+    await p.waitForURL(base + "/codigo");
+    await p.fill("[name=codigo]", codigoDe());
+    await p.click("form button");
+    await p.waitForSelector("#nav button");
+    assert.equal(p.url(), base + "/");
+    const grava = () =>
+      p.evaluate(async () => {
+        const { rev } = await (await fetch("/api/dados")).json();
+        const dados = { diario: [{ id: "ponte" }], ent: [] };
+        const r = await fetch("/api/dados", { method: "PUT", body: JSON.stringify({ rev, dados }) });
+        return [r.status, (await (await fetch("/api/dados")).json()).dados?.diario[0]?.id];
+      });
+    assert.deepEqual(await grava(), [200, "ponte"]);
+
+    const cookie = (await ctx.cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
+    const pede = (u, op) => fetch(base + u, { redirect: "manual", ...op });
+    const put = { method: "PUT", body: "{}", headers: { cookie, origin: "https://outro.test" } };
+    assert.equal((await pede("/api/dados", put)).status, 403);
+    const comSessao = await pede("/", { headers: { cookie } });
+    assert.match(comSessao.headers.get("content-security-policy"), /default-src 'none'/);
+    assert.match(comSessao.headers.get("cache-control"), /private/);
+    assert.equal((await pede("/api/dados")).status, 401);
+
+    casa = "http://localhost:1"; // computador de casa desligado
+    assert.equal((await pede("/", { headers: { cookie } })).headers.get("location"), "/entrar#fora");
+    assert.equal((await pede("/api/dados", { headers: { cookie } })).status, 503);
+  } finally {
+    await ctx.close();
+    srv.closeAllConnections();
+    srv.close();
+  }
+});

@@ -2,9 +2,10 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
-## [Não lançado]
+## [3.14.0] — 2026-12-29
 
 ### Adicionado
+- O login funciona também no endereço da Vercel, que repassa os pedidos ao servidor de casa (`CASA_URL`). A conta e os registros continuam só em casa.
 - Ambiente de homologação (`casa/hml.sh`), separado da produção.
 - Backup no Drive com aplicativo próprio do Google ou com uma conexão que já existe no rclone. O script se recusa a copiar para pasta compartilhada.
 
