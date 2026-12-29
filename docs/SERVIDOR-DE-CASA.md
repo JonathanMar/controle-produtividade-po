@@ -26,6 +26,12 @@ etapas se ativa depois, em **Configuração → Conta e segurança**.
 | Tirar da internet | `sudo tailscale funnel --https=443 off` |
 | Fazer backup agora | `sudo systemctl start controle-po-backup` |
 
+## Homologação (hml)
+
+`casa/hml.sh` roda o código da pasta em <http://localhost:8788>, com conta e registros próprios, sem tocar na produção.
+`casa/hml.sh backup` gera o backup de hml, `casa/drive.sh --hml` copia para uma pasta separada do Drive e
+`casa/hml.sh parar` desliga. **Toda mudança passa por hml antes do commit.**
+
 ## O que protege
 
 - **Isolamento:** o serviço roda com um usuário próprio, sem acesso às pastas pessoais e sem conseguir abrir conexão com
@@ -54,6 +60,21 @@ O navegador abre para autorizar. A permissão alcança só os arquivos criados p
 arquivos vão para a pasta `Backup Controle de Produtividade` já cifrados: o Google não consegue abrir, só a `CHAVE_DADOS`.
 A cópia roda às 19h30, confere o que chegou e nunca apaga nada no Drive. Para ver se funcionou:
 `systemctl --user status controle-po-drive`.
+
+### Se o Google responder "rate_limit_exceeded"
+
+O rclone usa um aplicativo compartilhado, e o Google limita novas autorizações nele. Tente mais tarde ou crie o seu, de
+graça, em <https://console.cloud.google.com>:
+
+1. Crie um projeto e, em **APIs e serviços → Biblioteca**, ative a **Google Drive API**.
+2. Em **Tela de permissão OAuth**, informe nome e e-mail e escolha público **Externo**.
+3. Em **Público-alvo**, clique em **Publicar app**. Em modo de teste, a autorização vence em 7 dias.
+4. Em **Clientes → Criar cliente**, escolha **App para computador** e copie o ID e a chave secreta.
+5. Rode `casa/drive.sh --meu-app` e cole os dois quando ele pedir.
+
+Se você já usa o rclone com o seu Drive, `casa/drive.sh --conexao NOME` aproveita essa conexão, com o acesso que ela já
+tem. O backup vai para a raiz do Drive, e o script se recusa a copiar para uma pasta compartilhada. Conexões que usam o
+aplicativo do rclone ficam muito limitadas a partir de abril de 2027; prefira `--meu-app` antes disso.
 
 Para recuperar, em qualquer computador com Node 24:
 

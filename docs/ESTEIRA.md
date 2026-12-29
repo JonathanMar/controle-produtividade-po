@@ -8,8 +8,9 @@ flowchart LR
     A[Ideia<br/>issue] --> B[Design e UX<br/>DESIGN.md]
     B --> C[Dev e UI<br/>branch]
     C --> D[Teste<br/>npm run verificar]
-    D --> E[Pull request<br/>CI + segurança]
-    E --> F[QA<br/>prévia da Vercel]
+    D --> H1[Homologação<br/>casa/hml.sh]
+    H1 --> E[Pull request<br/>CI + segurança]
+    E --> F[QA<br/>hml]
     F --> G[main<br/>produção]
     G -. problema .-> H[Reverter<br/>Instant Rollback]
 ```
@@ -23,7 +24,7 @@ flowchart LR
 | **5. UI** | Funciona em claro, escuro e celular? | Prints no PR; sem estouro horizontal em 390 px | CI + Dev |
 | **6. Teste** | O comportamento novo tem teste? | `npm test` verde | CI |
 | **7. Segurança** | Abre rede, afrouxa a CSP ou expõe dado? | Testes de segurança, `npm audit` e CodeQL verdes | CI |
-| **8. QA** | Atende aos critérios de aceite? | Conferido na prévia da Vercel | PO |
+| **8. QA** | Atende aos critérios de aceite? | Conferido em hml (`casa/hml.sh`), **antes do commit** | PO |
 | **9. Publicação** | Dá para voltar atrás? | Merge na `main`; versão e `CHANGELOG.md` atualizados | PO |
 
 ## O que o CI confere
