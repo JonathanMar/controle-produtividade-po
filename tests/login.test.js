@@ -440,6 +440,9 @@ test("primeiro acesso só pede a senha nova; as duas etapas se ligam e desligam 
     await confirma(nova, t.codigo(chave, t.passoDe() + 50));
     assert.match(p.url(), /#erro$/);
     assert.equal(await vai({ usuario: "po", senha: nova }), "/", "nada ligado antes de conferir");
+    // se o código virar daqui até desativar, o "anterior" seria este mesmo, já usado: perto da virada, espera ela passar
+    const falta = 30e3 - (Date.now() % 30e3);
+    if (falta < 10e3) await new Promise((ok) => setTimeout(ok, falta + 50));
     await confirma(nova, t.codigo(chave, t.passoDe()));
     assert.match(await p.locator("form").innerText(), /duas etapas: ativada/);
     assert.doesNotMatch(JSON.stringify(redis.s), new RegExp(chave));

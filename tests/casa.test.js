@@ -97,6 +97,7 @@ test("servidor: só entrega a lista fechada, com os cabeçalhos de segurança", 
 });
 
 test("instaladores: scripts válidos e programas baixados fixados por SHA-256", () => {
+  execFileSync("bash", ["-n", path.join(RAIZ, "casa/hml.sh")]);
   for (const nome of ["casa/instalar.sh", "casa/drive.sh"]) {
     const f = path.join(RAIZ, nome);
     execFileSync("bash", ["-n", f]);

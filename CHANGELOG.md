@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [Não lançado]
+
+### Adicionado
+- Ambiente de homologação (`casa/hml.sh`), separado da produção.
+- Backup no Drive com aplicativo próprio do Google ou com uma conexão que já existe no rclone. O script se recusa a copiar para pasta compartilhada.
+
 ## [3.13.0] — 2026-12-28
 
 ### Alterado
