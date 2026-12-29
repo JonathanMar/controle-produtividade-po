@@ -128,13 +128,6 @@
         margin: 0 0 14px;
         color: var(--mut);
       }
-      small {
-        display: block;
-        margin-top: 5px;
-        font-size: 13px;
-        font-weight: 400;
-        color: var(--mut);
-      }
       form a {
         color: var(--ac);
       }
@@ -188,9 +181,8 @@
           <p>Diário de horas e entregáveis do Product Owner</p>
         </div>
       </header>
-      <p class="msg" id="erro" role="alert">Usuário, senha ou código incorretos. Confira e tente de novo.</p>
+      <p class="msg" id="erro" role="alert">Usuário ou senha incorretos. Confira e tente de novo.</p>
       <p class="msg" id="espera" role="alert">Muitas tentativas seguidas. Aguarde 15 minutos e tente de novo.</p>
-      <p class="msg" id="usado" role="alert">Esse código já foi usado. Espere o próximo aparecer no aplicativo.</p>
       <p class="msg" id="fora" role="alert">O login está fora do ar neste momento. Tente de novo em alguns minutos.</p>
       <p class="msg" id="config" role="alert">
         O login ainda não foi configurado neste endereço. Enquanto isso, use a demonstração.
@@ -203,19 +195,6 @@
         <label>
           Senha
           <input name="senha" type="password" autocomplete="current-password" required maxlength="200" />
-        </label>
-        <label>
-          Código do Google Authenticator
-          <input
-            name="codigo"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            pattern="[0-9 ]{6,7}"
-            title="Os 6 números que aparecem no aplicativo"
-            maxlength="7"
-            aria-describedby="dica"
-          />
-          <small id="dica">Só se você ativou a verificação em duas etapas.</small>
         </label>
         <button>Entrar</button>
       </form>

@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.13.0] — 2026-12-28
+
+### Alterado
+- O login pede só usuário e senha. O código do autenticador aparece em uma segunda tela, apenas para quem ativou as duas etapas.
+
 ## [3.12.0] — 2026-12-28
 
 ### Adicionado

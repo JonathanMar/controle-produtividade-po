@@ -9,7 +9,7 @@ import { cifrar, decifrar } from "./cofre.mjs";
 import { configuracao, COOKIE as SESSAO, gerarHash, lerCookie } from "./sessao.mjs";
 import { paraBase32 } from "./totp.mjs";
 
-const COOKIE = "__Host-primeiro";
+const COOKIE = "__Host-bilhete";
 const MINUTOS = 15;
 const lugar = (c) => "conta:" + createHash("sha256").update(c.hash).digest("hex").slice(0, 32);
 const derivada = (c, uso) => createHmac("sha256", c.segredo).update(uso).digest();
@@ -46,10 +46,10 @@ export async function definirAutenticador(c, totp) {
 export const chaveProposta = (c, cabecalhoCookie) =>
   paraBase32(derivada(c, "totp:" + c.hash + lerCookie(cabecalhoCookie, SESSAO)).subarray(0, 20));
 
-// bilhete de 15 minutos entre a senha temporária e a tela de primeiro acesso
+// bilhete de 15 minutos entre a senha certa e a tela seguinte: primeiro acesso ou código do autenticador
 const assinar = (c, t) =>
   createHmac("sha256", c.segredo + c.hash)
-    .update("primeiro:" + t)
+    .update((c.temporaria ? "primeiro:" : "codigo:" + c.totp + ":") + t)
     .digest();
 export function cookieBilhete(c, agora = Date.now()) {
   const t = agora + MINUTOS * 60e3 + "." + randomBytes(16).toString("base64url");
@@ -60,5 +60,5 @@ export const cookieSemBilhete = `${COOKIE}=; HttpOnly; Path=/; Secure; SameSite=
 
 export function bilheteValido(c, cabecalhoCookie, agora = Date.now()) {
   const [, t, exp, ass] = /^((\d{13})\.[\w-]{22})\.([\w-]{43})$/.exec(lerCookie(cabecalhoCookie, COOKIE)) || [];
-  return !!c?.temporaria && !!t && +exp > agora && timingSafeEqual(Buffer.from(ass, "base64url"), assinar(c, t));
+  return !!c && !!t && +exp > agora && timingSafeEqual(Buffer.from(ass, "base64url"), assinar(c, t));
 }

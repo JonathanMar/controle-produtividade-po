@@ -20,7 +20,8 @@ export default {
   async fetch(request) {
     try {
       const c = await conta();
-      if (!bilheteValido(c, request.headers.get("cookie"))) return irPara("/entrar", [cookieSemBilhete]);
+      if (!c?.temporaria || !bilheteValido(c, request.headers.get("cookie")))
+        return irPara("/entrar", [cookieSemBilhete]);
       if (request.method !== "POST") return tela("Primeiro acesso", "Crie a sua senha", formulario(c));
       if (!mesmoSite(request)) return new Response("Recusado", { status: 403 });
       const d = new URLSearchParams((await request.text()).slice(0, 4096));

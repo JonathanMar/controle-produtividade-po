@@ -84,6 +84,23 @@ const post = (corpo, extra = {}) =>
     body: new URLSearchParams(corpo),
   });
 
+/** Login completo sem navegador: senha e, se o servidor pedir, o código. Devolve para onde a pessoa vai. */
+async function loga({ codigo, ...corpo }, extra) {
+  const r = await post(corpo, extra);
+  if (r.headers.get("location") !== "/codigo" || !codigo) return r.headers.get("location");
+  const cookie = r.headers
+    .getSetCookie()
+    .find((c) => c.startsWith("__Host-bilhete"))
+    .split(";")[0];
+  const r2 = await fetch(V.base + "/codigo", {
+    method: "POST",
+    redirect: "manual",
+    headers: { origin: V.base, cookie, ...extra },
+    body: new URLSearchParams({ codigo }),
+  });
+  return r2.headers.get("location");
+}
+
 test("sem login: o endereço principal leva à entrada, e a demo abre com dados fictícios", async () => {
   const ctx = await B.newContext();
   const p = await ctx.newPage();
@@ -137,14 +154,19 @@ test("login: senha errada avisa, senha certa abre o aplicativo e Sair encerra", 
   const entra = async (senha) => {
     await p.fill("[name=usuario]", "PO");
     await p.fill("[name=senha]", senha);
-    await p.fill("[name=codigo]", codigoDe());
     await p.click("form button");
   };
   await p.goto(V.base + "/");
   await entra("errada");
   await p.waitForURL(/entrar#erro/);
   assert.ok(await p.locator("#erro").isVisible());
+  assert.equal(await p.locator("[name=codigo]").count(), 0, "o login não mostra o campo do código");
   await entra(SENHA);
+  await p.waitForURL(/codigo$/);
+  await p.evaluate(fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"));
+  assert.deepEqual(await p.evaluate(async () => (await axe.run()).violations.map((v) => v.id)), []);
+  await p.fill("[name=codigo]", codigoDe());
+  await p.click("form button");
   await p.waitForSelector("#nav button");
   assert.equal(new URL(p.url()).pathname, "/");
   assert.equal(await p.evaluate(() => DEMO), false);
@@ -215,13 +237,32 @@ test("autenticador: vetores da RFC 6238, igual ao script, e código não vale du
   }
   assert.equal(t.conferir(TOTP, "287082", 59e3 + 90e3), null, "código antigo");
   const ip = { "x-forwarded-for": "203.0.113.9" };
-  const tenta = async (d) => (await post(d, ip)).headers.get("location");
+  const tenta = (d) => loga(d, ip);
   // +1: passo ainda não usado pelos outros testes
   const codigo = codigoDe(1);
-  assert.match(await tenta({ usuario: "po", senha: SENHA }), /#erro/);
+  assert.equal(await tenta({ usuario: "po", senha: SENHA }), "/codigo");
   assert.match(await tenta({ usuario: "po", senha: "errada", codigo }), /#erro/);
   assert.equal(await tenta({ usuario: "po", senha: SENHA, codigo }), "/");
   assert.match(await tenta({ usuario: "po", senha: SENHA, codigo }), /#usado/);
+
+  // só com a senha: o bilhete não é sessão, sem ele não há tela de código, e os palpites acabam
+  const outro = { "x-forwarded-for": "203.0.113.10" };
+  const r = await post({ usuario: "po", senha: SENHA }, outro);
+  const cookie = r.headers.getSetCookie()[0].split(";")[0];
+  const vai = async (u, h, op) =>
+    (await fetch(V.base + u, { redirect: "manual", headers: h, ...op })).headers.get("location");
+  assert.equal(await vai("/", { cookie }), "/entrar");
+  assert.equal(await vai("/primeiro-acesso", { cookie }), "/entrar");
+  assert.equal(await vai("/codigo", {}), "/entrar");
+  const palpite = () =>
+    vai(
+      "/codigo",
+      { cookie, origin: V.base, ...outro },
+      { method: "POST", body: new URLSearchParams({ codigo: "12345" }) },
+    );
+  for (let i = 0; i < 4; i++) assert.equal(await palpite(), "/codigo#erro");
+  assert.equal(await palpite(), "/entrar#espera");
+  assert.match((await post({ usuario: "po", senha: SENHA }, outro)).headers.get("location"), /#espera/);
 });
 
 test("nuvem: sincroniza entre computadores, cifra no banco, trata conflito e limpa ao sair", async () => {
@@ -364,7 +405,7 @@ test("primeiro acesso só pede a senha nova; as duas etapas se ligam e desligam 
     assert.equal(new URL(p.url()).pathname, "/");
     assert.ok(await p.locator("#sair").isVisible());
 
-    const vai = async (d) => (await post(d, { "x-forwarded-for": "203.0.113.20" })).headers.get("location");
+    const vai = (d) => loga(d, { "x-forwarded-for": "203.0.113.20" });
     assert.match(await vai({ usuario: "po", senha: SENHA }), /#erro/, "temporária morta");
     assert.equal(await vai({ usuario: "po", senha: nova }), "/", "sem duas etapas, basta a senha");
     const cookiesDe = async () => (await ctx.cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
@@ -402,7 +443,7 @@ test("primeiro acesso só pede a senha nova; as duas etapas se ligam e desligam 
     await confirma(nova, t.codigo(chave, t.passoDe()));
     assert.match(await p.locator("form").innerText(), /duas etapas: ativada/);
     assert.doesNotMatch(JSON.stringify(redis.s), new RegExp(chave));
-    assert.match(await vai({ usuario: "po", senha: nova }), /#erro/, "agora exige código");
+    assert.equal(await vai({ usuario: "po", senha: nova }), "/codigo", "agora exige código");
     assert.equal(await vai({ usuario: "po", senha: nova, codigo: t.codigo(chave, t.passoDe() + 1) }), "/");
     const outra = await fetch(V.base + "/", { headers: { cookie: antiga }, redirect: "manual" });
     assert.equal(outra.headers.get("location"), "/entrar", "as outras sessões caem");

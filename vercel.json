@@ -75,10 +75,14 @@
     {
       "source": "/conta",
       "destination": "/api/conta"
+    },
+    {
+      "source": "/codigo",
+      "destination": "/api/codigo"
     }
   ],
   "functions": {
-    "api/{conta,primeiro-acesso}.mjs": {
+    "api/{codigo,conta,primeiro-acesso}.mjs": {
       "includeFiles": "entrar.html"
     }
   },
