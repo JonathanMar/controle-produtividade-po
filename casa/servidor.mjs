@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import http from "node:http";
 import { gzipSync } from "node:zlib";
+import codigo from "../api/codigo.mjs";
 import conta from "../api/conta.mjs";
 import dados from "../api/dados.mjs";
 import entrar from "../api/entrar.mjs";
@@ -13,6 +14,7 @@ import porta from "../servidor/porta.mjs";
 
 const raiz = new URL("../", import.meta.url);
 const API = {
+  "/api/codigo": codigo,
   "/api/conta": conta,
   "/api/dados": dados,
   "/api/entrar": entrar,

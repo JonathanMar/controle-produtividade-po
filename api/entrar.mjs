@@ -1,7 +1,6 @@
 import { conta, cookieBilhete } from "../servidor/conta.mjs";
-import { codigoRepetido, tentar } from "../servidor/freio.mjs";
+import { tentar } from "../servidor/freio.mjs";
 import { cookies, credencialValida, criarSessao, irPara, mesmoSite } from "../servidor/sessao.mjs";
-import { conferir } from "../servidor/totp.mjs";
 
 export default {
   async fetch(request) {
@@ -22,16 +21,10 @@ export default {
     if (+(request.headers.get("content-length") || 0) > 4096) return irPara("/entrar#erro");
     const d = new URLSearchParams((await request.text()).slice(0, 4096));
     const senhaOk = await credencialValida(c, d.get("usuario") || "", d.get("senha") || "");
-    if (c.temporaria) {
-      if (!senhaOk) return irPara("/entrar#erro");
-      await tentativa.acertou();
-      return irPara("/primeiro-acesso", [cookieBilhete(c)]);
-    }
-    // a mensagem é uma só: não revela o que está errado
-    const passo = c.totp ? conferir(c.totp, d.get("codigo") || "") : 0;
-    if (!senhaOk || passo === null) return irPara("/entrar#erro");
-    if (c.totp && (await codigoRepetido(c, passo))) return irPara("/entrar#usado");
+    if (!senhaOk) return irPara("/entrar#erro");
+    // a contagem de tentativas só zera depois do código: a senha certa não libera mais palpites
+    if (c.totp) return irPara("/codigo", [cookieBilhete(c)]);
     await tentativa.acertou();
-    return irPara("/", cookies(criarSessao(c)));
+    return c.temporaria ? irPara("/primeiro-acesso", [cookieBilhete(c)]) : irPara("/", cookies(criarSessao(c)));
   },
 };
