@@ -7,6 +7,17 @@ const estilo = /<style>[\s\S]*?<\/style>/.exec(readFileSync(new URL("../entrar.h
 
 export const aviso = (id, texto) => `<p class="msg" id="${id}" role="alert">${texto}</p>`;
 
+export const MINIMO = 12;
+export const camposSenhaNova = (nome) => `<label>Senha nova (mínimo de ${MINIMO} caracteres)
+<input name="${nome}" type="password" autocomplete="new-password" required minlength="${MINIMO}" maxlength="200" /></label>
+<label>Repita a senha nova
+<input name="repete" type="password" autocomplete="new-password" required minlength="${MINIMO}" maxlength="200" /></label>`;
+/** A senha nova do formulário, ou null se for curta ou diferente nos dois campos. */
+export function senhaNova(d, nome) {
+  const s = d.get(nome) || "";
+  return s.length >= MINIMO && s === d.get("repete") ? s : null;
+}
+
 export const tela = (titulo, subtitulo, corpo) =>
   new Response(
     `<!doctype html>

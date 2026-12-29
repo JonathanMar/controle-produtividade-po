@@ -26,6 +26,19 @@ etapas se ativa depois, em **Configuração → Conta e segurança**.
 | Tirar da internet | `sudo tailscale funnel --https=443 off` |
 | Fazer backup agora | `sudo systemctl start controle-po-backup` |
 
+## Conferir e voltar atrás
+
+| Para | Comando |
+|---|---|
+| Ver se servidor, versões, backup e Drive estão em dia | `casa/conferir.sh` |
+| Conferir todo dia às 20h e avisar na tela se houver problema | `/opt/controle-po/app/casa/conferir.sh --agendar` |
+| Voltar para a versão instalada antes | `sudo casa/instalar.sh --voltar` |
+
+Se uma versão nova não subir, o instalador recoloca a anterior sozinho.
+
+Se ninguém consegue entrar e o log mostra erro ao abrir as sessões encerradas, o arquivo delas estragou:
+`sudo rm /var/lib/private/controle-po/saidas.cofre`. Depois troque a senha, para derrubar as sessões que estavam nele.
+
 ## Homologação (hml)
 
 `casa/hml.sh` roda o código da pasta em <http://localhost:8788>, com conta e registros próprios, sem tocar na produção.
@@ -36,8 +49,9 @@ etapas se ativa depois, em **Configuração → Conta e segurança**.
 
 Com a variável `CASA_URL` (o endereço `https://...ts.net`) no projeto da Vercel, o login de lá usa a conta de casa: a
 Vercel repassa os pedidos e não guarda nada. A senha e os registros passam por ela a caminho, e o computador precisa estar
-ligado. O freio de tentativas vê o endereço da Vercel, não o do visitante: se alguém errar muito a senha por lá, o login
-pela Vercel pode travar por 15 minutos, e o endereço de casa continua abrindo. Para desligar, apague a variável e publique
+ligado. Para o freio de tentativas contar por visitante, a Vercel assina o endereço dele com um segredo que os dois lados
+conhecem: `PONTE_SEGREDO` na Vercel e o mesmo valor em `~/.config/controle-po/ponte.segredo` (o instalador copia). Sem ele,
+todos os visitantes da Vercel contam juntos. Para desligar, apague a variável e publique
 de novo.
 
 ## O que protege

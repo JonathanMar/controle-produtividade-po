@@ -39,7 +39,7 @@ case "${1:-ligar}" in
   ligar)
     systemctl --user stop "$UNIDADE" 2>/dev/null || true
     systemd-run --user --collect -q --unit="$UNIDADE" -p "EnvironmentFile=$BASE/env" -p NoNewPrivileges=yes \
-      -E PORTA="$PORTA" -E PASTA_DADOS="$BASE/dados" "$NODE" "$AQUI/casa/servidor.mjs"
+      -E PORTA="$PORTA" -E PASTA_DADOS="$BASE/dados" -E PASTA_BACKUP="$BASE/backup" "$NODE" "$AQUI/casa/servidor.mjs"
     for _ in $(seq 20); do curl -fs -o /dev/null "http://localhost:$PORTA/entrar" && ok=1 && break; sleep 0.25; done
     [[ -n "${ok:-}" ]] || { echo "Não subiu. Veja: journalctl --user -u $UNIDADE -n 20"; exit 1; }
     echo "Hml no ar: http://localhost:$PORTA"

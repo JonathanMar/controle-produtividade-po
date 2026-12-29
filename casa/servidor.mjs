@@ -3,15 +3,20 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import http from "node:http";
-import { gzipSync } from "node:zlib";
+import { promisify } from "node:util";
+import { gzip, gzipSync } from "node:zlib";
 import codigo from "../api/codigo.mjs";
 import conta from "../api/conta.mjs";
 import dados from "../api/dados.mjs";
 import entrar from "../api/entrar.mjs";
 import primeiroAcesso from "../api/primeiro-acesso.mjs";
 import sair from "../api/sair.mjs";
+import { conta as contaEmVigor } from "../servidor/conta.mjs";
 import porta from "../servidor/porta.mjs";
+import { sessaoValida } from "../servidor/sessao.mjs";
+import { lerCarimbo, rede } from "../servidor/visitante.mjs";
 
+const comprimir = promisify(gzip);
 const raiz = new URL("../", import.meta.url);
 const API = {
   "/api/codigo": codigo,
@@ -34,6 +39,15 @@ const TIPOS = {
   "icons/icon-maskable-512.png": "image/png",
 };
 const MAXIMO = 4 * 1024 * 1024 + 4096;
+const MAXIMO_SEM_LOGIN = 8 * 1024;
+
+const logado = async (req) => {
+  try {
+    return sessaoValida(await contaEmVigor(), req.headers.cookie);
+  } catch {
+    return false; // banco fora: a própria rota responde o erro
+  }
+};
 
 export function criarServidor({ extra } = {}) {
   const vercel = JSON.parse(readFileSync(new URL("vercel.json", raiz), "utf8"));
@@ -50,19 +64,24 @@ export function criarServidor({ extra } = {}) {
 
   async function responder(req, res) {
     cabecalhos.forEach(([k, v]) => res.setHeader(k, v));
+    // corpo grande só para quem já entrou: sem login, ninguém ocupa a memória do computador
+    const grava = req.method === "PUT" && req.url === "/api/dados";
+    const maximo = grava && (await logado(req)) ? MAXIMO : MAXIMO_SEM_LOGIN;
     const partes = [];
     let tamanho = 0;
     for await (const p of req) {
       tamanho += p.length;
-      if (tamanho > MAXIMO) {
-        res.writeHead(413, { Connection: "close" }).end();
+      if (tamanho > maximo) {
+        res.writeHead(grava && maximo !== MAXIMO ? 401 : 413, { Connection: "close" }).end();
         return;
       }
       partes.push(p);
     }
     // o Funnel acrescenta o endereço de quem chama no fim de X-Forwarded-For; o que o visitante mandar não vale
-    const { "x-real-ip": _, "x-forwarded-host": __, ...h } = req.headers;
-    h["x-real-ip"] = (req.headers["x-forwarded-for"] || "").split(",").pop().trim() || req.socket.remoteAddress;
+    // quando quem liga é a ponte da Vercel, vale o endereço que ela assina
+    const { "x-real-ip": _, "x-forwarded-host": __, "x-ponte-visitante": carimbo, ...h } = req.headers;
+    const vizinho = (req.headers["x-forwarded-for"] || "").split(",").pop().trim() || req.socket.remoteAddress;
+    h["x-real-ip"] = rede(lerCarimbo(carimbo, req.method, req.url) || vizinho);
     const pedido = new Request("http://" + (req.headers.host || "localhost") + req.url, {
       method: req.method,
       headers: Object.entries(h).filter(([, v]) => typeof v === "string"),
@@ -71,7 +90,13 @@ export function criarServidor({ extra } = {}) {
     const envia = async (r) => {
       r.headers.forEach((v, k) => k !== "set-cookie" && res.setHeader(k, v));
       if (r.headers.getSetCookie().length) res.setHeader("set-cookie", r.headers.getSetCookie());
-      res.writeHead(r.status).end(Buffer.from(await r.arrayBuffer()));
+      let corpo = Buffer.from(await r.arrayBuffer());
+      if (corpo.length > 2048 && /\bgzip\b/.test(req.headers["accept-encoding"] || "")) {
+        corpo = await comprimir(corpo);
+        res.setHeader("Content-Encoding", "gzip");
+        res.setHeader("Vary", "Accept-Encoding");
+      }
+      res.writeHead(r.status).end(corpo);
     };
     const caminho = new URL(pedido.url).pathname;
     const especial = extra && (await extra(caminho));
@@ -95,14 +120,16 @@ export function criarServidor({ extra } = {}) {
     res.end(gz ? a.gz : a.corpo);
   }
 
-  const srv = http.createServer({ requestTimeout: 30e3, headersTimeout: 10e3 }, (req, res) =>
-    responder(req, res).catch((e) => {
-      console.error(e.message);
-      if (!res.headersSent) res.writeHead(400);
-      res.end();
-    }),
+  const srv = http.createServer(
+    { requestTimeout: 30e3, headersTimeout: 10e3, connectionsCheckingInterval: 5e3 },
+    (req, res) =>
+      responder(req, res).catch((e) => {
+        console.error(e.message);
+        if (!res.headersSent) res.writeHead(400);
+        res.end();
+      }),
   );
-  srv.maxConnections = 100;
+  srv.maxConnections = 400;
   return srv;
 }
 

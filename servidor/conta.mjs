@@ -6,10 +6,10 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { banco } from "./banco.mjs";
 import { cifrar, decifrar } from "./cofre.mjs";
-import { configuracao, COOKIE as SESSAO, gerarHash, lerCookie } from "./sessao.mjs";
+import { configuracao, COOKIE as SESSAO, gerarHash, lerCookie, marcaSessao } from "./sessao.mjs";
 import { paraBase32 } from "./totp.mjs";
 
-const COOKIE = "__Host-bilhete";
+export const COOKIE = "__Host-bilhete";
 const MINUTOS = 15;
 const lugar = (c) => "conta:" + createHash("sha256").update(c.hash).digest("hex").slice(0, 32);
 const derivada = (c, uso) => createHmac("sha256", c.segredo).update(uso).digest();
@@ -18,13 +18,31 @@ const derivada = (c, uso) => createHmac("sha256", c.segredo).update(uso).digest(
 export async function conta() {
   const c = configuracao();
   if (!c) return null;
-  if (c.totp) return { ...c, fixa: true };
   const db = banco();
+  if (c.totp) return { ...c, fixa: true, saidas: await saidas(db) };
   if (!db) return null;
   const v = await db.ler(lugar(c));
   if (!v) return { ...c, temporaria: true };
   const { sal, hash, totp } = JSON.parse(await decifrar(derivada(c, "conta"), v));
-  return { ...c, sal, hash, totp };
+  return { ...c, sal, hash, totp, saidas: await saidas(db) };
+}
+
+/* Sessões encerradas pelo botão Sair: um cookie copiado antes não serve mais. Fica só o resumo, até o vencimento. */
+const SAIDAS = "saidas";
+const saidas = async (db) => JSON.parse((await db?.ler(SAIDAS)) || "{}");
+// uma gravação por vez: dois "Sair" ao mesmo tempo não apagam um ao outro
+let fila = Promise.resolve();
+export function encerrarSessao(...args) {
+  const vez = fila.then(() => encerrar(...args));
+  fila = vez.catch(() => {});
+  return vez;
+}
+async function encerrar(c, cabecalhoCookie, agora = Date.now()) {
+  const db = banco();
+  if (!db) return;
+  const vivas = Object.entries(await saidas(db)).filter(([, exp]) => exp > agora);
+  const [marca, exp] = marcaSessao(lerCookie(cabecalhoCookie, SESSAO));
+  await db.trocar(SAIDAS, JSON.stringify(Object.fromEntries([...vivas, [marca, exp]])));
 }
 
 /** Grava a senha definitiva. Devolve a conta nova, ou null se o primeiro acesso já tinha sido feito. */
@@ -33,6 +51,13 @@ export async function definirConta(c, senha) {
   const valor = await cifrar(derivada(c, "conta"), JSON.stringify(nova));
   if (!(await banco().criar(lugar(c), valor))) return null;
   return { ...c, ...nova, temporaria: false };
+}
+
+/** Troca a senha e mantém o autenticador. As outras sessões abertas caem. */
+export async function trocarSenha(c, senha) {
+  const nova = { ...(await gerarHash(senha)), totp: c.totp };
+  await banco().trocar(lugar(configuracao()), await cifrar(derivada(c, "conta"), JSON.stringify(nova)));
+  return { ...c, ...nova };
 }
 
 /** Liga (com a chave) ou desliga (null) o autenticador. Muda a assinatura: as outras sessões abertas caem. */

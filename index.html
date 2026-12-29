@@ -603,10 +603,18 @@
       }
       .cr {
         display: grid;
-        grid-template-columns: 34px minmax(90px, 1fr) auto auto auto auto;
-        gap: 6px;
+        grid-template-columns: 34px 1fr auto auto auto;
+        gap: 4px 6px;
         align-items: center;
-        margin: 5px 0;
+        margin: 5px 0 12px;
+      }
+      .cr:not(.ad) input:not([type="color"]) {
+        grid-column: 2 / -1;
+        min-width: 0;
+      }
+      .cr:not(.ad) .note {
+        grid-column: 2;
+        margin: 0;
       }
       .cr.ad {
         grid-template-columns: 34px 1fr auto;
@@ -777,6 +785,7 @@
         display: flex;
         gap: 12px;
         align-items: center;
+        width: max-content;
         max-width: min(92vw, 640px);
       }
       .toast button {
@@ -1067,6 +1076,7 @@
         --tx: #1b2127;
         --mut: #566069;
         --bd: #d2d7d7;
+        --cp: #7f898c;
         --ac: #2457c5;
         --ok: #1f7a4f;
         --wa: #b36a08;
@@ -1082,6 +1092,7 @@
           --tx: #e8ebe9;
           --mut: #98a2a8;
           --bd: #2d3439;
+          --cp: #6d777d;
           --ac: #84a8ff;
           --ok: #4cc891;
           --wa: #e8a947;
@@ -1095,6 +1106,7 @@
         --tx: #e8ebe9;
         --mut: #98a2a8;
         --bd: #2d3439;
+        --cp: #6d777d;
         --ac: #84a8ff;
         --ok: #4cc891;
         --wa: #e8a947;
@@ -1295,6 +1307,7 @@
       /* ---------- botões e campos ---------- */
       button.b,
       button.g,
+      a.g,
       label.g {
         display: inline-flex;
         align-items: center;
@@ -1318,12 +1331,14 @@
         background: color-mix(in srgb, var(--tx) 84%, var(--card));
       }
       button.g,
+      a.g,
       label.g {
         background: var(--card);
         color: var(--tx);
         border: 1px solid var(--bd);
       }
       button.g:hover:not(:disabled),
+      a.g:hover,
       label.g:hover {
         background: color-mix(in srgb, var(--tx) 4%, var(--card));
         border-color: color-mix(in srgb, var(--tx) 40%, var(--bd));
@@ -1346,6 +1361,18 @@
         padding: 0 10px;
         border-radius: 6px;
         font-size: 14.5px;
+      }
+      .sr,
+      .filters select,
+      .box input:is([type="date"], [type="number"], [type="time"], [type="url"], [type="text"]),
+      .hero input:is([type="date"], [type="number"], [type="time"]),
+      .filters input[type="date"] {
+        background: var(--card);
+        color: var(--tx);
+        border: 1px solid var(--cp);
+      }
+      [aria-invalid="true"] {
+        border-color: var(--er) !important;
       }
       textarea.sr {
         height: auto;
@@ -1993,6 +2020,548 @@
       .empty {
         font-style: normal;
         padding: 28px !important;
+        text-align: left;
+      }
+      .empty span {
+        position: sticky;
+        left: 28px;
+        display: inline-block;
+        max-width: min(560px, 74vw);
+        white-space: normal;
+      }
+      .empty button {
+        margin-left: 8px;
+      }
+      /* ---------- relatório para apresentar: folha A4, sempre clara ---------- */
+      .per .seg {
+        flex-wrap: wrap;
+      }
+      .rl {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+        margin-top: 14px;
+      }
+      .rlp > label,
+      .rlp fieldset {
+        display: block;
+        margin: 12px 0 0;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .rlp input.sr,
+      .rlp textarea.rep {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-top: 4px;
+        font: 400 14px/1.45 inherit;
+        font-family: inherit;
+        resize: vertical;
+      }
+      .rlp input.sr {
+        height: 34px;
+      }
+      .rlp textarea.rep {
+        min-height: 96px;
+        background: var(--card);
+        border: 1px solid var(--cp);
+      }
+      .rlp fieldset {
+        border: 0;
+        padding: 0;
+      }
+      .rlp .ck {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 30px;
+        font-weight: 400;
+        font-size: 14px;
+      }
+      .folha {
+        --t: #1b2127;
+        --m: #566069;
+        --l: #d2d7d7;
+        --foco: #2563a8;
+        --reu: #c98500;
+        width: 100%;
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 44px 48px 52px;
+        background: #fff;
+        color: var(--t);
+        border: 1px solid var(--bd);
+        font-size: 14px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        color-scheme: light;
+      }
+      .folha h2,
+      .folha h3,
+      .folha h4,
+      .folha p {
+        margin: 0;
+        color: inherit;
+      }
+      .folha a {
+        color: #2457c5;
+        text-decoration: underline;
+      }
+      .fh {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 24px;
+        padding-bottom: 12px;
+        border-bottom: 4px double var(--t);
+      }
+      .folha .fh h2 {
+        font-size: 27px;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+      .fh p {
+        color: var(--m);
+      }
+      .fh .fp {
+        text-align: right;
+        font-size: 13px;
+      }
+      .fh .fp b {
+        color: var(--t);
+        font-size: 15px;
+      }
+      .folha .fdemo {
+        margin-top: 10px;
+        padding: 4px 10px;
+        background: #fdf1d8;
+        font-weight: 600;
+      }
+      .fs {
+        margin-top: 26px;
+      }
+      .folha .fs > h3 {
+        margin-bottom: 8px;
+        font-size: 17px;
+      }
+      .folha h4 {
+        margin: 12px 0 4px;
+        font-size: 14px;
+      }
+      .folha .fr {
+        font-size: 16px;
+        line-height: 1.5;
+        max-width: 66ch;
+      }
+      .folha ul {
+        margin: 4px 0 0;
+        padding-left: 18px;
+      }
+      .folha .fv,
+      .folha .fnota {
+        color: var(--m);
+      }
+      .folha .fnota {
+        margin-top: 6px;
+        font-size: 12.5px;
+      }
+      .fk {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin-top: 22px;
+        border-block: 1px solid var(--l);
+      }
+      .fk div {
+        display: flex;
+        flex-direction: column;
+        padding: 12px 14px;
+        border-left: 1px solid var(--l);
+      }
+      .fk div:first-child {
+        padding-left: 0;
+        border-left: 0;
+      }
+      .fk span,
+      .fk small {
+        color: var(--m);
+        font-size: 13px;
+      }
+      .fk b {
+        font-size: 28px;
+        line-height: 1.25;
+        font-weight: 600;
+      }
+      .folha table {
+        width: 100%;
+        min-width: 0;
+        border-collapse: collapse;
+        background: none;
+        font-size: 13.5px;
+      }
+      .folha table th,
+      .folha table td {
+        position: static;
+        width: auto;
+        padding: 7px 14px 7px 0;
+        border: 0;
+        border-bottom: 1px solid var(--l);
+        background: none;
+        box-shadow: none;
+        color: var(--t);
+        text-align: left;
+        vertical-align: top;
+        white-space: normal;
+        font-size: inherit;
+      }
+      .folha table thead th {
+        color: var(--m);
+        font-size: 12.5px;
+        font-weight: 600;
+        border-bottom-color: var(--t);
+      }
+      .folha td:first-child {
+        min-width: 90px;
+      }
+      .folha table .n {
+        padding-right: 0;
+        padding-left: 14px;
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .fid {
+        color: var(--m);
+      }
+      .fst {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .fst i {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .fm {
+        display: block;
+        width: 130px;
+        height: 8px;
+        margin-top: 6px;
+        border-radius: 4px;
+        background: #d5e2f0;
+      }
+      .fm i {
+        display: block;
+        height: 100%;
+        border-radius: 4px;
+        background: var(--foco);
+      }
+      .fg {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 36px;
+      }
+      .fcw {
+        grid-column: 1 / -1;
+      }
+      .fbl table {
+        table-layout: fixed;
+      }
+      .folha .fbl table th,
+      .folha .fbl table td {
+        padding: 4px 0;
+        border: 0;
+        font-weight: 400;
+        vertical-align: middle;
+      }
+      .folha .fbl table th {
+        width: 42%;
+        padding-right: 10px;
+        overflow-wrap: break-word;
+      }
+      .folha .fbl table .n {
+        width: 52px;
+      }
+      .folha .fbl table .n:last-child {
+        width: 42px;
+        color: var(--m);
+      }
+      .folha .fbl td.fgr {
+        min-width: 0;
+      }
+      .fbl td i {
+        display: block;
+        height: 10px;
+        min-width: 2px;
+        border-radius: 0 4px 4px 0;
+        background: var(--foco);
+      }
+      .folha .fleg {
+        display: flex;
+        gap: 16px;
+        font-size: 13px;
+      }
+      .fleg i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 6px;
+        border-radius: 2px;
+      }
+      .folha i.fo {
+        background: var(--foco);
+      }
+      .folha i.re {
+        background: var(--reu);
+      }
+      .fcs {
+        display: flex;
+        align-items: flex-end;
+        margin-top: 4px;
+      }
+      .fc {
+        flex: 1 1 0;
+        min-width: 0;
+        max-width: 120px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        font-size: 12.5px;
+      }
+      .fc i {
+        width: 24px;
+        max-width: 80%;
+      }
+      .fc b + i {
+        border-radius: 4px 4px 0 0;
+      }
+      .fc span {
+        width: 100%;
+        padding-top: 4px;
+        border-top: 1px solid var(--t);
+        margin-top: -2px;
+        color: var(--m);
+        text-align: center;
+        font-size: 12px;
+      }
+      @media (max-width: 1000px) {
+        .rl {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 640px) {
+        .folha {
+          padding: 22px 16px 28px;
+        }
+        .fh {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+        }
+        .fh .fp {
+          text-align: left;
+        }
+        .fk {
+          grid-template-columns: 1fr 1fr;
+        }
+        .fk div:nth-child(odd) {
+          padding-left: 0;
+          border-left: 0;
+        }
+        .fk div:nth-child(n + 3) {
+          border-top: 1px solid var(--l);
+        }
+        .fg {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .fs > table thead {
+          display: none;
+        }
+        .fs > table tr {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 2px 16px;
+          padding: 8px 0;
+          border-bottom: 1px solid var(--l);
+        }
+        .folha .fs > table td {
+          padding: 0;
+          border: 0;
+          text-align: left;
+        }
+        .folha .fs > table td:first-child {
+          flex: 1 0 100%;
+          font-weight: 600;
+        }
+        .fs > table td:not(:first-child, [data-r=""])::before {
+          content: attr(data-r) ": ";
+          color: var(--m);
+        }
+        .fc span {
+          font-size: 11px;
+        }
+      }
+      @page folha {
+        size: A4 portrait;
+        margin: 16mm 15mm 17mm;
+        @bottom-right {
+          content: "Página " counter(page) " de " counter(pages);
+          font: 9pt sans-serif;
+          color: #566069;
+        }
+      }
+      @media print {
+        body.relb {
+          background: #fff;
+        }
+        body.relb > *:not(main),
+        body.relb main > *:not(.rl),
+        .rlp {
+          display: none !important;
+        }
+        body.relb main {
+          max-width: none;
+          margin: 0;
+          padding: 0;
+        }
+        .rl {
+          display: block;
+        }
+        .folha {
+          page: folha;
+          max-width: none;
+          padding: 0;
+          border: 0;
+          font-size: 10.5pt;
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        .folha tr,
+        .fbl,
+        .fk,
+        .fn li {
+          break-inside: avoid;
+        }
+        .folha h3,
+        .folha h4,
+        .folha thead {
+          break-after: avoid;
+        }
+      }
+      td.actions button.tmon {
+        background: var(--tx);
+        color: var(--card);
+      }
+      /* filtro com várias opções */
+      .ms {
+        position: relative;
+      }
+      .ms > summary {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 9px;
+        border: 1px solid var(--cp);
+        border-radius: 6px;
+        background: var(--card);
+        color: var(--tx);
+        font-size: 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .ms > summary::-webkit-details-marker {
+        display: none;
+      }
+      .ms > summary::after {
+        content: "";
+        flex: none;
+        width: 6px;
+        height: 6px;
+        margin: -3px 2px 0 auto;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      .ms > summary.on {
+        box-shadow: inset 0 -2px 0 var(--tx);
+      }
+      .ms > summary span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .msp {
+        position: absolute;
+        z-index: 40;
+        top: calc(100% + 4px);
+        left: 0;
+        min-width: 100%;
+        width: max-content;
+        max-width: min(320px, 86vw);
+        max-height: min(340px, 60vh);
+        overflow: auto;
+        padding: 6px;
+        border: 1px solid var(--cp);
+        border-radius: 6px;
+        background: var(--card);
+        box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+      }
+      .msp.dir {
+        left: auto;
+        right: 0;
+      }
+      .msp label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 32px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        color: var(--tx);
+        font-size: 14px;
+        font-weight: 400;
+        cursor: pointer;
+      }
+      .msp label:hover {
+        background: var(--bg);
+      }
+      .filter-field .msp input {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        padding: 0;
+      }
+      @media (pointer: coarse) {
+        .ms > summary,
+        .msp label {
+          min-height: 44px;
+        }
+      }
+      /* filtros: recolhidos só no celular */
+      .fd > summary {
+        display: none;
+      }
+      .filters .search-field input.sr {
+        border-color: var(--cp);
+      }
+      /* registro rápido em uma linha só no notebook */
+      .ql select.sr,
+      .ql #ql-t {
+        flex: 1 1 130px;
+        min-width: 110px;
+        max-width: none;
+      }
+      a.b {
+        display: inline-flex;
+        align-items: center;
+      }
+      nav.mais {
+        mask-image: linear-gradient(to left, transparent, #000 40px);
       }
       .dpb {
         display: inline-flex;
@@ -2282,6 +2851,15 @@
         h1 .t2 {
           display: none;
         }
+        .fd > summary {
+          display: list-item;
+          padding: 10px 2px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .cr:not(.ad) {
+          grid-template-columns: 40px 1fr auto auto auto;
+        }
         .nm,
         .mini {
           display: none;
@@ -2314,6 +2892,26 @@
       @media (pointer: coarse) {
         .nbt {
           opacity: 1;
+        }
+        .teclas {
+          display: none;
+        }
+        button.b,
+        button.g,
+        a.g,
+        label.g,
+        .sr:not(textarea),
+        .filters select,
+        input:is([type="date"], [type="number"], [type="time"], [type="url"], [type="text"]) {
+          min-height: 44px;
+        }
+        .sr,
+        .filters select,
+        input:is([type="date"], [type="number"], [type="time"], [type="url"], [type="text"]) {
+          font-size: 16px;
+        }
+        .ib {
+          min-width: 44px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -2695,7 +3293,7 @@
       const KEY = DEMO ? "po-demo" : "po-controle-v2",
         OLD_KEY = DEMO ? "po-demo" : "po-controle-v1",
         THEME_KEY = "po-tema",
-        APP_VERSION = "3.14.0",
+        APP_VERSION = "3.15.0",
         BASE_TITLE = document.title;
 
       const FR = [
@@ -2854,6 +3452,11 @@
       const fmt = (d) => (d ? esc(String(d).split("-").reverse().join("/")) : "—"),
         isDia = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d),
         days = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5);
+      const soma = (d, n) => {
+        const x = new Date(d + "T12:00");
+        x.setDate(x.getDate() + n);
+        return loc(x);
+      };
       const mon = (d) => {
         const x = new Date(d + "T12:00");
         x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
@@ -2945,7 +3548,10 @@
         let m;
         if ((m = t.match(/^(\d+(?:\.\d+)?)$/))) return r1(+m[1]);
         if ((m = t.match(/^(\d+):(\d{1,2})$/))) return +m[2] < 60 ? r1(+m[1] + +m[2] / 60) : null;
-        if ((m = t.match(/^(?:(\d+(?:\.\d+)?)\s*h)?\s*(?:(\d+)\s*(?:m|min)?)?$/)) && (m[1] || m[2]))
+        if (
+          (m = t.match(/^(?:(\d+(?:\.\d+)?)\s*h(?:rs?|oras?)?)?\s*(?:(\d+)\s*(?:m|min|minutos?)?)?$/)) &&
+          (m[1] || m[2])
+        )
           return r1((+m[1] || 0) + (+m[2] || 0) / 60);
         return null;
       }
@@ -3000,7 +3606,23 @@
               ? [...new Set(p.dias.map(Number).filter((d) => d >= 0 && d <= 6))]
               : [1, 2, 3, 4, 5],
           }));
+        if ("rel" in a) a.rel = relFix(a.rel);
         abInit();
+      }
+      /** Textos e escolhas do relatório: S.app.rel = {nome, equipe, sec: {id: bool}, notas: {período: {d, n}}}. */
+      function relFix(x) {
+        x = isObj(x) ? x : {};
+        const t = (v, n) => (typeof v == "string" ? v.slice(0, n) : "");
+        return {
+          nome: t(x.nome, 80),
+          equipe: t(x.equipe, 80),
+          sec: Object.fromEntries(Object.entries(isObj(x.sec) ? x.sec : {}).filter(([, v]) => typeof v == "boolean")),
+          notas: Object.fromEntries(
+            Object.entries(isObj(x.notas) ? x.notas : {})
+              .filter(([k, v]) => /^[msdp][\d_-]{10,21}$/.test(k) && isObj(v))
+              .map(([k, v]) => [k, { d: t(v.d, 4000), n: t(v.n, 4000) }]),
+          ),
+        };
       }
       /* ---- Horas manuais datadas ----
    "H. real. (manual)" de um entregável continua sendo um total; cada vez que ele muda, a diferença é gravada em
@@ -3220,6 +3842,8 @@
           )
             return;
         }
+        limpa("pa-o", "pa-h");
+        await saiDoExemplo();
         insertAt("diario", 0, [{ ...blankRow("diario"), data: d, tipo: PA, atividade: a, hReal: h }], { edit: false });
         toast(a + ": " + fmtH(h) + " h lançadas.", { label: "Desfazer", fn: undo });
       }
@@ -3264,6 +3888,7 @@
           return info("Sem espaço para guardar a cópia. Baixe os dados ilegíveis e libere espaço.");
         }
         localStorage.setItem(KEY, txt);
+        localStorage.removeItem(NV_KEY); // o que foi recuperado não é "a versão sincronizada": o servidor não pode ser trocado sem perguntar
         location.reload();
       }
       function recFile(el) {
@@ -3654,7 +4279,7 @@
         dl(new Blob([texto], { type: "text/csv;charset=utf-8" }), `datastudio-${qual}.csv`);
       }
       const dsBox = () =>
-        `<div class="box" id="ds-box" style="margin-bottom:12px"><h3>Exportar para o Data Studio</h3><p class="note" style="margin-top:0">CSV com o histórico completo (não usa o período acima). No Data Studio, o filtro de datas dá a visão diária, semanal ou mensal. Os arquivos saem deste navegador com os nomes das atividades: confirme que podem ir para a sua conta Google.</p><div class="tools"><button class="b" onclick="dsExport('horas')">Horas e ponto</button><button class="g" onclick="dsExport('entregaveis')">Entregáveis</button><button class="g" onclick="dsExport('status')">Mudanças de status</button></div></div>`;
+        `<div class="box" id="ds-box" style="margin:12px 0"><h3>Exportar para o Data Studio</h3><p class="note" style="margin-top:0">CSV com o histórico completo (não usa o período acima). No Data Studio, o filtro de datas dá a visão diária, semanal ou mensal. Os arquivos saem deste navegador com os nomes das atividades: confirme que podem ir para a sua conta Google.</p><div class="tools"><button class="b" onclick="dsExport('horas')">Horas e ponto</button><button class="g" onclick="dsExport('entregaveis')">Entregáveis</button><button class="g" onclick="dsExport('status')">Mudanças de status</button></div></div>`;
 
       /* ---------- Estado ---------- */
       let S,
@@ -3743,13 +4368,58 @@
         ult: "",
         t: 0,
         busy: false,
+        marca: "", // resumo do que havia aqui na última sincronização
+        srv: "", // resumo do que o servidor tinha nela
+        env: "", // resumo do último envio, para reconhecê-lo se a resposta se perder
+        ex: "", // resumo dos dados de exemplo intactos
+        adiado: false,
+        bk: null, // backup diário do servidor de casa: { quando, ok }
       };
+      /** Resumo curto do conteúdo (cyrb53): diz se dois conjuntos de registros são iguais. Não é para segurança. */
+      function resumo(t) {
+        let a = 0xdeadbeef,
+          b = 0x41c6ce57;
+        for (let i = 0; i < t.length; i++) {
+          const c = t.charCodeAt(i);
+          a = Math.imul(a ^ c, 2654435761);
+          b = Math.imul(b ^ c, 1597334677);
+        }
+        a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+        b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+        return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+      }
+      /** Resumo de um conteúdo do servidor depois dos mesmos acertos que a abertura faz nos daqui. */
+      function nvNormal(dados) {
+        const t = S;
+        try {
+          S = JSON.parse(JSON.stringify(dados));
+          norm();
+          S.diario.forEach(auto);
+          return nvResumo(S);
+        } finally {
+          S = t;
+          norm();
+        }
+      }
+      // a ordem dos campos não conta: o mesmo registro pode ter sido montado em outra ordem
+      const emOrdem = (k, v) =>
+        isObj(v)
+          ? Object.keys(v)
+              .sort()
+              .reduce((o, c) => ((o[c] = v[c]), o), {})
+          : v;
+      const nvResumo = (o) => resumo(JSON.stringify([o.diario, o.ent, o.cfg, o.app, o.meta, o.ponto], emOrdem));
       const nvGuarda = () => {
         try {
-          localStorage.setItem(NV_KEY, JSON.stringify({ rev: NV.rev, sujo: NV.sujo }));
+          localStorage.setItem(
+            NV_KEY,
+            JSON.stringify({ rev: NV.rev, sujo: NV.sujo, marca: NV.marca, srv: NV.srv, env: NV.env, ex: NV.ex }),
+          );
         } catch (e) {}
       };
       const nvDiz = (st) => {
+        if (st == "off" && NV.st != "off")
+          NV.desde = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
         NV.st = st;
         subUpd();
       };
@@ -3765,10 +4435,24 @@
         clearTimeout(NV.t);
         NV.t = setTimeout(nvSync, 2500);
       }
-      const nvPede = (op) => fetch("/api/dados", { cache: "no-store", redirect: "error", ...op });
+      const nvPede = ({ rev, ...op } = {}) =>
+        fetch("/api/dados" + (rev ? "?rev=" + rev : ""), { cache: "no-store", redirect: "error", ...op });
       /** Troca os dados da tela pelos do servidor, com ponto de restauração antes. */
       async function nvAplica(r) {
-        if (S.diario.length + S.ent.length && !S.demo) await snapPut("Antes de receber do servidor", "p");
+        if (S.diario.length + S.ent.length) {
+          const antes = dataSnap(),
+            guardou = await snapPut("Antes de receber do servidor", "p");
+          // alguém digitou enquanto a cópia era guardada: não troca agora
+          if (dataSnap() !== antes) return void (NV.sujo = !S.demo);
+          if (
+            !guardou &&
+            (NV.sujo || !NV.rev) &&
+            !(await askY(
+              "Não deu para guardar uma cópia dos registros deste navegador. Trocar pelos do servidor mesmo assim?",
+            ))
+          )
+            return;
+        }
         const keep = { ab: S.ab, tm: S.tm };
         S = JSON.parse(JSON.stringify(r.dados));
         S.ab = keep.ab;
@@ -3779,6 +4463,8 @@
         HIST.last = NV.ult = dataSnap();
         NV.rev = r.rev;
         NV.sujo = false;
+        NV.marca = nvResumo(S);
+        NV.srv = nvResumo(r.dados);
         nvGuarda();
         persist();
         draw();
@@ -3800,7 +4486,9 @@
         });
       const nvOcupada = () =>
         !!document.querySelector(".mdl") ||
-        !!(document.activeElement && document.activeElement.matches("input,textarea"));
+        // campo vazio do registro rápido só está esperando: não segura a sincronização
+        (!!document.activeElement?.matches("input:not([type=checkbox],[type=color],[type=file]),textarea") &&
+          !(document.activeElement.closest(".ql") && !document.activeElement.value));
       /** Busca a versão do servidor, resolve a diferença e envia o que estiver pendente. */
       async function nvSync() {
         if (!LOGADO || NV.desligada || NV.busy || STALE || BROKEN !== null) return;
@@ -3814,40 +4502,67 @@
           if (g.status == 401) return nvDiz("sessao");
           if (!g.ok) throw 0;
           const r = await g.json(),
-            meus = !S.demo && S.diario.length + S.ent.length > 0;
+            meus = S.diario.length + S.ent.length > 0 && (!S.demo || nvResumo(S) !== NV.ex);
           NV.on = true;
-          if (r.dados && r.rev !== NV.rev) {
+          NV.adiado = false;
+          NV.bk = r.backup || null;
+          const la = r.dados ? nvResumo(r.dados) : "",
+            aqui = nvResumo(S);
+          // quem vem de uma versão sem resumos pode já estar diferente do servidor sem saber
+          if (r.dados && !S.demo && NV.rev && !NV.srv && r.rev === NV.rev && la !== aqui) {
+            if (nvNormal(r.dados) === aqui) NV.srv = la;
+            else if (NV.sujo) await snapPutTexto("Versão do servidor substituída", r.dados);
+            else NV.rev = 0;
+          }
+          if (r.dados && !S.demo && la === aqui) {
+            // mesmo conteúdo dos dois lados: só acerta o número da versão
+            Object.assign(NV, { rev: r.rev, sujo: false, marca: aqui, srv: la });
+            nvGuarda();
+          } else if (r.dados && r.rev !== NV.rev && NV.sujo && la === NV.env) {
+            // o servidor recebeu o nosso último envio, mas a resposta se perdeu: segue daí
+            Object.assign(NV, { rev: r.rev, srv: la });
+            nvGuarda();
+          } else if (r.dados && (r.rev !== NV.rev || (NV.srv && la !== NV.srv))) {
             // nunca sincronizado aqui (rev 0) e com registros próprios também é conflito
             if (meus && (NV.sujo || !NV.rev)) {
               if (nvOcupada()) return nvDiz("conflito");
               const v = await nvEscolhe();
-              if (!v) return nvDiz("conflito");
+              if (!v) {
+                NV.adiado = true;
+                return nvDiz("conflito");
+              }
               if (v == "nuvem") await nvAplica(r);
               else {
                 await snapPutTexto("Versão do servidor substituída", r.dados);
                 NV.rev = r.rev;
+                NV.srv = la;
                 NV.sujo = true;
+                delete S.demo;
+                persist();
               }
             } else if (nvOcupada()) return nvDiz("espera");
             else await nvAplica(r);
           } else if (!r.dados) {
             NV.rev = r.rev;
-            NV.sujo = meus;
+            NV.sujo = meus && !S.demo;
           }
           if (NV.sujo && !S.demo) {
             nvDiz("envia");
-            const enviado = dataSnap(),
-              w = await nvPede({
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ rev: NV.rev, dados: exportObj() }),
-              });
+            const enviado = dataSnap();
+            NV.env = nvResumo(S);
+            nvGuarda();
+            const w = await nvPede({
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ rev: NV.rev, dados: exportObj() }),
+            });
             if (w.status == 401) return nvDiz("sessao");
             if (w.status == 413) return nvDiz("tamanho");
             if (w.status == 409) return void setTimeout(nvSync, 500);
             if (!w.ok) throw 0;
             NV.rev = (await w.json()).rev;
             NV.sujo = dataSnap() !== enviado;
+            NV.marca = NV.srv = NV.env;
             nvGuarda();
           }
           nvDiz(NV.sujo ? "espera" : "ok");
@@ -3855,17 +4570,34 @@
           nvDiz("off");
         } finally {
           NV.busy = false;
-          if (NV.st == "espera") {
+          if (NV.st == "espera" && !NV.sujo)
+            // há novidade, mas alguém está num campo: recebe quando sair dele, sem ficar consultando
+            document.addEventListener("focusout", () => setTimeout(nvSync, 50), { once: true });
+          else if (NV.st == "espera") {
             clearTimeout(NV.t);
             NV.t = setTimeout(nvSync, 2500);
           }
         }
       }
+      /** De tempos em tempos e ao voltar para a janela: só pergunta a versão, e baixa se houver novidade. */
+      async function nvOlha() {
+        if (NV.busy || NV.adiado || NV.desligada) return;
+        if (NV.st != "ok" || NV.sujo) return nvSync();
+        try {
+          const g = await nvPede({ rev: NV.rev });
+          const r = g.ok ? await g.json() : {};
+          if (r.rev === NV.rev) {
+            NV.bk = r.backup || null;
+            return subUpd();
+          }
+        } catch (e) {}
+        nvSync();
+      }
       const NV_TXT = {
         ok: "Registros sincronizados com o servidor. ",
         espera: "Alterações salvas aqui; sincronizando com o servidor… ",
         envia: "Alterações salvas aqui; sincronizando com o servidor… ",
-        off: "Salvo neste navegador. Sem contato com o servidor: envio de novo em instantes. ",
+        off: "Salvo neste navegador. Sem contato com o servidor desde {h}: o envio é refeito sozinho. ",
         sessao: "Salvo neste navegador. A sessão venceu: entre de novo para sincronizar. ",
         conflito: "Salvo neste navegador. Há outra versão no servidor: recarregue a página para escolher. ",
         tamanho: "Salvo neste navegador. Os registros passaram do limite do servidor (4 MB): remova os antigos. ",
@@ -3876,7 +4608,14 @@
           const g = JSON.parse(localStorage.getItem(NV_KEY)) || {};
           NV.rev = RAW !== null && Number.isSafeInteger(g.rev) ? g.rev : 0;
           NV.sujo = !!g.sujo;
+          ["marca", "srv", "env", "ex"].forEach((k) => (NV[k] = String(g[k] || "")));
+          // o que está aqui não é o que foi sincronizado (mudou sem login, falhou ao gravar...): trata como nunca visto
+          if (NV.marca && !NV.sujo && NV.rev && nvResumo(JSON.parse(RAW)) !== NV.marca) ((NV.rev = 0), (NV.env = ""));
+          else if (NV.rev && !NV.sujo) NV.marca = nvResumo(S); // a abertura pode ter completado campos
+          nvGuarda();
         } catch (e) {}
+        if (S.demo && !NV.ex) NV.ex = nvResumo(S);
+        nvGuarda();
         NV.pronta = true;
         NV.ult = dataSnap(); // antes do primeiro contato: o que mudar sem rede já conta como pendente
         const s = document.getElementById("sair");
@@ -3885,7 +4624,8 @@
         nvSync();
         addEventListener("online", nvSync);
         document.addEventListener("visibilitychange", nvSync);
-        setInterval(() => (NV.st == "off" || NV.sujo) && nvSync(), 60e3);
+        addEventListener("focus", nvOlha);
+        setInterval(() => (!document.hidden || NV.st == "off" || NV.sujo) && nvOlha(), 60e3);
       }
       /** Com tudo no servidor, oferece limpar este navegador ao sair (computador compartilhado). */
       function nvSair(e) {
@@ -3956,12 +4696,27 @@
       HIST.last = dataSnap();
       persist();
 
+      /** Arquivo feito à mão ou por outro programa: texto vira texto, hora vira número válido. */
+      function arruma(L, campos) {
+        for (const x of L)
+          for (const [k, , tipo] of campos) {
+            const v = x[k];
+            if (v == null || v === "") continue;
+            if (tipo == "n") {
+              const h = typeof v == "number" ? v : parseHours(v);
+              if (!(Number.isFinite(h) && h >= 0)) x[k] = "";
+              else if (h !== v) x[k] = h;
+            } else if (typeof v != "string") x[k] = String(v);
+          }
+      }
       function norm() {
         cfgInit();
         appInit();
         S.v = 3;
         S.diario = Array.isArray(S.diario) ? S.diario : [];
         S.ent = Array.isArray(S.ent) ? S.ent : [];
+        arruma(S.diario, SCH.diario.f);
+        arruma(S.ent, SCH.ent.f);
         S.ent.forEach((e) => {
           e.uid = e.uid || uid();
           e.pai = e.pai || "";
@@ -4007,7 +4762,12 @@
           }
         });
         S.pm = Number.isInteger(S.pm) ? S.pm : 2;
-        if (S.pm < 3) {
+        if (S.pm == 4 || S.pm == 5) {
+          // semana passada (segunda a domingo) e mês passado, inteiros
+          const seg = mon(today);
+          S.p0 = S.pm == 4 ? soma(seg, -7) : soma(today.slice(0, 8) + "01", -1).slice(0, 8) + "01";
+          S.p1 = soma(S.pm == 4 ? seg : today.slice(0, 8) + "01", -1);
+        } else if (S.pm < 3) {
           S.p1 = today;
           S.p0 = S.pm == 0 ? today : S.pm == 1 ? mon(today) : today.slice(0, 8) + "01";
         } else {
@@ -4087,6 +4847,7 @@
         const s = document.getElementById("at-m"),
           u = ataOk(document.getElementById("at-u").value);
         if (!u.v) return toast(u.m || "Cole o link da ata.");
+        limpa("at-u");
         if (s.value == "new")
           ins("diario", {
             data: d,
@@ -4213,13 +4974,45 @@
         ];
       }
       const qlogForm = (d) =>
-        `<div class="tools ql"><select class="sr" id="ql-e" aria-label="Entregável"><option value="">Atividade avulsa (sem entregável)</option>${S.ent
+        `<div class="tools ql"><select class="sr" id="ql-e" aria-label="Entregável" onchange="document.getElementById('ql-f').hidden=!!this.value"><option value="">Atividade avulsa (sem entregável)</option>${S.ent
           .filter(open)
           .map((e) => `<option value="${e.uid}">${esc(plab(e.uid).slice(0, 60))}</option>`)
           .join(
             "",
-          )}</select><input class="sr" id="ql-t" placeholder="O que fez? (opcional)"><input class="sr" id="ql-h" inputmode="decimal" autocomplete="off" placeholder="Horas" title="1,5 · 1:30 · 1h30 · 45min" style="min-width:80px;width:90px" onkeydown="if(event.key=='Enter')qlog('${d}')"><button class="b" onclick="qlog('${d}')">+ Registrar horas</button></div>`;
-      function logd(d, u, h, t) {
+          )}</select><select class="sr" id="ql-f" aria-label="Frente">${["", ...FR].map((x) => `<option value="${esc(x)}" ${x === (S.ui.ff || "") ? "selected" : ""}>${esc(x || "Sem frente")}</option>`).join("")}</select><input class="sr" id="ql-t" placeholder="O que fez?" aria-label="O que fez?" onkeydown="if(event.key=='Enter'){event.preventDefault();qlog('${d}')}"><input class="sr" id="ql-h" aria-label="Horas" inputmode="decimal" autocomplete="off" placeholder="Horas" title="1,5 · 1:30 · 1h30 · 45min" style="min-width:80px;width:90px" onkeydown="if(event.key=='Enter'){event.preventDefault();qlog('${d}')}"><button class="b" onclick="qlog('${d}')">+ Registrar horas</button>${d == today ? `<button class="g" type="button" onclick="tmForm()" title="Conta o tempo e registra quando você parar">${ic("play")}Cronômetro</button>` : ""}</div>`;
+      /** Primeiro registro de verdade sobre os dados de exemplo: eles não vão para o servidor, então oferece trocar. */
+      async function saiDoExemplo() {
+        if (!S.demo || !LOGADO) return;
+        if (
+          !(await askY(
+            "Você está vendo dados de exemplo, que não vão para o servidor. Apagar os exemplos e começar o seu diário com este registro?",
+          ))
+        )
+          return;
+        await snapPut("Antes de começar do zero", "p");
+        S.diario = [];
+        S.ent = [];
+        S.ponto = {};
+        delete S.demo;
+      }
+      /** Mostra o erro e leva ao campo, em vez de só avisar. */
+      function campoErro(id, m) {
+        const e = document.getElementById(id);
+        if (e) {
+          e.setAttribute("aria-invalid", "true");
+          e.addEventListener("input", () => e.removeAttribute("aria-invalid"), { once: true });
+          e.focus();
+          e.select();
+        }
+        toast(m, { ms: 5000 });
+      }
+      const HORAS_DIA = "Um dia tem 24 horas. Confira o valor (8 horas e meia: 8,5 ou 8:30).";
+      async function logd(d, u, h, t, fr = "", tp = "Atividade") {
+        if (S.demo && LOGADO) {
+          const nome = t || (pe(u) ? plab(u) : "");
+          await saiDoExemplo();
+          if (!pe(u)) [u, t] = ["", nome];
+        }
         const e = pe(u);
         insertAt(
           "diario",
@@ -4227,8 +5020,8 @@
           [
             {
               data: d,
-              frente: e ? e.frente || "" : "",
-              tipo: "Atividade",
+              frente: e ? e.frente || "" : fr,
+              tipo: tp,
               atividade: t || (e ? plab(u) : "Trabalho"),
               link: "",
               ata: "",
@@ -4246,17 +5039,27 @@
         toast(fmtH(h) + " h registradas no Diário.", { label: "Desfazer", fn: undo });
       }
 
-      function qlog(d) {
-        const h = parseHours(document.getElementById("ql-h").value);
-        if (h === null || h <= 0) return toast("Informe as horas (ex.: 1,5 · 1:30 · 45min).");
-        logd(d, document.getElementById("ql-e").value, h, document.getElementById("ql-t").value.trim());
+      async function qlog(d) {
+        const v = (id) => document.getElementById(id).value,
+          h = parseHours(v("ql-h"));
+        if (h === null || h <= 0) return campoErro("ql-h", "Informe as horas (ex.: 1,5 · 1:30 · 45min).");
+        if (h > 24) return campoErro("ql-h", HORAS_DIA);
+        const u = v("ql-e"),
+          fr = u ? "" : v("ql-f");
+        if (!u) S.ui.ff = fr;
+        const t = v("ql-t").trim();
+        limpa("ql-e", "ql-f", "ql-t", "ql-h");
+        await logd(d, u, h, t, fr);
+        // pronto para o próximo; no toque não foca, para o teclado não cobrir a tela
+        if (!matchMedia("(pointer: coarse)").matches) document.getElementById("ql-t")?.focus({ preventScroll: true });
       }
       async function logH(u) {
         const t = await askT("Horas trabalhadas hoje neste item (ex.: 1,5 · 1:30 · 45min):", "");
         if (t === null || String(t).trim() === "") return;
         const h = parseHours(t);
         if (h === null || h <= 0) return toast("Valor de horas inválido. Use 1,5 · 1:30 · 1h30 · 45min.");
-        logd(today, u, h, "");
+        if (h > 24) return toast(HORAS_DIA, { ms: 5000 });
+        await logd(today, u, h, "");
       }
 
       /** Move o dia exibido em "Meu dia" (n = 0 volta para hoje). */
@@ -4443,7 +5246,7 @@
         `<div class="k ${c}"><b>${v}${u ? `<small>${u}</small>` : ""}</b><span>${l}</span></div>`;
 
       const period = () =>
-        `<div class="tools per"><span class="pl">Período</span><input type="date" aria-label="Início do período" value="${S.p0}" onchange="setDashboardDate('p0',this.value)"><span class="pl">até</span><input type="date" aria-label="Fim do período" value="${S.p1}" onchange="setDashboardDate('p1',this.value)"><span class="seg" role="group" aria-label="Atalhos de período"><button class="${S.pm == 0 ? "b" : "g"}" onclick="rng(0)">Hoje</button><button class="${S.pm == 1 ? "b" : "g"}" onclick="rng(1)">Esta semana</button><button class="${S.pm == 2 ? "b" : "g"}" onclick="rng(2)">Este mês</button></span></div>`;
+        `<div class="tools per"><span class="pl">Período</span><input type="date" aria-label="Início do período" value="${S.p0}" onchange="setDashboardDate('p0',this.value)"><span class="pl">até</span><input type="date" aria-label="Fim do período" value="${S.p1}" onchange="setDashboardDate('p1',this.value)"><span class="seg" role="group" aria-label="Atalhos de período"><button class="${S.pm == 0 ? "b" : "g"}" onclick="rng(0)">Hoje</button><button class="${S.pm == 1 ? "b" : "g"}" onclick="rng(1)">Esta semana</button><button class="${S.pm == 4 ? "b" : "g"}" onclick="rng(4)">Semana passada</button><button class="${S.pm == 2 ? "b" : "g"}" onclick="rng(2)">Este mês</button><button class="${S.pm == 5 ? "b" : "g"}" onclick="rng(5)">Mês passado</button></span></div>`;
 
       function rng(t) {
         S.pm = t;
@@ -4529,7 +5332,9 @@
                 .map((e) => `- ${e.id ? e.id + " " : ""}${e.titulo}${itemUrl(e.id) ? " (" + itemUrl(e.id) + ")" : ""}`)
                 .join("\n")
             : "- (nenhum)";
-        return `RELATÓRIO DE PRODUTIVIDADE | ${fmt(S.p0)} a ${fmt(S.p1)}\n\nHoras realizadas: ${nh(s.hP)} h (planejado: ${nh(s.plan)} h)\nReuniões: ${nh(s.hR)} h (${s.hP ? Math.round((s.hR / s.hP) * 100) : 0}%)\nHoras não planejadas: ${nh(s.hI)} h\nPausas e ausências (não contam como trabalho): ${nh(s.hPa)} h${pontoRel()}\n\nPor frente:\n${
+        const nt = relNota(),
+          tx = (t, v) => (v.trim() ? `${t}:\n${v.trim()}\n\n` : "");
+        return `RELATÓRIO DE PRODUTIVIDADE | ${fmt(S.p0)} a ${fmt(S.p1)}\n\n${tx("Destaques", nt.d)}${tx("Próximos passos", nt.n)}Horas realizadas: ${nh(s.hP)} h (planejado: ${nh(s.plan)} h)\nReuniões: ${nh(s.hR)} h (${s.hP ? Math.round((s.hR / s.hP) * 100) : 0}%)\nHoras não planejadas: ${nh(s.hI)} h${relTem("pausas") ? `\nPausas e ausências (não contam como trabalho): ${nh(s.hPa)} h` : ""}${relTem("ponto") ? pontoRel() : ""}\n\nPor frente:\n${
           FR.map((f) => [f, sum(s.D.filter((r) => r.frente == f))])
             .filter((x) => x[1])
             .map((x) => `- ${x[0]}: ${nh(x[1])} h`)
@@ -4539,28 +5344,319 @@
           .map((a) => `- ${a.l}: ${a.n}`)
           .join("\n")}`;
       }
-      function rel() {
-        const s = stats(),
-          wk = {};
-        s.D.forEach((r) => {
-          const w = mon(r.data);
-          (wk[w] = wk[w] || { t: 0, m: 0 }).t += num(r.hReal);
-          if (r.tipo == "Reunião") wk[w].m += num(r.hReal);
+      /* ---------- Relatório para apresentar ----------
+   Folha A4 clara, igual na tela e no PDF. Só entra o que a pessoa marcou; ausências nunca entram por padrão. */
+      const RSEC = [
+        ["aten", "Precisa de apoio", 1],
+        ["ent", "Entregas concluídas", 1],
+        ["and", "Em andamento", 1],
+        ["epic", "Avanço por Epic", 1],
+        ["tempo", "Uso do tempo", 1],
+        ["prazos", "Próximos prazos", 1],
+        ["atas", "Reuniões com ata", 1],
+        ["sts", "Mudanças de status", 0],
+        ["ponto", "Horas de ponto", 0],
+        ["pausas", "Pausas e ausências (só o total)", 0],
+      ];
+      const relCfg = () => (S.app.rel = S.app.rel || relFix());
+      const relTem = (id) => (S.app.rel?.sec || {})[id] ?? !!RSEC.find((x) => x[0] == id)[2];
+      // "Este mês" e "Mês passado" dividem o mesmo texto quando falam do mesmo mês
+      const relChave = () =>
+        S.pm == 2 || S.pm == 5
+          ? "m" + S.p0
+          : S.pm == 1 || S.pm == 4
+            ? "s" + S.p0
+            : S.pm == 0
+              ? "d" + S.p0
+              : `p${S.p0}_${S.p1}`;
+      const relNota = () => S.app.rel?.notas[relChave()] || { d: "", n: "" };
+      let RELT = 0;
+      function relMuda(campo, v) {
+        const c = relCfg(),
+          k = relChave();
+        if (campo == "d" || campo == "n") {
+          c.notas[k] = { ...relNota(), [campo]: v };
+          if (!c.notas[k].d.trim() && !c.notas[k].n.trim()) delete c.notas[k];
+        } else if (campo == "nome" || campo == "equipe") c[campo] = v;
+        else c.sec[campo] = v;
+        document.getElementById("folha").outerHTML = folha();
+        document.getElementById("rt").value = relText(stats());
+        clearTimeout(RELT);
+        RELT = setTimeout(save, 600);
+      }
+      /** Período anterior comparável: mês com mês (até o mesmo dia), semana com semana, ou a mesma quantidade de dias. */
+      function relAntes() {
+        const [a, b] = [S.p0, S.p1];
+        if (a.endsWith("-01") && a.slice(0, 7) == b.slice(0, 7)) {
+          const fim = soma(a, -1),
+            p0 = fim.slice(0, 8) + "01",
+            inteiro = soma(b, 1).endsWith("-01"),
+            p1 = fim.slice(0, 8) + b.slice(8);
+          return [p0, inteiro || p1 > fim ? fim : p1];
+        }
+        const n = days(a, b) + 1,
+          m = n <= 7 && a == mon(a) ? 7 : n;
+        return [soma(a, -m), soma(b, -m)];
+      }
+      function noPeriodo([a, b], fn) {
+        const o = [S.p0, S.p1];
+        [S.p0, S.p1] = [a, b];
+        try {
+          return fn();
+        } finally {
+          [S.p0, S.p1] = o;
+        }
+      }
+      const pl = (n, um, varios) => `${nh(n)} ${n == 1 ? um : varios}`;
+      const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+      function relTexto(v) {
+        const L = v
+          .split(/\r?\n/)
+          .map((x) => x.replace(/^\s*[-*•]\s*/, "").trim())
+          .filter(Boolean);
+        return L.length > 1 ? `<ul>${L.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p>${esc(L[0] || "")}</p>`;
+      }
+      const relItem = (e) => {
+        const u = itemUrl(e.id),
+          n = e.id ? (isId(e.id) ? "#" : "") + esc(e.id) : "";
+        return `${n ? (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a> ` : `<span class="fid">${n}</span> `) : ""}${esc(e.titulo || "(sem título)")}`;
+      };
+      const relTab = (cab, L) =>
+        `<table><thead><tr>${cab.map((c) => `<th scope="col"${c[0] == ">" ? ' class="n"' : ""}>${c.replace(">", "")}</th>`).join("")}</tr></thead><tbody>${L.map((l) => `<tr>${l.map((c, i) => `<td data-r="${cab[i].replace(">", "")}"${cab[i][0] == ">" ? ' class="n"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      const relSt = (e) =>
+        `<span class="fst"><i class="fgr" style="background:${col("st", e.status) || "#64748b"}"></i>${esc(e.status)}</span>`;
+      /** Barras em ordem, uma cor só: o que se compara é o tamanho. */
+      function relBarras(t, m, total) {
+        let L = Object.entries(m)
+          .filter(([, v]) => v > 0)
+          .sort((a, b) => b[1] - a[1]);
+        if (L.length > 8) L = [...L.slice(0, 7), ["Outros", L.slice(7).reduce((s, x) => s + x[1], 0)]];
+        if (!L.length) return "";
+        return `<div class="fbl"><h4>${t}</h4><table><tbody>${L.map(([n, v]) => `<tr><th scope="row">${esc(n)}</th><td class="fgr"><i style="width:${(v / L[0][1]) * 100}%"></i></td><td class="n">${nh(v)} h</td><td class="n">${pct(v, total)}%</td></tr>`).join("")}</tbody></table></div>`;
+      }
+      function relColunas(D) {
+        const n = days(S.p0, S.p1) + 1,
+          modo = n <= 10 ? "dia" : n <= 112 ? "semana" : "mês",
+          ini = (d) => (modo == "dia" ? d : modo == "semana" ? mon(d) : d.slice(0, 8) + "01"),
+          prox = (d) => (modo == "dia" ? soma(d, 1) : modo == "semana" ? soma(d, 7) : soma(d, 32).slice(0, 8) + "01"),
+          g = {};
+        const fim = S.p1 < today ? S.p1 : today;
+        for (let d = ini(S.p0), i = 0; d <= fim && i < 60; d = prox(d), i++) g[d] = [0, 0];
+        D.forEach((r) => {
+          const x = (g[ini(r.data)] = g[ini(r.data)] || [0, 0]);
+          x[r.tipo == "Reunião" ? 1 : 0] += num(r.hReal);
         });
+        // fim de semana sem registro não ocupa espaço
+        const L = Object.entries(g)
+            .sort(([a], [b]) => (a < b ? -1 : 1))
+            .filter(([d, x]) => modo != "dia" || x[0] + x[1] || new Date(d + "T12:00").getDay() % 6),
+          mx = Math.max(...L.map(([, x]) => x[0] + x[1]), 1),
+          nome = (d) =>
+            modo == "mês"
+              ? fmt(d).slice(3)
+              : modo == "dia"
+                ? `${DOW[new Date(d + "T12:00").getDay()]} ${fmt(d).slice(0, 5)}`
+                : fmt(d < S.p0 ? S.p0 : d).slice(0, 5);
+        const alt = (v) => `height:${Math.round((v / mx) * 110)}px`;
+        return `<div class="fbl fcw"><h4>Horas por ${modo}${modo == "semana" ? " (data de início)" : ""}</h4><p class="fleg fgr"><span><i class="fo"></i>Foco</span><span><i class="re"></i>Reuniões</span></p><div class="fcs fgr" role="img" aria-label="${esc(L.map(([d, x]) => `${nome(d)}: ${nh(x[0])} h de foco e ${nh(x[1])} h de reuniões`).join("; "))}">${L.map(([d, x]) => `<div class="fc" title="${esc(`${nome(d)}: foco ${nh(x[0])} h, reuniões ${nh(x[1])} h`)}"><b>${x[0] + x[1] ? nh(x[0] + x[1]) : ""}</b>${x[1] ? `<i class="re" style="${alt(x[1])}"></i>` : ""}${x[0] ? `<i class="fo" style="${alt(x[0])}"></i>` : ""}<span>${nome(d)}</span></div>`).join("")}</div></div>`;
+      }
+      const relDesc = (u, v = new Set()) =>
+        v.has(u) ? [] : (v.add(u), S.ent.filter((c) => c.pai == u).flatMap((c) => [c, ...relDesc(c.uid, v)]));
+      function folha() {
+        const s = stats(),
+          c = S.app.rel || relFix(),
+          nt = relNota(),
+          ant = relAntes(),
+          a = noPeriodo(ant, stats),
+          tem = a.hP > 0 || a.doneP.length > 0,
+          antes = (v) => (tem ? `<small>antes: ${v}</small>` : ""),
+          hItem = {},
+          soma1 = (m, k, v) => (m[k] = (m[k] || 0) + v);
+        s.D.forEach((r) => r.eu && soma1(hItem, r.eu, num(r.hReal)));
+        const porF = {},
+          porT = {},
+          porP = {};
+        s.D.forEach((r) => {
+          const h = num(r.hReal);
+          soma1(porF, r.frente || "Sem frente", h);
+          soma1(porT, r.tipo || "Sem tipo", h);
+          soma1(porP, String(pe(r.eu)?.produto || "").trim() || "Sem produto", h);
+        });
+        const bloq = s.E.filter((e) => open(e) && (e.status == "Bloqueado" || String(e.bloqueio || "").trim())),
+          atr = s.E.filter((e) => open(e) && e.prazo && e.prazo < today),
+          apoio = [...new Set([...bloq, ...atr])],
+          // Epic e Feature com itens dentro aparecem em "Avanço por Epic"
+          wip = s.wip.filter((e) => !(["Epic", "Feature"].includes(e.tipo) && s.E.some((x) => x.pai == e.uid))),
+          diasT = new Set(s.D.filter((r) => num(r.hReal) > 0).map((r) => r.data)).size,
+          sec = (id, t, h, vazio) =>
+            relTem(id) && (h || vazio)
+              ? `<section class="fs fs-${id}"><h3>${t}</h3>${h || `<p class="fv">${vazio}</p>`}</section>`
+              : "",
+          prazo = (e) => (e.prazo ? fmt(e.prazo) : "sem prazo"),
+          h = (v) => (v ? nh(v) + " h" : "—");
+        const frase = s.hP
+          ? `Foram ${pl(s.hP, "hora trabalhada", "horas trabalhadas")} em ${pl(diasT, "dia", "dias")}, ${pct(s.hR, s.hP)}% em reuniões, com ${s.doneP.length ? pl(s.doneP.length, "entrega concluída", "entregas concluídas") : "nenhuma entrega concluída"}.`
+          : "Nenhuma hora registrada neste período.";
+        const situ = `Hoje há ${pl(wip.length, "item em andamento", "itens em andamento")}${bloq.length ? `, ${pl(bloq.length, "com bloqueio", "com bloqueio")}` : ", nenhum bloqueio"}${atr.length ? ` e ${pl(atr.length, "com prazo vencido", "com prazo vencido")}` : " e nenhum prazo vencido"}.`;
+        const epicos = s.E.filter((e) => e.tipo == "Epic" && e.status != "Cancelado")
+          .map((e) => {
+            const T = relDesc(e.uid),
+              I = T.filter((x) => !["Epic", "Feature"].includes(x.tipo) && x.status != "Cancelado");
+            return {
+              e,
+              n: I.length,
+              ok: I.filter((x) => x.status == "Concluído").length,
+              h: [e, ...T].reduce((t, x) => t + (hItem[x.uid] || 0), 0),
+            };
+          })
+          .filter((x) => x.n && (open(x.e) || x.h || s.doneP.includes(x.e)));
+        const lim = soma(today, 21),
+          prox = s.E.filter((e) => open(e) && e.prazo >= today && e.prazo <= lim).sort((x, y) =>
+            x.prazo < y.prazo ? -1 : 1,
+          ),
+          atas = s.D.filter((r) => isUrl(r.ata)).sort((x, y) => x.data.localeCompare(y.data)),
+          sts = relTem("sts")
+            ? stPeriod()
+                .split("\n")
+                .filter(Boolean)
+                .map((x) => `<li>${esc(x.slice(2))}</li>`)
+                .join("")
+            : "",
+          pt = pontoPeriodo();
+        return `<article class="folha" id="folha" aria-label="Relatório para apresentar">
+<div class="fh"><div><h2>Relatório de atividades</h2><p>${esc(c.nome.trim() ? c.nome.trim() + ", Product Owner" : "Product Owner")}${c.equipe.trim() ? `<br>${esc(c.equipe.trim())}` : ""}</p></div><p class="fp"><b>${S.p0 == S.p1 ? fmt(S.p0) : `${fmt(S.p0)} a ${fmt(S.p1)}`}</b><br>Situação dos itens em ${fmt(today)}</p></div>
+${S.demo ? '<p class="fdemo">Dados de exemplo</p>' : ""}<section class="fs"><h3>Resumo</h3><p class="fr">${frase} ${situ}</p>${nt.d.trim() ? `<div class="fn"><h4>Destaques</h4>${relTexto(nt.d)}</div>` : ""}</section>
+<section class="fk" aria-label="Indicadores"><div><span>Horas trabalhadas</span><b>${nh(s.hP)} h</b>${antes(nh(a.hP) + " h")}</div><div><span>Entregas concluídas</span><b>${s.doneP.length}</b>${antes(a.doneP.length)}</div><div><span>Tempo em reuniões</span><b>${pct(s.hR, s.hP)}%</b>${antes(pct(a.hR, a.hP) + "%")}</div><div><span>Fora do planejado</span><b>${nh(s.hI)} h</b>${antes(nh(a.hI) + " h")}</div></section>${tem ? `<p class="fnota">“Antes” é o período de ${fmt(ant[0])} a ${fmt(ant[1])}.</p>` : ""}
+${sec(
+  "aten",
+  "Precisa de apoio",
+  apoio.length &&
+    relTab(
+      ["Item", "Motivo", "Prazo"],
+      apoio.map((e) => [
+        relItem(e),
+        [
+          bloq.includes(e) &&
+            (String(e.bloqueio || "").trim() ? "Bloqueio: " + esc(e.bloqueio) : "Bloqueado, sem motivo registrado"),
+          atr.includes(e) && `Vencido há ${pl(days(e.prazo, today), "dia", "dias")}`,
+        ]
+          .filter(Boolean)
+          .join("<br>"),
+        prazo(e),
+      ]),
+    ),
+  "Nenhum item bloqueado ou com prazo vencido.",
+)}${sec(
+          "ent",
+          "Entregas concluídas",
+          s.doneP.length &&
+            relTab(
+              ["Item", "Produto", "Conclusão", ">Horas totais"],
+              [...s.doneP]
+                .sort((x, y) => (x.conclusao < y.conclusao ? -1 : 1))
+                .map((e) => [relItem(e), esc(e.produto || "—"), fmt(e.conclusao), h(hrE(e))]),
+            ),
+          "Nenhuma entrega concluída no período.",
+        )}${sec(
+          "and",
+          "Em andamento",
+          wip.length &&
+            relTab(
+              ["Item", "Status", "Prazo", ">No período", ">Total / plano"],
+              wip.map((e) => [
+                relItem(e),
+                relSt(e),
+                prazo(e),
+                h(hItem[e.uid]),
+                num(e.hPlan) ? `${nh(hrE(e))} / ${nh(num(e.hPlan))} h` : h(hrE(e)),
+              ]),
+            ),
+          "Nada em andamento.",
+        )}${sec(
+          "epic",
+          "Avanço por Epic",
+          epicos.length &&
+            relTab(
+              ["Epic", "Itens concluídos", ">", ">Horas no período"],
+              epicos.map((x) => [
+                relItem(x.e),
+                `<span class="fm fgr"><i style="width:${pct(x.ok, x.n)}%"></i></span>`,
+                `${x.ok} de ${x.n}`,
+                h(x.h),
+              ]),
+            ),
+          "",
+        )}${sec("tempo", "Uso do tempo", s.hP && `<div class="fg">${relColunas(s.D)}${relBarras("Por frente", porF, s.hP)}${relBarras("Por tipo de atividade", porT, s.hP)}${relBarras("Por produto", porP, s.hP)}</div>`, "Sem horas registradas no período.")}${
+          relTem("prazos") || nt.n.trim()
+            ? `<section class="fs"><h3>Próximos passos</h3>${nt.n.trim() ? `<div class="fn">${relTexto(nt.n)}</div>` : ""}${
+                relTem("prazos")
+                  ? prox.length
+                    ? `<h4>Prazos nos próximos 21 dias</h4>${relTab(
+                        ["Item", "Status", "Prazo"],
+                        prox.map((e) => [relItem(e), relSt(e), fmt(e.prazo)]),
+                      )}`
+                    : '<p class="fv">Nenhum prazo nos próximos 21 dias.</p>'
+                  : ""
+              }</section>`
+            : ""
+        }${sec(
+          "atas",
+          "Reuniões com ata",
+          atas.length &&
+            relTab(
+              ["Data", "Reunião", "Ata"],
+              atas.map((r) => [
+                fmt(r.data),
+                esc(r.atividade || "Reunião"),
+                `<a href="${esc(r.ata)}" target="_blank" rel="noopener">Abrir ata</a>`,
+              ]),
+            ),
+          "",
+        )}${sec("sts", "Mudanças de status", sts && `<ul>${sts}</ul>`, "")}${sec("ponto", "Horas de ponto", pt.length && `<p>${fmtMin(pt.reduce((t, [, x]) => t + x.min, 0))} em ${pl(pt.filter(([, x]) => x.min).length, "dia", "dias")}.</p>`, "")}${sec("pausas", "Pausas e ausências", `<p>${nh(s.hPa)} h no período. Não contam como horas trabalhadas.</p>`)}
+</article>`;
+      }
+      function relPdf() {
+        const t = document.title;
+        document.title = `Relatório de atividades ${S.p0} a ${S.p1}`; // vira o nome do arquivo
+        addEventListener("afterprint", () => (document.title = t), { once: true });
+        window.print();
+      }
+      /** Copia títulos, textos e tabelas para colar em e-mail ou documento; os gráficos ficam só no PDF. */
+      async function relCopia() {
+        const f = document.getElementById("folha").cloneNode(true);
+        f.querySelectorAll(".fgr").forEach((x) => (x.closest(".fcw") || x).remove());
+        f.querySelectorAll("table").forEach((t) => (t.style.borderCollapse = "collapse"));
+        f.querySelectorAll("th,td").forEach(
+          (t) => (t.style.cssText = "border:1px solid #c9cfcf;padding:4px 8px;text-align:left"),
+        );
+        f.querySelectorAll(".fk div").forEach((d) => {
+          const p = document.createElement("p");
+          p.innerHTML = `${d.children[0].innerHTML}: <b>${d.children[1].innerHTML}</b>${d.children[2] ? ` (${d.children[2].innerHTML})` : ""}`;
+          d.replaceWith(p);
+        });
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              "text/html": new Blob([f.innerHTML], { type: "text/html" }),
+              "text/plain": new Blob([relText(stats())], { type: "text/plain" }),
+            }),
+          ]);
+          toast("Relatório copiado. Cole no e-mail ou no documento.");
+        } catch (e) {
+          toast("O navegador não deixou copiar com formatação. Use Salvar em PDF ou Copiar texto.");
+        }
+      }
+      function rel() {
+        const c = S.app.rel || relFix(),
+          nt = relNota();
         return (
           period() +
+          `<div class="rl"><section class="box rlp" aria-label="Preparar o relatório"><h3>Preparar o relatório</h3><div class="tools"><button class="b" type="button" onclick="relPdf()">Salvar em PDF</button><button class="g" type="button" onclick="relCopia()">Copiar formatado</button></div><p class="note">Na janela de impressão, escolha <b>Salvar como PDF</b>.</p>
+ <label>Seu nome<input class="sr" type="text" maxlength="80" autocomplete="name" value="${esc(c.nome)}" oninput="relMuda('nome',this.value)"></label><label>Equipe ou projeto<input class="sr" type="text" maxlength="80" value="${esc(c.equipe)}" oninput="relMuda('equipe',this.value)"></label>
+ <label>Destaques deste período<textarea class="rep" id="rl-d" maxlength="4000" rows="4" placeholder="O que você quer que a coordenação saiba. Um por linha." oninput="relMuda('d',this.value)">${esc(nt.d)}</textarea></label><label>Próximos passos<textarea class="rep" id="rl-n" maxlength="4000" rows="4" placeholder="O que vem a seguir. Um por linha." oninput="relMuda('n',this.value)">${esc(nt.n)}</textarea></label>
+ <fieldset><legend>O que entra</legend>${RSEC.map(([id, t]) => `<label class="ck"><input type="checkbox" id="rs-${id}" ${relTem(id) ? "checked" : ""} onchange="relMuda('${id}',this.checked)">${t}</label>`).join("")}</fieldset></section>${folha()}</div>` +
           dsBox() +
-          `<div class="two"><div class="box"><h3>Horas por semana</h3><div class="wrap"><table><thead><tr><th>Semana (início)</th><th>Total</th><th>Reuniões</th><th>Foco</th><th>% reuniões</th></tr></thead><tbody>${Object.keys(
-            wk,
-          )
-            .sort()
-            .map(
-              (w) =>
-                `<tr><td>${fmt(w)}</td><td>${nh(wk[w].t)}</td><td>${nh(wk[w].m)}</td><td>${nh(wk[w].t - wk[w].m)}</td><td>${wk[w].t ? Math.round((wk[w].m / wk[w].t) * 100) : 0}%</td></tr>`,
-            )
-            .join("")}</tbody></table></div></div>
- <div class="box"><h3>Horas por tipo de atividade</h3>${bars([...new Set(s.D.map((r) => r.tipo || "—"))].map((t) => [t, sum(s.D.filter((r) => (r.tipo || "—") == t)), col("dt", t)]))}</div></div>
- <div class="box" style="margin-top:12px"><h3>Relatório pronto para copiar</h3><textarea id="rt" class="rep" readonly aria-label="Relatório do período">${esc(relText(s))}</textarea><div class="tools" style="margin:8px 0 0"><button class="b" onclick="cp()">Copiar texto</button><button class="g" onclick="csv('diario',1)">Baixar diário do período (CSV)</button><button class="g" onclick="csv('ent')">Baixar entregáveis (CSV)</button></div></div>`
+          `<div class="box" style="margin-top:12px"><h3>Texto simples e planilhas</h3><textarea id="rt" class="rep" readonly aria-label="Relatório do período em texto">${esc(relText(stats()))}</textarea><div class="tools" style="margin:8px 0 0"><button class="g" onclick="cp()">Copiar texto</button><button class="g" onclick="csv('diario',1)">Baixar diário do período (CSV)</button><button class="g" onclick="csv('ent')">Baixar entregáveis (CSV)</button></div></div>`
         );
       }
       function cp() {
@@ -4624,9 +5720,11 @@
         );
       }
 
-      function grow(el) {
-        el.style.height = "auto";
-        el.style.height = Math.min(el.scrollHeight, 240) + "px";
+      function grow(...els) {
+        // escreve tudo, lê tudo, escreve tudo: intercalar obriga o navegador a refazer a página a cada célula
+        els.forEach((e) => (e.style.height = "auto"));
+        const h = els.map((e) => Math.min(e.scrollHeight, 240));
+        els.forEach((e, i) => (e.style.height = h[i] + "px"));
       }
       /* =====================================================================
    CÉLULAS E LINHAS (renderização)
@@ -4697,6 +5795,7 @@
       function rowActs(k, r) {
         if (k == "diario")
           return (
+            tmBtn(tmIs() && !!S.tm.r && S.tm.r === r.uid) +
             actBtn("dup", "Duplicar linha (Ctrl+Shift+D)", ic("dup"), "primary-action") +
             actBtn("dupd", "Duplicar para hoje", ic("cal"), "primary-action") +
             actBtn("del", "Excluir linha (Ctrl+Delete)", ic("x"))
@@ -4737,24 +5836,24 @@
               ),
           );
         if (k == "ent" && Q.h) R = R.filter(open);
+        const atende = (e, value) => {
+          if (value == "Atrasados") return open(e) && e.prazo && e.prazo < today;
+          if (value == "Com bloqueio") return open(e) && (String(e.bloqueio || "").trim() || e.status == "Bloqueado");
+          if (value == "Sem prazo") return open(e) && !e.prazo;
+          if (value == "Sem link do Docs") return open(e) && !isUrl(e.doc);
+          if (value == "Horas acima do planejado") return num(e.hPlan) > 0 && hrE(e) > num(e.hPlan);
+          if (value == "Dados inconsistentes") return inconsistent(e);
+          if (value == "Sem Epic/pai") return orph(e);
+          return true;
+        };
+        // dentro de um filtro basta uma das opções marcadas; entre filtros, todos precisam bater
         for (const [key, value] of Object.entries(f)) {
           if (!value) continue;
-          if (key == "atencao")
-            R = R.filter((e) => {
-              if (value == "Atrasados") return open(e) && e.prazo && e.prazo < today;
-              if (value == "Com bloqueio")
-                return open(e) && (String(e.bloqueio || "").trim() || e.status == "Bloqueado");
-              if (value == "Sem prazo") return open(e) && !e.prazo;
-              if (value == "Sem link do Docs") return open(e) && !isUrl(e.doc);
-              if (value == "Horas acima do planejado") return num(e.hPlan) > 0 && hrE(e) > num(e.hPlan);
-              if (value == "Dados inconsistentes") return inconsistent(e);
-              if (value == "Sem Epic/pai") return orph(e);
-              return true;
-            });
-          else if (key == "ata") R = R.filter((r) => (value == "Com ata") == isUrl(r.ata));
-          else if (key == "de") R = R.filter((r) => (r.data || "") >= value);
+          if (key == "de") R = R.filter((r) => (r.data || "") >= value);
           else if (key == "ate") R = R.filter((r) => (r.data || "") <= value);
-          else R = R.filter((r) => String(r[key] ?? "") == value);
+          else if (key == "atencao") R = R.filter((e) => value.some((v) => atende(e, v)));
+          else if (key == "ata") R = R.filter((r) => value.includes(isUrl(r.ata) ? "Com ata" : "Sem ata"));
+          else R = R.filter((r) => value.includes(String(r[key] ?? "")));
         }
         if (!sortRows(k, R) && k == "diario") R.sort((a, b) => (b.data || "").localeCompare(a.data || ""));
         return R;
@@ -4766,10 +5865,20 @@
         body.innerHTML = rows(k, R);
         const c = document.getElementById("row-count");
         if (c) c.textContent = `${R.length} de ${S[k].length} registros`;
-        body.querySelectorAll("textarea[data-grow]").forEach(grow);
+        const fn = document.getElementById("fn");
+        if (fn) fn.textContent = filtrosTxt(k);
+        grow(...body.querySelectorAll("textarea[data-grow]"));
         gPaint();
       }
 
+      let BUSCA = 0;
+      /** Com muitas linhas, espera a pessoa parar de digitar. */
+      function buscar(k, v) {
+        Q[k] = v;
+        clearTimeout(BUSCA);
+        if (S[k].length < 200) return refreshRows(k);
+        BUSCA = setTimeout(() => refreshRows(k), 200);
+      }
       function setFilter(k, key, value) {
         if (k == "diario" && (key == "de" || key == "ate")) {
           const other = F.diario[key == "de" ? "ate" : "de"];
@@ -4795,20 +5904,76 @@
         const opts = item.dynamic
           ? [...new Set(S[k].map((r) => r[item.key]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"))
           : item.options;
-        return `<label class="filter-field">${esc(item.label)}<select aria-label="Filtrar por ${esc(item.label)}" onchange="setFilter('${k}','${item.key}',this.value)"><option value="">Todos</option>${opts.map((x) => `<option value="${esc(x)}" ${F[k][item.key] === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
+        const L = F[k][item.key] || [],
+          id = `ms-${k}-${item.key}`,
+          // uma opção marcada continua na lista mesmo que nenhum registro a use mais
+          todas = [...opts, ...L.filter((x) => !opts.includes(x))];
+        return `<div class="filter-field">${esc(item.label)}<details class="ms" id="${id}" data-k="${k}" data-f="${item.key}" ${MSO == id ? "open" : ""} ontoggle="msAbre(this)" onkeydown="msTecla(event,this)"><summary id="${id}-s" class="${L.length ? "on" : ""}" aria-label="${esc(`Filtrar por ${item.label}: ${msTxt(L)}`)}" title="${esc(L.join(", "))}"><span>${esc(msTxt(L))}</span></summary><div class="msp" role="group" aria-label="${esc(item.label)}">${
+          todas
+            .map(
+              (x, i) =>
+                `<label><input type="checkbox" id="${id}-${i}" value="${esc(x)}" ${L.includes(x) ? "checked" : ""} onchange="msMarca(this)">${esc(x)}</label>`,
+            )
+            .join("") || '<p class="note">Nenhuma opção ainda.</p>'
+        }</div></details></div>`;
       }
+      let MSO = ""; // filtro aberto: continua aberto se a tela for refeita
+      const msTxt = (L) => (!L.length ? "Todos" : L.length == 1 ? L[0] : `${L.length} selecionados`);
+      function msAbre(d) {
+        if (d.open) {
+          MSO = d.id;
+          const m = d.querySelector(".msp");
+          m.classList.toggle(
+            "dir",
+            d.getBoundingClientRect().left + m.offsetWidth > document.documentElement.clientWidth - 8,
+          );
+        } else if (MSO == d.id) MSO = "";
+      }
+      function msTecla(e, d) {
+        if (e.key != "Escape" || !d.open) return;
+        e.preventDefault();
+        d.open = false;
+        d.firstElementChild.focus();
+      }
+      function msMarca(c) {
+        const d = c.closest(".ms"),
+          L = [...d.querySelectorAll("input:checked")].map((x) => x.value),
+          t = d.firstElementChild;
+        t.firstElementChild.textContent = msTxt(L);
+        t.classList.toggle("on", !!L.length);
+        t.title = L.join(", ");
+        t.setAttribute("aria-label", t.getAttribute("aria-label").replace(/: .*$/s, ": " + msTxt(L)));
+        setFilter(d.dataset.k, d.dataset.f, L.length ? L : "");
+      }
+      // clicar ou ir com o Tab para fora fecha o filtro aberto
+      ["pointerdown", "focusin"].forEach((ev) =>
+        document.addEventListener(ev, (e) =>
+          document.querySelectorAll(".ms[open]").forEach((d) => d.contains(e.target) || (d.open = false)),
+        ),
+      );
+      const ESTREITA = matchMedia("(max-width: 640px)");
+      let FDO = false; // filtros abertos no celular
+      ESTREITA.addEventListener("change", () => document.querySelector(".fd") && !nvOcupada() && draw());
+      const filtrosTxt = (k) => {
+        const n = Object.values(F[k]).filter(Boolean).length + (Q[k] ? 1 : 0) + (k == "ent" && Q.h ? 1 : 0);
+        return n ? ` (${n} ${n > 1 ? "ativos" : "ativo"})` : "";
+      };
       function filterMarkup(k) {
-        return `<div class="filters">${FILTERS[k].map((x) => filterSelect(k, x)).join("")}
+        return `<details class="fd" ${!ESTREITA.matches || FDO ? "open" : ""} ontoggle="if(ESTREITA.matches)FDO=this.open"><summary>Filtros<span id="fn">${filtrosTxt(k)}</span></summary><div class="filters">${FILTERS[k].map((x) => filterSelect(k, x)).join("")}
  ${k == "diario" ? `<label class="filter-field date-field">Data a partir de<input type="date" aria-label="Data inicial do filtro" value="${esc(F.diario.de || "")}" onchange="setFilter('diario','de',this.value)"></label><label class="filter-field date-field">Data até<input type="date" aria-label="Data final do filtro" value="${esc(F.diario.ate || "")}" onchange="setFilter('diario','ate',this.value)"></label>` : ""}
- <label class="filter-field search-field">Busca textual<input class="sr" aria-label="Buscar nos registros" placeholder="Buscar por texto, ID, produto…" value="${esc(Q[k] || "")}" oninput="Q['${k}']=this.value;refreshRows('${k}')"></label>
+ <label class="filter-field search-field">Busca textual<input class="sr" aria-label="Buscar nos registros" placeholder="Buscar por texto, ID, produto…" value="${esc(Q[k] || "")}" oninput="buscar('${k}',this.value)"></label>
  <button class="g" type="button" onclick="clearFilters('${k}')">Limpar filtros</button>
  ${k == "ent" ? `<label class="filter-hint"><input type="checkbox" ${Q.h ? "checked" : ""} onchange="Q.h=this.checked;refreshRows('ent')"> Ocultar concluídos/cancelados</label>` : ""}
- </div>`;
+ </div></details>`;
       }
       function rows(k, R = filteredRows(k)) {
         const Fv = vis(k);
         if (!R.length)
-          return `<tr><td class="empty" colspan="${Fv.length + 2}">Nenhum registro encontrado para os filtros selecionados.</td></tr>`;
+          return `<tr><td class="empty" colspan="${Fv.length + 2}"><span>${
+            S[k].length
+              ? `Nenhum registro encontrado para os filtros selecionados. <button class="g" type="button" onclick="clearFilters('${k}')">Limpar filtros</button>`
+              : `Nada aqui ainda. Use <b>Nova linha</b>${k == "diario" ? " ou <b>Registrar horas</b>" : ""} para começar.`
+          }</span></td></tr>`;
         return R.map(
           (r, n) =>
             `<tr data-i="${r._i}"${FL.has(r.uid) ? ' class="nw"' : ""} style="--rc:${rowColor(k, r)}"><td class="rn" title="Clique para selecionar a linha inteira">${n + 1}</td>${Fv.map((f) => cell(k, r, f)).join("")}<td class="actions">${rowActs(k, r)}</td></tr>`,
@@ -4827,7 +5992,7 @@
           `<button class="${cls}" onclick="${js}"${tip ? ` title="${tip}"` : ""}>${txt}</button>`;
         const grp = (...x) => `<div class="tg-grp">${x.join("")}</div>`,
           vgrp = (...x) => `<div class="tg-grp vw">${x.join("")}</div>`;
-        return `<div id="tv" class="tv${FS ? " fs" : ""}${S.ui.cp ? " cp" : ""}" data-k="${k}"><div class="tools tbar">${grp(
+        return `<div id="tv" class="tv${FS ? " fs" : ""}${S.ui.cp ? " cp" : ""}" data-k="${k}">${k == "diario" ? `<div class="box" style="margin-bottom:10px"><h3>Registrar horas de trabalho em um Epic / HU / TS</h3>${qlogForm(today)}${ataForm(today)}</div>` : ""}<div class="tools tbar">${grp(
           tool("b", `add('${k}')`, ic("plus") + "Nova linha"),
           tool("g", "rowDup()", ic("dup") + "Duplicar", "Duplica a(s) linha(s) selecionada(s): Ctrl+Shift+D"),
         )}${
@@ -4870,8 +6035,8 @@
           `<button class="g" aria-expanded="${CPO ? "true" : "false"}" onclick="CPO=!CPO;draw()">Colunas</button>`,
           tool("g", "fs()", ic(FS ? "shrink" : "expand") + (FS ? "Sair da tela cheia" : "Tela cheia")),
         )}<span class="count" id="row-count">${R.length} de ${S[k].length} registros</span></div>
- ${k == "diario" ? `<div class="box" style="margin-bottom:10px"><h3>Registrar horas de trabalho em um Epic / HU / TS</h3>${qlogForm(today)}${ataForm(today)}</div>` : ""}${CPO ? colPanel(k) : ""}${filterMarkup(k)}
- <p class="note">Navegue com as <b>setas</b>, edite com <b>Enter/F2</b> ou digitando, copie/cole com <b>Ctrl+C / Ctrl+V</b> (compatível com Excel), duplique com <b>Ctrl+Shift+D</b>, desfaça com <b>Ctrl+Z</b>. Tecle <b>?</b> para ver todos os atalhos. Horas aceitam 1,5 · 1:30 · 1h30 · 45min; datas aceitam 5/11 · hoje · +3.</p>
+ ${CPO ? colPanel(k) : ""}${filterMarkup(k)}
+ <p class="note teclas">Navegue com as <b>setas</b>, edite com <b>Enter/F2</b> ou digitando, copie/cole com <b>Ctrl+C / Ctrl+V</b> (compatível com Excel), duplique com <b>Ctrl+Shift+D</b>, desfaça com <b>Ctrl+Z</b>. Tecle <b>?</b> para ver todos os atalhos. Horas aceitam 1,5 · 1:30 · 1h30 · 45min; datas aceitam 5/11 · hoje · +3.</p>
  <div class="wrap" style="max-height:${S.ui.h};${pad}">${tableHead(k)}<tbody id="tb">${rows(k, R)}</tbody></table></div></div>`;
       }
 
@@ -5258,6 +6423,7 @@
         S.app = keep.app;
         norm();
         S.diario.forEach(auto);
+        NV.ex = nvResumo(S);
         clearTableFilter("diario");
         clearTableFilter("ent");
         save();
@@ -6049,7 +7215,7 @@
         else if (a == "del") rowDel();
         else if (a == "kid") addKid(r.uid);
         else if (a == "hrs") logH(r.uid);
-        else if (a == "tm") tmStart(r.uid);
+        else if (a == "tm") k == "diario" ? tmLinha(r.uid) : tmStart(r.uid);
         else if (a == "lk") lkOpen(r.uid);
         else if (a == "his") stOpen(r.uid);
       });
@@ -6087,7 +7253,11 @@
                   ? [["Vincular itens existentes…", "", () => lkOpen(cur.uid)]]
                   : []),
               ]
-            : [0, ["Duplicar para hoje", "", () => dupToday(GR.f.i)]]),
+            : [
+                0,
+                [tmIs() && S.tm.r === cur.uid ? "Parar cronômetro" : "Iniciar cronômetro", "", () => tmLinha(cur.uid)],
+                ["Duplicar para hoje", "", () => dupToday(GR.f.i)],
+              ]),
         ];
         const m = document.createElement("div");
         m.className = "ctx";
@@ -6204,7 +7374,7 @@
       }
       function expAjustes() {
         dl(
-          new Blob([JSON.stringify({ app: S.app }, null, 2)], { type: "application/json" }),
+          new Blob([JSON.stringify({ app: { ...S.app, rel: undefined } }, null, 2)], { type: "application/json" }),
           "ajustes-produtividade.json",
         );
       }
@@ -6271,7 +7441,7 @@
       }
       const contaBox = () =>
         LOGADO
-          ? `<div class="box" style="margin-bottom:12px"><h3>Conta e segurança</h3><p class="note" style="margin-top:0">Ative a verificação em duas etapas para o login pedir também um código do Google Authenticator.</p><div class="tools"><a class="b" href="/conta">Verificação em duas etapas</a></div></div>`
+          ? `<div class="box" style="margin-bottom:12px"><h3>Conta e segurança</h3><p class="note" style="margin-top:0">Troque a sua senha ou ative a verificação em duas etapas, com o Google Authenticator.</p><div class="tools"><a class="b" href="/conta">Senha e duas etapas</a></div></div>`
           : "";
       function cfg() {
         return (
@@ -6781,6 +7951,7 @@
           );
         }
         if (!a.dirs.length) a.on = true;
+        ABN = Date.now() + 3 * 60e3; // tempo para escolher a subpasta antes do primeiro arquivo
         a.dirs.push({ id, n: h.name, sub: "", last: "", ok: null, err: "" });
         save();
         draw();
@@ -6801,6 +7972,7 @@
           return draw();
         }
         d.sub = segs.join("/");
+        ABN = Date.now() + 60e3;
         d.ok = null;
         d.err = "";
         save();
@@ -6896,6 +8068,7 @@
         const a = ab(),
           n = new Date();
         if (ABR) return;
+        if (STALE) return void (manual && toast("Esta aba está desatualizada: recarregue antes de salvar o backup."));
         if (!a.dirs.length) {
           if (manual) toast("Adicione ao menos uma pasta em Configuração → Backup.");
           return;
@@ -6932,7 +8105,9 @@
           S.bk = Date.now();
         } else if (!manual && !pend) ABN = Date.now() + 30 * 60e3; // tenta de novo em 30 min
         save();
-        draw();
+        abBan();
+        subUpd();
+        if (tab == "cfg") drawLivre();
         const falhas = a.dirs.filter((d) => d.ok === false).map((d) => d.n);
         if (ok)
           abMsg(
@@ -6946,7 +8121,7 @@
       function abTick() {
         const a = ab(),
           n = new Date();
-        if (!a.on || !a.dirs.length || ABR || a.day == loc(n) || ABD == loc(n) || Date.now() < ABN) return;
+        if (STALE || !a.on || !a.dirs.length || ABR || a.day == loc(n) || ABD == loc(n) || Date.now() < ABN) return;
         if (hm(n) >= a.t) abRun(false);
       }
       /** Ctrl+S / botão: grava nas pastas configuradas ou baixa o arquivo. */
@@ -7095,7 +8270,7 @@
             ))
           )
             return false;
-          S.app = JSON.parse(JSON.stringify(d.app));
+          S.app = JSON.parse(JSON.stringify({ ...d.app, rel: S.app.rel })); // os textos do relatório são daqui
           norm();
           S.diario.forEach(auto);
           save();
@@ -7142,7 +8317,7 @@
           today = t;
           DD = t;
           norm();
-          draw();
+          drawLivre();
         }
       }
       setInterval(() => {
@@ -7161,29 +8336,104 @@
         const a = S.bk ? Math.floor((Date.now() - S.bk) / 864e5) : null;
         const uso = usoLocal(),
           cheio = uso >= 0.8;
-        const ruim = a === null || a > 6 || SE || cheio || /off|sessao|conflito|tamanho/.test(NV.st);
-        el.className = ruim ? "warn" : "";
-        el.textContent =
-          (NV_TXT[NV.st] || "Dados salvos só neste navegador. ") +
+        // com tudo no servidor, que tem o próprio backup diário, a falta de cópia local não é alerta
+        const bk = NV.bk && { ...NV.bk, d: Math.floor((Date.now() - new Date(NV.bk.quando)) / 864e5) },
+          bkRuim = !!bk && (!bk.ok || bk.d > 1);
+        const noServidor = LOGADO && !S.demo && /^(ok|espera|envia)$/.test(NV.st),
+          ruim =
+            (!noServidor && (a === null || a > 6)) ||
+            bkRuim ||
+            SE ||
+            cheio ||
+            /off|sessao|conflito|tamanho/.test(NV.st);
+        const txt =
+          (S.demo && LOGADO
+            ? "Dados de exemplo: nada é enviado ao servidor. "
+            : (NV_TXT[NV.st] || "Dados salvos só neste navegador. ").replace("{h}", NV.desde)) +
           (a === null
-            ? "Nenhum backup feito ainda."
+            ? noServidor
+              ? ""
+              : "Nenhum backup feito ainda."
             : a > 6
-              ? "Último backup há " + a + " dias."
-              : "Último backup: " + (a ? "há " + a + " dias" : "hoje") + ".") +
+              ? "Último backup neste computador há " + a + " dias."
+              : "Último backup neste computador: " + (a ? "há " + a + " dias" : "hoje") + ".") +
+          (bkRuim
+            ? bk.ok
+              ? ` O backup do servidor não roda há ${bk.d} dias.`
+              : " O último backup do servidor falhou."
+            : "") +
           (SE ? " Falha ao salvar: exporte um backup agora." : "") +
           (cheio && !SE
             ? ` Armazenamento em ${Math.round(uso * 100)}%: exporte um backup e remova registros antigos.`
             : "");
+        el.className = ruim ? "warn" : "";
+        el.setAttribute("aria-live", ruim ? "polite" : "off");
+        if (el.dataset.t === txt) return;
+        el.dataset.t = el.textContent = txt;
+        if (NV.st == "sessao") el.insertAdjacentHTML("beforeend", ' <a href="/entrar">Entrar de novo</a>');
+      }
+      /** Redesenha por conta própria (relógio, backup) só quando ninguém está digitando. */
+      let ESPERA = false;
+      function drawLivre() {
+        if (!nvOcupada()) return draw();
+        if (ESPERA) return;
+        ESPERA = true;
+        document.addEventListener("focusout", () => setTimeout(() => ((ESPERA = false), drawLivre())), { once: true });
+      }
+      /** O que identifica um controle depois que a tela é refeita. */
+      const chaveFoco = (e) => ({
+        tag: e.tagName.toLowerCase(),
+        id:
+          e.id ||
+          [e.tagName, e.getAttribute("aria-label"), e.getAttribute("onclick"), e.getAttribute("onchange")].join("|"),
+      });
+      /** Em telas estreitas, traz a aba atual para a vista e mostra que há mais abas à direita. */
+      function navRola() {
+        const n = document.getElementById("nav"),
+          on = n.querySelector(".on");
+        if (
+          on &&
+          (on.offsetLeft - n.offsetLeft < n.scrollLeft ||
+            on.offsetLeft - n.offsetLeft + on.offsetWidth > n.scrollLeft + n.clientWidth)
+        )
+          n.scrollLeft = on.offsetLeft - n.offsetLeft - 40;
+        n.onscroll = () => n.classList.toggle("mais", n.scrollWidth - n.clientWidth - n.scrollLeft > 8);
+        n.onscroll();
+      }
+      addEventListener("resize", navRola);
+      /** Campos dos formulários rápidos: o que foi digitado continua lá quando a tela é refeita. */
+      const CAMPOS = ["ql-e", "ql-f", "ql-t", "ql-h", "at-u", "pa-o", "pa-h"];
+      const padrao = (e) =>
+        e.options ? ([...e.options].find((o) => o.defaultSelected) || e.options[0])?.value : e.defaultValue;
+      const limpa = (...ids) =>
+        ids.forEach((id) => {
+          const e = document.getElementById(id);
+          if (e) e.value = padrao(e);
+        });
+      function digitados() {
+        const L = CAMPOS.map((id) => document.getElementById(id)).filter((e) => e && e.value !== padrao(e));
+        const v = L.map((e) => [e.id, e.value]);
+        return () => {
+          v.forEach(([id, x]) => {
+            const e = document.getElementById(id);
+            if (e && (!e.options || [...e.options].some((o) => o.value === x))) e.value = x;
+          });
+          const f = document.getElementById("ql-f");
+          if (f) f.hidden = !!document.getElementById("ql-e").value;
+        };
       }
       function draw() {
         if (BROKEN !== null) return recovery();
+        const repoe = digitados();
         const w0 = document.querySelector("#tv .wrap"),
           sp = w0 && LT == tab ? [w0.scrollTop, w0.scrollLeft] : 0,
           ae = document.activeElement,
-          hadGrid = !!(ae && ae.closest && ae.closest("#tb") && !ae.closest("td.actions"));
+          hadGrid = !!(ae && ae.closest && ae.closest("#tb") && !ae.closest("td.actions")),
+          foco = !hadGrid && ae && ae.closest("#nav,#m") && !ae.closest("#tb") ? chaveFoco(ae) : null;
         LT = tab;
         if (tab != "diario" && tab != "ent") FS = 0;
         document.body.classList.toggle("fsb", !!FS);
+        document.body.classList.toggle("relb", tab == "rel");
         document.getElementById("nav").innerHTML = TABS.map(
           ([k, t], i) =>
             `<button class="${k == tab ? "on" : ""}" ${k == tab ? 'aria-current="page"' : ""} title="Alt+${i + 1}" onclick="tab='${k}';draw()">${t}</button>`,
@@ -7192,7 +8442,8 @@
           demoBar() +
           (tab == "dash" ? dash() : tab == "rel" ? rel() : tab == "cfg" ? cfg() : tab == "hier" ? hier() : tbl(tab)) +
           `<div class="tools" style="margin-top:18px"><button class="g" onclick="exp()" title="Ctrl+S">Exportar backup (JSON)</button><button class="g" onclick="cpBk()" title="Útil quando o download está bloqueado">Copiar backup (texto)</button><button class="g" onclick="pasteBk()">Importar texto colado</button><label class="g" style="cursor:pointer">Importar backup<input type="file" accept=".json,application/json" class="sr-only" onchange="imp(this)"></label><button class="g" onclick="reset()">Carregar dados de demonstração</button></div>`;
-        document.querySelectorAll("#tb textarea[data-grow]").forEach(grow);
+        repoe();
+        grow(...document.querySelectorAll("#tb textarea[data-grow]"));
         const w1 = document.querySelector("#tv .wrap");
         if (sp && w1) {
           w1.scrollTop = sp[0];
@@ -7200,6 +8451,11 @@
         }
         gPaint();
         if (hadGrid && gOn()) gFocus();
+        if (foco && document.activeElement === document.body)
+          [...document.querySelectorAll("#nav button,#m " + foco.tag)]
+            .find((e) => chaveFoco(e).id === foco.id)
+            ?.focus({ preventScroll: true });
+        navRola();
         FL = new Set();
         abBan();
         subUpd();
@@ -7208,28 +8464,87 @@
         if (tab == "cfg") snapFill();
       }
 
-      const tmIs = () => isObj(S.tm) && S.tm.u && S.tm.t0 > 0;
-      function tmStart(u) {
-        if (!pe(u)) return;
-        if (tmIs()) {
-          if (S.tm.u === u) return toast("O cronômetro já está rodando neste item.");
-          tmStop();
-        }
-        S.tm = { u, t0: Date.now() };
+      /* S.tm = {t0, u: entregável, r: linha do Diário, t: atividade, fr: frente, tp: tipo}; u, r e t podem faltar. */
+      const tmIs = () => isObj(S.tm) && S.tm.t0 > 0 && !!(S.tm.u || S.tm.r || S.tm.l);
+      const tmNome = () => (S.tm.t || (pe(S.tm.u) ? plab(S.tm.u) : "") || "Atividade avulsa").slice(0, 50);
+      const TM_LONGO = 10 * 36e5; // acima disso, provavelmente ficou ligado sem querer
+      async function tmLiga(o) {
+        if (tmIs() && !(await tmStop())) return;
+        S.tm = { ...o, t0: Date.now() };
         persist();
         tmUi();
-        toast("Cronômetro iniciado: " + plab(u).slice(0, 50));
+        tmLinhas();
+        toast("Cronômetro iniciado: " + tmNome());
       }
-      function tmStop() {
-        if (!tmIs()) return;
-        const { u, t0 } = S.tm,
-          ms = Date.now() - t0;
+      async function tmStart(u) {
+        if (!pe(u)) return;
+        if (tmIs() && S.tm.u === u && !S.tm.r && !S.tm.l) return toast("O cronômetro já está rodando neste item.");
+        await tmLiga({ u });
+      }
+      /** Pelo registro rápido: usa o entregável, a frente e a descrição que estiverem preenchidos. */
+      async function tmForm() {
+        const v = (id) => document.getElementById(id).value,
+          u = v("ql-e"),
+          fr = u ? "" : v("ql-f"),
+          t = v("ql-t").trim();
+        if (!u) S.ui.ff = fr;
+        limpa("ql-e", "ql-f", "ql-t", "ql-h");
+        await tmLiga({ l: 1, u, fr, t });
+      }
+      /** Por uma linha do Diário: a de hoje recebe o tempo; a de outro dia serve de modelo para uma nova. */
+      async function tmLinha(uid) {
+        if (tmIs() && S.tm.r === uid) return tmStop();
+        const x = S.diario.find((l) => l.uid === uid);
+        if (x)
+          await tmLiga({ r: uid, u: x.eu || "", fr: x.frente || "", t: String(x.atividade || ""), tp: x.tipo || "" });
+      }
+      /** Para e registra. Devolve false se a pessoa desistiu de parar. */
+      async function tmStop() {
+        if (!tmIs()) return true;
+        const { u, t0, r, t, fr, tp } = S.tm;
+        let h = Math.max(0.01, r1((Date.now() - t0) / 36e5));
+        const curto = Date.now() - t0 < 60e3;
+        if (Date.now() - t0 > TM_LONGO) {
+          const x = await askT(
+            `O cronômetro de “${tmNome()}” está ligado há ${fmtH(h)} h. Quantas horas registrar? (0 descarta)`,
+            "",
+          );
+          if (x === null || !tmIs() || S.tm.t0 !== t0) return false;
+          h = parseHours(x);
+          if (h === null || h < 0 || h > 24)
+            return (toast("Valor de horas inválido: o cronômetro continua ligado."), false);
+        }
         delete S.tm;
         persist();
         tmUi();
-        if (ms < 60e3) return toast("Cronômetro parado (menos de 1 minuto: nada foi registrado).");
-        logd(loc(new Date(t0)), pe(u) ? u : "", Math.max(0.01, r1(ms / 36e5)), "");
+        tmLinhas();
+        if (curto || !h) {
+          toast(curto ? "Cronômetro parado (menos de 1 minuto: nada foi registrado)." : "Cronômetro descartado.");
+          return true;
+        }
+        const dia = loc(new Date(t0)),
+          l = S.diario.find((x) => x.uid === r);
+        if (l && l.data === dia && !(S.demo && LOGADO)) {
+          l.hReal = r1(num(l.hReal) + h);
+          save();
+          draw();
+          toast(`${fmtH(h)} h somadas em “${tmLinhaNome(l)}”.`, { label: "Desfazer", fn: undo });
+        } else await logd(dia, pe(u) ? u : "", h, t || "", fr || "", tp || "Atividade");
+        return true;
       }
+      const tmLinhaNome = (l) => String(l.atividade || l.tipo || "linha").slice(0, 40);
+      /** Mostra em qual linha do Diário o cronômetro está rodando. */
+      function tmLinhas() {
+        if (tab != "diario") return;
+        document.querySelectorAll('#tb button[data-act="tm"]').forEach((b) => {
+          const on = tmIs() && !!S.tm.r && S.diario[b.closest("tr").dataset.i]?.uid === S.tm.r;
+          b.outerHTML = tmBtn(on);
+        });
+      }
+      const tmBtn = (on) =>
+        on
+          ? actBtn("tm", "Parar o cronômetro e somar nesta linha", ic("stop"), "primary-action tmon")
+          : actBtn("tm", "Iniciar cronômetro nesta atividade", ic("play"), "primary-action");
       function tmUi() {
         const p = document.getElementById("tmr");
         if (!p) return;
@@ -7242,7 +8557,7 @@
           f = (n) => String(n).padStart(2, "0"),
           t = `${f(Math.floor(s / 3600))}:${f(Math.floor(s / 60) % 60)}:${f(s % 60)}`;
         p.hidden = false;
-        p.firstElementChild.textContent = "⏱ " + t + " · " + plab(S.tm.u).slice(0, 38);
+        p.firstElementChild.textContent = "⏱ " + t + " · " + tmNome().slice(0, 38);
         document.title = "⏱ " + t + " · " + BASE_TITLE;
       }
       setInterval(tmUi, 1000);
@@ -7458,7 +8773,7 @@
         STALE = true;
         const b = document.getElementById("stale");
         if (b)
-          b.innerHTML = `<div class="box al r" role="alert" style="margin:0 0 10px">⚠ Os dados foram alterados em outra aba/janela deste aplicativo. Suas alterações <b>nesta</b> aba não estão sendo gravadas para não apagar as de lá. <button class="b" onclick="location.reload()">Recarregar com os dados mais recentes</button> <button class="g" onclick="STALE=false;document.getElementById('stale').innerHTML='';persist();toast('Esta aba voltou a gravar (sobrescreveu a outra).')">Usar esta aba mesmo assim</button></div>`;
+          b.innerHTML = `<div class="box al r" role="alert" style="margin:0 0 10px">⚠ Os dados foram alterados em outra aba/janela deste aplicativo. Suas alterações <b>nesta</b> aba não estão sendo gravadas para não apagar as de lá. <button class="b" onclick="location.reload()">Recarregar com os dados mais recentes</button> <button class="g" onclick="STALE=false;NV.ult='';document.getElementById('stale').innerHTML='';persist();toast('Esta aba voltou a gravar (sobrescreveu a outra).')">Usar esta aba mesmo assim</button></div>`;
       });
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) snapAuto();

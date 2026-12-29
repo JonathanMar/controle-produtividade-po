@@ -1,5 +1,5 @@
 /* Login de uma pessoa só: a senha existe apenas como hash e a sessão é um cookie assinado. Sem as variáveis configuradas ninguém entra (falha fechada). */
-import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
 export const COOKIE = "__Host-sessao";
@@ -46,10 +46,21 @@ export function lerCookie(cabecalho, nome) {
   return par ? par.slice(nome.length + 1) : "";
 }
 
+/** Resumo e vencimento de uma sessão, para lembrar que ela foi encerrada sem guardar o cookie. */
+export const marcaSessao = (valor) => [
+  createHash("sha256").update(valor).digest("base64url").slice(0, 22),
+  +valor.split(".")[0],
+];
+
 export function sessaoValida(c, cabecalhoCookie, agora = Date.now()) {
   const [, exp, ass] = /^(\d{13})\.([\w-]{43})$/.exec(lerCookie(cabecalhoCookie, COOKIE)) || [];
   return (
-    !!c && !c.temporaria && !!exp && +exp > agora && iguais(Buffer.from(ass, "base64url"), assinar(c, "sessao:" + exp))
+    !!c &&
+    !c.temporaria &&
+    !!exp &&
+    +exp > agora &&
+    iguais(Buffer.from(ass, "base64url"), assinar(c, "sessao:" + exp)) &&
+    !c.saidas?.[marcaSessao(exp + "." + ass)[0]]
   );
 }
 

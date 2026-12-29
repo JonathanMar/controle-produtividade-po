@@ -2,6 +2,40 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.15.0] — 2026-12-29
+
+### Corrigido
+- **Sincronização:** o aplicativo compara o conteúdo, e não só uma marca de "pendente". Em casos raros (dados recuperados, falha ao gravar no navegador, edição sem login, banco refeito) ele dizia "sincronizado" e depois trocava a versão do servidor sem perguntar.
+- Uma resposta perdida no meio do envio não vira mais um conflito falso.
+- O backup automático e a virada do dia não interrompem mais quem está digitando.
+- O Diário travava com algumas centenas de linhas. Com 500, abria em cerca de 20 s; agora, em cerca de 1,5 s.
+- Com o servidor de casa desligado, o aplicativo já usado neste navegador abre também pelo endereço da Vercel.
+- Importação com tipos trocados ou horas inválidas não impede mais o aplicativo de abrir.
+- O primeiro backup em pasta espera a escolha da subpasta, e uma aba desatualizada não grava mais backup.
+
+### Adicionado
+- **Relatório para apresentar:** folha A4 com resumo, indicadores comparados ao período anterior, o que precisa de apoio, entregas, avanço por Epic, uso do tempo e próximos passos. Sai em PDF ou copiado com formatação, e você escolhe o que entra. Ausências ficam de fora por padrão, também no texto simples.
+- **Cronômetro no Diário:** começa pelo registro rápido, com ou sem entregável, ou em uma linha. A linha de hoje recebe o tempo; a de outro dia vira uma nova hoje. Se ele passar de 10 h ligado, o aplicativo pergunta quantas horas valem.
+- Períodos **Semana passada** e **Mês passado**.
+- Filtros com mais de uma opção no Diário e nos Entregáveis: dois status, três frentes, e assim por diante.
+- Troca de senha em **Configuração → Conta e segurança**.
+- Frente nas atividades avulsas do registro rápido, com a última usada como sugestão.
+- Situação do backup do servidor no cabeçalho, quando ele falha ou atrasa.
+- `casa/conferir.sh`: confere servidor, versões, backup e Drive, e pode avisar na área de trabalho.
+- `casa/instalar.sh --voltar`. Se uma versão nova não subir, a anterior volta sozinha.
+
+### Alterado
+- Registrar horas vem antes das ferramentas no Diário; no celular, os filtros ficam recolhidos e os botões, maiores.
+- O foco do teclado não se perde ao registrar, trocar de aba ou de dia. Mais de 24 h em um dia é recusado.
+- Campos com contorno mais visível, nomes de tags inteiros e aviso de tabela vazia sempre na tela.
+- Com dados de exemplo, o cabeçalho avisa que nada é enviado, e o primeiro registro pode começar o seu diário.
+
+### Segurança
+- Tentativas de login contam por visitante também pela Vercel (`PONTE_SEGREDO`): um estranho não trava mais o dono.
+- Palpites do código de duas etapas têm limite por conta, e endereços IPv6 contam por rede.
+- **Sair** encerra a sessão no servidor.
+- Sem login, corpos grandes são recusados e conexões lentas caem antes.
+
 ## [3.14.0] — 2026-12-29
 
 ### Adicionado

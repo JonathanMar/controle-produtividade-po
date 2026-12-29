@@ -12,7 +12,7 @@ Ideias priorizadas por valor para um PO individual. Nada abaixo está implementa
 
 ## Talvez
 
-- **Sincronização opt-in** por arquivo em pasta compartilhada (sem servidor), com detecção de conflito.
+- **Tabelas muito longas**: mostrar as linhas em partes quando o Diário passar de alguns milhares.
 - **Integração opt-in** com Azure DevOps/Jira por API (hoje a política de segurança bloqueia toda rede de propósito; exigiria uma "chave" explícita e pedido de permissão ao usuário).
 - **Tradução** (en/es).
 - **Acessibilidade**: revisão manual da grade com leitor de tela (o axe já roda no CI, mas não cobre isso).

@@ -38,5 +38,10 @@ export async function tentar(request) {
   const chave = "tentativas:" + (request.headers.get("x-real-ip") || "?");
   return { demais: (await contar(chave, JANELA)) > LIMITE, acertou: () => esquecer(chave) };
 }
+/** Palpites de código na conta inteira: só quem já tem a senha chega aqui, e trocar de rede não rende mais palpites. */
+export async function palpites(c) {
+  const chave = "palpites:" + c.sal.slice(0, 8);
+  return { demais: (await contar(chave, JANELA)) > 2 * LIMITE, acertou: () => esquecer(chave) };
+}
 /** Um código do autenticador só vale uma vez. */
 export const codigoRepetido = async (c, passo) => (await contar(`codigo:${c.sal.slice(0, 8)}:${passo}`, 120)) > 1;

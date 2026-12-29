@@ -1,9 +1,9 @@
-/* Conta: ligar e desligar a verificação em duas etapas. Pede a senha de novo, porque a sessão pode ter ficado aberta. */
-import { chaveProposta, conta, definirAutenticador } from "../servidor/conta.mjs";
+/* Conta: trocar a senha e ligar ou desligar a verificação em duas etapas. Pede a senha de novo, porque a sessão pode ter ficado aberta. */
+import { chaveProposta, conta, definirAutenticador, trocarSenha } from "../servidor/conta.mjs";
 import { codigoRepetido, tentar } from "../servidor/freio.mjs";
 import { qrSvg } from "../servidor/qr.mjs";
 import { cookies, credencialValida, criarSessao, irPara, mesmoSite, sessaoValida } from "../servidor/sessao.mjs";
-import { aviso, esc, tela } from "../servidor/tela.mjs";
+import { aviso, camposSenhaNova, esc, MINIMO, senhaNova, tela } from "../servidor/tela.mjs";
 import { conferir } from "../servidor/totp.mjs";
 
 const NOME = "Controle de Produtividade";
@@ -15,7 +15,21 @@ const endereco = (c, totp) => {
 const avisos =
   aviso("erro", "Senha ou código incorretos. Confira se o relógio do celular está automático e tente de novo.") +
   aviso("usado", "Esse código já foi usado. Espere o próximo aparecer no aplicativo.") +
-  aviso("espera", "Muitas tentativas seguidas. Aguarde 15 minutos e tente de novo.");
+  aviso("espera", "Muitas tentativas seguidas. Aguarde 15 minutos e tente de novo.") +
+  aviso("atual", "A senha atual não confere. Nada mudou.") +
+  aviso(
+    "nova",
+    `A senha nova precisa ter ao menos ${MINIMO} caracteres, ser igual nos dois campos e diferente da atual.`,
+  ) +
+  aviso("trocada", "Senha trocada. Os outros aparelhos vão pedir a senha nova.");
+const trocar = (c) => `<form method="post" action="/conta">
+<p><b>Trocar a senha</b></p>
+<input name="usuario" autocomplete="username" value="${esc(c.usuario)}" readonly hidden />
+<label>Senha atual
+<input name="senha" type="password" autocomplete="current-password" required maxlength="200" /></label>
+${camposSenhaNova("nova")}
+<button name="acao" value="senha">Trocar a senha</button>
+</form>`;
 const campos = (c) => `
 <input name="usuario" autocomplete="username" value="${esc(c.usuario)}" readonly hidden />
 <label>Sua senha
@@ -56,11 +70,18 @@ export default {
           `<form><p>O login deste endereço é definido nas configurações da hospedagem.</p>${voltar}</form>`,
         );
       const totp = c.totp || chaveProposta(c, cookie);
-      if (request.method !== "POST") return mostrar(c.totp ? desligar(c) : ligar(c, totp));
+      if (request.method !== "POST") return mostrar((c.totp ? desligar(c) : ligar(c, totp)) + trocar(c));
       if (!mesmoSite(request)) return new Response("Recusado", { status: 403 });
       const tentativa = await tentar(request);
       if (tentativa.demais) return irPara("/conta#espera");
       const d = new URLSearchParams((await request.text()).slice(0, 4096));
+      if (d.get("acao") === "senha") {
+        if (!(await credencialValida(c, c.usuario, d.get("senha") || ""))) return irPara("/conta#atual");
+        const nova = senhaNova(d, "nova");
+        if (!nova || nova === d.get("senha")) return irPara("/conta#nova");
+        await tentativa.acertou();
+        return irPara("/conta#trocada", cookies(criarSessao(await trocarSenha(c, nova))));
+      }
       // página antiga aberta em outra aba: mostra o estado atual em vez de fazer o contrário do pedido
       if (d.get("acao") !== (c.totp ? "desativar" : "ativar")) return irPara("/conta");
       const senhaOk = await credencialValida(c, c.usuario, d.get("senha") || "");
