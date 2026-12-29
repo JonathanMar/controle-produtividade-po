@@ -18,6 +18,7 @@ umask 077
 mkdir -p "$BASE/dados" "$BASE/backup"
 if [[ ! -f "$BASE/env" ]]; then
   # sem o caminho na linha de comando: ele tem espaços
+  # shellcheck disable=SC2016 # é JavaScript, não variável do bash
   (cd "$AQUI" && SENHA="$TEMPORARIA" "$NODE" --input-type=module -e '
     const { gerarHash } = await import(process.cwd() + "/servidor/sessao.mjs");
     const { randomBytes } = await import("node:crypto");
@@ -33,7 +34,10 @@ case "${1:-ligar}" in
     echo "Hml desligado."
     ;;
   backup)
-    set -a; . "$BASE/env"; set +a
+    set -a
+    # shellcheck source=/dev/null
+    . "$BASE/env"
+    set +a
     PASTA_DADOS="$BASE/dados" PASTA_BACKUP="$BASE/backup" "$NODE" "$AQUI/casa/backup.mjs"
     ;;
   ligar)
