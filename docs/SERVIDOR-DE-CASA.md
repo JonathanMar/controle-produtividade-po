@@ -32,6 +32,14 @@ etapas se ativa depois, em **Configuração → Conta e segurança**.
 `casa/hml.sh backup` gera o backup de hml, `casa/drive.sh --hml` copia para uma pasta separada do Drive e
 `casa/hml.sh parar` desliga. **Toda mudança passa por hml antes do commit.**
 
+## Entrar pelo endereço da Vercel
+
+Com a variável `CASA_URL` (o endereço `https://...ts.net`) no projeto da Vercel, o login de lá usa a conta de casa: a
+Vercel repassa os pedidos e não guarda nada. A senha e os registros passam por ela a caminho, e o computador precisa estar
+ligado. O freio de tentativas vê o endereço da Vercel, não o do visitante: se alguém errar muito a senha por lá, o login
+pela Vercel pode travar por 15 minutos, e o endereço de casa continua abrindo. Para desligar, apague a variável e publique
+de novo.
+
 ## O que protege
 
 - **Isolamento:** o serviço roda com um usuário próprio, sem acesso às pastas pessoais e sem conseguir abrir conexão com
