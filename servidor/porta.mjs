@@ -3,6 +3,9 @@ import { conta } from "./conta.mjs";
 import { convidado, painelValido } from "./convidado.mjs";
 import { irPara, sessaoValida } from "./sessao.mjs";
 
+/** Resposta que manda a Vercel seguir e entregar o arquivo publicado. */
+export const seguir = () => new Response(null, { headers: { "x-middleware-next": "1" } });
+
 export default async function porta(request) {
   try {
     const cookie = request.headers.get("cookie");
@@ -12,5 +15,5 @@ export default async function porta(request) {
     console.error(e.message);
     return irPara("/entrar#fora");
   }
-  return new Response(null, { headers: { "x-middleware-next": "1" } });
+  return seguir();
 }

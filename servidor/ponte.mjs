@@ -2,6 +2,7 @@
    Liga com a variável CASA_URL (o endereço HTTPS do servidor de casa). */
 import { COOKIE as BILHETE } from "./conta.mjs";
 import { COOKIE as PAINEL } from "./convidado.mjs";
+import { seguir } from "./porta.mjs";
 import { COOKIE as SESSAO, irPara, lerCookie, mesmoSite } from "./sessao.mjs";
 import { carimbo } from "./visitante.mjs";
 
@@ -41,6 +42,11 @@ export default async function ponte(request, casa = process.env.CASA_URL) {
       signal: AbortSignal.timeout(15e3),
     });
     if (r.status === 502 || r.status === 504) throw new Error("servidor de casa: " + r.status);
+    // o servidor de casa confirma a sessão, mas a tela é a publicada aqui: assim ela não fica presa à versão de lá
+    if (r.status === 200 && leitura && (pathname === "/" || pathname === "/index.html")) {
+      await r.body?.cancel();
+      return seguir();
+    }
     const resposta = new Response(r.status === 304 || r.status === 204 ? null : r.body, { status: r.status });
     r.headers.forEach((v, k) => NAO_TRAZER.includes(k) || resposta.headers.set(k, v));
     r.headers.getSetCookie().forEach((c) => resposta.headers.append("set-cookie", c));

@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.17.0] — 2026-12-30
+
+### Corrigido
+- **Endereço da Vercel:** depois do login, a tela vinha do servidor de casa e ficava presa à versão instalada nele. Agora é sempre a publicada; o servidor de casa cuida só do login e dos registros.
+
+### Alterado
+- **Celular:** o menu fica fixo embaixo, com as seis áreas visíveis, e o cabeçalho ocupa uma linha.
+- **Celular:** no Diário e nos Entregáveis, cada registro é um cartão com o essencial; ao tocar, os campos abrem um por linha. O Diário mostra o total de cada dia. Antes, a tabela rolava para o lado.
+- **Celular:** ata, pausas, textos do relatório e atalhos ficam recolhidos, e os botões de backup, só em Ajustes.
+- **Tablet:** filtros recolhidos, e a coluna de ações não cobre mais a tabela.
+- **Notebook:** a barra de ferramentas e os filtros do Diário cabem em uma linha cada, e a tabela começa mais acima. "Colar do Excel", os CSV, a altura e o modo compacto foram para **Mais opções**.
+
 ## [3.16.0] — 2026-12-30
 
 ### Adicionado

@@ -2914,6 +2914,472 @@
           min-width: 44px;
         }
       }
+      /* ---------- menu, cartões e partes recolhíveis ---------- */
+      nav .i,
+      .nc,
+      .an {
+        display: none;
+      }
+      .mo {
+        position: relative;
+      }
+      .mo > summary {
+        display: inline-flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 13px;
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        background: var(--card);
+        font-size: 14.5px;
+        font-weight: 550;
+        list-style: none;
+        cursor: pointer;
+      }
+      .mo > summary::-webkit-details-marker {
+        display: none;
+      }
+      .mo > summary::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        margin: -4px 1px 0 9px;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      .mo .msp {
+        left: 0;
+        width: max-content;
+      }
+      .mo .msp > * {
+        display: flex;
+        width: 100%;
+        margin: 0 0 6px;
+      }
+      .mo .msp > :last-child {
+        margin: 0;
+      }
+      .dob > summary {
+        padding: 9px 0;
+        font-size: 14.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      @media (min-width: 1101px) {
+        .filters .filter-field {
+          flex: 1 1 104px;
+          min-width: 0;
+        }
+        .filters .filter-field.date-field {
+          flex: 1 1 138px;
+        }
+        .filters .filter-field.search-field {
+          flex: 2 1 160px;
+        }
+      }
+      @media (max-width: 1100px) {
+        .fd > summary {
+          display: list-item;
+          padding: 10px 2px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .tbar .vw {
+          margin-left: 0;
+        }
+        /* a coluna de ações presa à direita tomava um terço da tabela */
+        .dt th:last-child,
+        .dt td.actions {
+          position: static;
+        }
+      }
+      @media (max-width: 760px) {
+        .so-l,
+        .nl {
+          display: none !important;
+        }
+        header {
+          padding: 8px 12px 0;
+        }
+        .hd {
+          flex-wrap: nowrap;
+          gap: 8px;
+        }
+        h1 {
+          flex: 1;
+          min-width: 0;
+          gap: 9px;
+          font-size: 17px;
+        }
+        h1 .t1 {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        h1 .t2,
+        .hb .ib:disabled,
+        .hb [onclick="helpOpen()"] {
+          display: none;
+        }
+        .hd:has(.tmr:not([hidden])) .t1 {
+          display: none;
+        }
+        .hd:has(.tmr:not([hidden])) h1 {
+          flex: none;
+        }
+        .hb {
+          flex: 0 1 auto;
+          flex-wrap: nowrap;
+          min-width: 0;
+        }
+        .tmr {
+          min-width: 0;
+        }
+        .tmr > span {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        header p,
+        #sub {
+          margin: 2px 0 8px;
+        }
+        main {
+          padding: 4px 12px calc(84px + env(safe-area-inset-bottom, 0px));
+        }
+        .toast {
+          bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        }
+        /* menu sempre à mão, com as seis áreas visíveis */
+        nav {
+          position: fixed;
+          inset: auto 0 0;
+          z-index: 8;
+          display: grid;
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          gap: 0;
+          padding: 0 2px env(safe-area-inset-bottom, 0px);
+          overflow: visible;
+          background: var(--card);
+          border-top: 3px double color-mix(in srgb, var(--tx) 50%, transparent);
+          border-bottom: 0;
+        }
+        nav button {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 3px;
+          min-height: 56px;
+          margin: 0;
+          padding: 4px 0;
+          border-radius: 0;
+          font-size: 11px;
+          letter-spacing: -0.01em;
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+        nav button.on {
+          box-shadow: inset 0 3px 0 var(--tx);
+        }
+        nav .i {
+          display: block;
+          width: 21px;
+          height: 21px;
+        }
+        .nc {
+          display: block;
+        }
+        body.fsb nav {
+          display: none;
+        }
+
+        .aviso-ex button {
+          margin-top: 8px;
+        }
+
+        /* formulários em grade: nada solto na linha */
+        .ql {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+        .tools.ql > * {
+          width: 100% !important;
+          max-width: none;
+          min-width: 0 !important;
+          justify-content: center;
+        }
+        .ql #ql-e,
+        .ql #ql-t,
+        .ql #ql-f[hidden] + #ql-t,
+        .ql > .g {
+          grid-column: 1 / -1;
+        }
+        .ql #ql-f {
+          grid-column: 1 / -1;
+        }
+        .dob .sr {
+          flex: 1 1 100%;
+          max-width: none;
+          min-width: 0 !important;
+        }
+        .dob > summary {
+          padding: 12px 0;
+        }
+        .box > .dob:last-child > summary {
+          padding-bottom: 2px;
+        }
+        .hforms {
+          gap: 0;
+        }
+        .hf + .hf {
+          padding-top: 0;
+          border-top: 1px solid var(--bd);
+        }
+        .tools.per {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+          align-items: center;
+        }
+        .per .pl:first-child {
+          display: none;
+        }
+        .per > input {
+          width: 100%;
+          min-width: 0;
+        }
+        .per .seg {
+          grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: repeat(6, 1fr);
+          gap: 6px;
+          margin: 0;
+        }
+        .per .seg button {
+          grid-column: span 2;
+          margin: 0;
+          padding: 0 4px;
+          justify-content: center;
+          border: 1px solid var(--bd);
+          border-radius: 6px !important;
+          font-size: 13.5px;
+        }
+        .per .seg button:nth-child(n + 4) {
+          grid-column: span 3;
+        }
+        .abd .tools label:not(:has([type="checkbox"])) {
+          flex: 1 1 100% !important;
+          display: grid;
+          gap: 3px;
+        }
+        .abd .tools label .sr {
+          width: 100% !important;
+          min-width: 0 !important;
+        }
+        .box .tools > .sr {
+          min-width: 0 !important;
+        }
+
+        /* barra da tabela */
+        .tbar {
+          gap: 8px;
+        }
+        .tbar .ata {
+          order: 2;
+          flex: 1 0 100%;
+          flex-wrap: nowrap;
+          margin: 0 -12px;
+          padding: 0 12px;
+          overflow-x: auto;
+          scrollbar-width: none;
+        }
+        .tbar .ata button {
+          flex: none;
+        }
+        .tbar .count {
+          margin-left: auto;
+        }
+        .mo > summary {
+          min-height: 44px;
+        }
+        .mo .msp {
+          left: auto;
+          right: 0;
+        }
+        .tbar .count {
+          font-size: 12.5px;
+        }
+        .filters .filter-field {
+          flex: 1 1 100%;
+          min-width: 0;
+        }
+        .filters .filter-field:not(.search-field) {
+          flex-basis: calc(50% - 8px);
+        }
+
+        /* cartões */
+        .tv .wrap {
+          max-height: none !important;
+          overflow: visible;
+          border: 0;
+          background: transparent;
+        }
+        .tv .dt,
+        .tv .dt tbody {
+          display: block;
+          width: auto !important;
+        }
+        .tv .dt thead,
+        .tv .dt colgroup,
+        .tv .dt td.rn {
+          display: none;
+        }
+        .tv .dt tr {
+          display: block;
+        }
+        .tv .dt tr td {
+          position: static;
+          display: block;
+          width: auto;
+          height: auto;
+          padding: 0;
+          border: 0;
+          box-shadow: none;
+          background: transparent;
+        }
+        .tv .dt tr.ct {
+          margin-bottom: 8px;
+          border: 1px solid var(--bd);
+          border-left: 4px solid var(--rc, var(--bd));
+          border-radius: 6px;
+          background: var(--card);
+        }
+        .tv .dt tr.dia td {
+          display: flex;
+          justify-content: space-between;
+          padding: 12px 2px 6px;
+        }
+        .rs button {
+          position: relative;
+          display: block;
+          width: 100%;
+          padding: 11px 36px 11px 12px;
+          border: 0;
+          background: transparent;
+          color: var(--tx);
+          font: inherit;
+          text-align: left;
+          cursor: pointer;
+        }
+        .rs button::after {
+          content: "";
+          position: absolute;
+          top: 18px;
+          right: 16px;
+          width: 8px;
+          height: 8px;
+          border: solid var(--mut);
+          border-width: 0 2px 2px 0;
+          transform: rotate(45deg);
+        }
+        .ab .rs button::after {
+          top: 22px;
+          transform: rotate(-135deg);
+        }
+        .rs b {
+          display: block;
+          font-weight: 600;
+          overflow-wrap: anywhere;
+        }
+        .rs b i {
+          color: var(--mut);
+          font-style: normal;
+          font-weight: 500;
+        }
+        .cm {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 4px 12px;
+          margin-top: 5px;
+          color: var(--mut);
+          font-size: 14px;
+        }
+        /* o campo de data escondido fica dentro da linha, sem alargar a página */
+        .tv .dt tr.ab td .lk {
+          position: relative;
+        }
+        .tv .dt .dpi {
+          right: 0;
+          width: 1px !important;
+        }
+        .tv .dt tr.ab td[data-c] {
+          display: grid;
+          grid-template-columns: 112px minmax(0, 1fr);
+          align-items: center;
+          gap: 10px;
+          margin: 0 12px;
+          padding: 5px 0;
+          border-top: 1px solid var(--bd);
+        }
+        .tv .dt tr.ab td[data-c]::before {
+          content: attr(data-l);
+          color: var(--mut);
+          font-size: 13px;
+          line-height: 1.25;
+        }
+        .tv .dt tr.ab td .cc {
+          min-height: 40px;
+          padding: 8px 10px;
+          border: 1px solid var(--cp);
+          border-radius: 6px;
+          font-size: 16px;
+          text-align: left;
+        }
+        .tv .dt tr.ab td .cc.tg {
+          border-color: transparent;
+        }
+        .tv .dt tr.ab td.act {
+          outline: 0;
+        }
+        .tv .dt tr.ab td.actions {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+          gap: 4px;
+          margin: 6px 12px 0;
+          padding: 8px 0;
+          border-top: 1px solid var(--bd);
+        }
+        .tv .dt td.actions button:not([hidden]) {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          width: auto;
+          height: auto;
+          min-height: 52px;
+        }
+        .an {
+          display: block;
+          font-size: 12px;
+        }
+        .tv .dt td.empty {
+          padding: 20px 14px !important;
+          border: 1px solid var(--bd);
+          border-radius: 6px;
+          background: var(--card);
+        }
+        .empty span {
+          position: static;
+          max-width: none;
+        }
+      }
+      @media (max-width: 350px) {
+        nav button {
+          font-size: 10px;
+          letter-spacing: -0.04em;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         * {
           transition: none !important;
@@ -3037,6 +3503,18 @@
         <symbol id="i-stop" viewBox="0 0 24 24">
           <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" />
         </symbol>
+        <symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2" /></symbol>
+        <symbol id="i-diario" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16M12 9h4M12 13h4" /></symbol>
+        <symbol id="i-ent" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 12l3 3 5-6" /></symbol>
+        <symbol id="i-hier" viewBox="0 0 24 24">
+          <path d="M4 3h7v5H4zM14 10h6v4h-6zM14 17h6v4h-6zM7 8v11h7M7 12h7" />
+        </symbol>
+        <symbol id="i-rel" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3" /></symbol>
+        <symbol id="i-cfg" viewBox="0 0 24 24">
+          <path d="M3 7h9M18 7h3M3 17h3M12 17h9" />
+          <circle cx="15" cy="7" r="3" />
+          <circle cx="9" cy="17" r="3" />
+        </symbol>
         <symbol id="i-ext" viewBox="0 0 24 24">
           <path d="M14 4h6v6M20 4 10 14" />
           <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
@@ -3047,7 +3525,10 @@
       <div class="hd">
         <h1>
           <svg class="mk" aria-hidden="true" focusable="false"><use href="#i-mark" /></svg>
-          <span class="t1">Controle de Produtividade</span>
+          <span class="t1">
+            <span class="so-l">Controle de</span>
+            Produtividade
+          </span>
           <span class="t2">Product Owner</span>
         </h1>
         <div class="hb">
@@ -3293,7 +3774,7 @@
       const KEY = DEMO ? "po-demo" : "po-controle-v2",
         OLD_KEY = DEMO ? "po-demo" : "po-controle-v1",
         THEME_KEY = "po-tema",
-        APP_VERSION = "3.16.0",
+        APP_VERSION = "3.17.0",
         BASE_TITLE = document.title;
 
       const FR = [
@@ -3904,9 +4385,9 @@
       /* ---------- Demonstração e proteção do armazenamento ---------- */
       const demoBar = () =>
         DEMO
-          ? `<div class="box" style="margin-bottom:12px">Você está na <b>demonstração</b>: os dados são fictícios e nada é salvo. Ao recarregar, tudo volta ao início. <a class="b" href="/entrar">Entrar</a></div>`
+          ? `<div class="box aviso-ex" style="margin-bottom:12px">Você está na <b>demonstração</b>: os dados são fictícios e nada é salvo. Ao recarregar, tudo volta ao início. <a class="b" href="/entrar">Entrar</a></div>`
           : S.demo
-            ? `<div class="box" style="margin-bottom:12px">Você está vendo <b>dados de exemplo</b>. <button class="b" onclick="demoClear()">Começar do zero</button> <button class="g" onclick="delete S.demo;save();draw()">Os dados já são meus</button></div>`
+            ? `<div class="box aviso-ex" style="margin-bottom:12px">Você está vendo <b>dados de exemplo</b>. <button class="b" onclick="demoClear()">Começar do zero</button> <button class="g" onclick="delete S.demo;save();draw()">Os dados já são meus</button></div>`
             : "";
       async function demoClear() {
         if (!(await askY("Apagar todos os registros e entregáveis desta tela? Ctrl+Z desfaz."))) return;
@@ -5109,7 +5590,7 @@
  <div class="dwrap"><div class="dbar" role="img" aria-label="${nh(t)} de ${nh(g)} horas registradas no dia${pa ? ", mais " + nh(pa) + " h de pausas ou ausências" : ""}"><div class="dfill" style="width:${(tot / full) * 100}%">${seg}</div></div><span class="tick" style="left:${(g / full) * 100}%"></span><span class="tklab" style="left:${(g / full) * 100}%">meta ${nh(g)} h</span></div>
  <div class="dleg">${leg + paLeg || '<span class="note">Nenhuma hora registrada neste dia.</span>'}</div>
  <p class="note dsum">Reuniões ${nh(m)} h · Foco ${nh(f)} h${m && !f ? ` <span class="wn">${ic("warn")}Só reuniões neste dia: registre abaixo o tempo em HUs/Epics.</span>` : ""}</p>${man ? `<p class="note dman">${man}</p>` : ""}
- <div class="hforms"><div class="hf"><h3>Registrar horas</h3>${qlogForm(DD)}</div><div class="hf">${ataForm(DD)}</div><div class="hf"><h3>Pausas e ausências</h3>${paForm(DD)}</div></div>${pontoDia(DD)}</section>`;
+ <div class="hforms"><div class="hf"><h3>Registrar horas</h3>${qlogForm(DD)}</div><div class="hf">${ESTREITA.matches ? dobra("ata", "Adicionar ata de reunião", ataForm(DD)) : ataForm(DD)}</div><div class="hf">${dobra("pa", "Pausas e ausências", paForm(DD))}</div></div>${pontoDia(DD)}</section>`;
       }
 
       const NXT = { Epic: "Feature", Feature: "HU", HU: "TS" };
@@ -5653,10 +6134,10 @@ ${sec(
           nt = relNota();
         return (
           period() +
-          `<div class="rl"><section class="box rlp" aria-label="Preparar o relatório"><h3>Preparar o relatório</h3><div class="tools"><button class="b" type="button" onclick="relPdf()">Salvar em PDF</button><button class="g" type="button" onclick="relCopia()">Copiar formatado</button>${LOGADO ? '<a class="g" href="/painel">Ver o painel</a>' : ""}</div><p class="note">Na janela de impressão, escolha <b>Salvar como PDF</b>.</p>
+          `<div class="rl"><section class="box rlp" aria-label="Preparar o relatório"><h3>Preparar o relatório</h3><div class="tools"><button class="b" type="button" onclick="relPdf()">Salvar em PDF</button><button class="g" type="button" onclick="relCopia()">Copiar formatado</button>${LOGADO ? '<a class="g" href="/painel">Ver o painel</a>' : ""}</div><p class="note">Na janela de impressão, escolha <b>Salvar como PDF</b>.</p>${ESTREITA.matches ? `<details class="dob" ${DOB.has("rel") ? "open" : ""} ontoggle="DOB[this.open?'add':'delete']('rel')"><summary>Textos e seções do relatório</summary>` : ""}
  <label>Seu nome<input class="sr" type="text" maxlength="80" autocomplete="name" value="${esc(c.nome)}" oninput="relMuda('nome',this.value)"></label><label>Equipe ou projeto<input class="sr" type="text" maxlength="80" value="${esc(c.equipe)}" oninput="relMuda('equipe',this.value)"></label>
  <label>Destaques deste período<textarea class="rep" id="rl-d" maxlength="4000" rows="4" placeholder="O que você quer que a coordenação saiba. Um por linha." oninput="relMuda('d',this.value)">${esc(nt.d)}</textarea></label><label>Próximos passos<textarea class="rep" id="rl-n" maxlength="4000" rows="4" placeholder="O que vem a seguir. Um por linha." oninput="relMuda('n',this.value)">${esc(nt.n)}</textarea></label>
- <fieldset><legend>O que entra</legend>${RSEC.map(([id, t]) => `<label class="ck"><input type="checkbox" id="rs-${id}" ${relTem(id) ? "checked" : ""} onchange="relMuda('${id}',this.checked)">${t}</label>`).join("")}</fieldset></section>${folha()}</div>` +
+ <fieldset><legend>O que entra</legend>${RSEC.map(([id, t]) => `<label class="ck"><input type="checkbox" id="rs-${id}" ${relTem(id) ? "checked" : ""} onchange="relMuda('${id}',this.checked)">${t}</label>`).join("")}</fieldset>${ESTREITA.matches ? "</details>" : ""}</section>${folha()}</div>` +
           dsBox() +
           `<div class="box" style="margin-top:12px"><h3>Texto simples e planilhas</h3><textarea id="rt" class="rep" readonly aria-label="Relatório do período em texto">${esc(relText(stats()))}</textarea><div class="tools" style="margin:8px 0 0"><button class="g" onclick="cp()">Copiar texto</button><button class="g" onclick="csv('diario',1)">Baixar diário do período (CSV)</button><button class="g" onclick="csv('ent')">Baixar entregáveis (CSV)</button></div></div>`
         );
@@ -5750,7 +6231,8 @@ ${sec(
           raw = r[key],
           disp = esc(gGet(k, r, f));
         const lb = `aria-label="${esc(label)}" data-f="${key}" tabindex="-1"`;
-        const td = (cls, inner) => `<td data-c="${key}" role="gridcell" tabindex="-1" class="${cls}">${inner}</td>`;
+        const td = (cls, inner) =>
+          `<td data-c="${key}" data-l="${esc(label)}" role="gridcell" tabindex="-1" class="${cls}">${inner}</td>`;
         if (t == "s") {
           const L = (CK[k] || {})[key],
             c = L ? col(L, raw) : "",
@@ -5792,8 +6274,18 @@ ${sec(
         return td("", `<input class="cc" ${lb} autocomplete="off" value="${disp}">`);
       }
       const rowColor = (k, r) => col(k == "ent" ? "st" : "fr", k == "ent" ? r.status : r.frente) || "transparent";
+      const ACAO = {
+        dup: "Duplicar",
+        dupd: "Para hoje",
+        del: "Excluir",
+        lk: "Vincular",
+        kid: "Item filho",
+        hrs: "Horas",
+        tm: "Cronômetro",
+        his: "Histórico",
+      };
       const actBtn = (a, t, ic, cls = "", extra = "") =>
-        `<button type="button" data-act="${a}" class="${cls}" title="${t}" aria-label="${t}" tabindex="-1"${extra}>${ic}</button>`;
+        `<button type="button" data-act="${a}" class="${cls}" title="${t}" aria-label="${t}" tabindex="-1"${extra}>${ic}<span class="an" aria-hidden="true">${ACAO[a] || ""}</span></button>`;
       function rowActs(k, r) {
         if (k == "diario")
           return (
@@ -5950,18 +6442,25 @@ ${sec(
       // clicar ou ir com o Tab para fora fecha o filtro aberto
       ["pointerdown", "focusin"].forEach((ev) =>
         document.addEventListener(ev, (e) =>
-          document.querySelectorAll(".ms[open]").forEach((d) => d.contains(e.target) || (d.open = false)),
+          document.querySelectorAll(".ms[open],.mo[open]").forEach((d) => d.contains(e.target) || (d.open = false)),
         ),
       );
-      const ESTREITA = matchMedia("(max-width: 640px)");
-      let FDO = false; // filtros abertos no celular
-      ESTREITA.addEventListener("change", () => document.querySelector(".fd") && !nvOcupada() && draw());
+      const ESTREITA = matchMedia("(max-width: 760px)"), // celular: as tabelas viram cartões
+        MEDIA = matchMedia("(max-width: 1100px)"); // tablet: filtros recolhidos
+      let FDO = false; // filtros abertos nas telas menores
+      [ESTREITA, MEDIA].forEach((m) => m.addEventListener("change", () => BROKEN === null && !nvOcupada() && draw()));
+      const DOB = new Set(); // partes recolhíveis que estão abertas
+      /** Parte secundária: recolhida no celular (ou sempre, com `sempre`); nas outras telas, com título e aberta. */
+      const dobra = (id, titulo, corpo, sempre) =>
+        ESTREITA.matches || sempre
+          ? `<details class="dob" ${DOB.has(id) ? "open" : ""} ontoggle="DOB[this.open?'add':'delete']('${id}')"><summary>${titulo}</summary>${corpo}</details>`
+          : `<h3>${titulo}</h3>${corpo}`;
       const filtrosTxt = (k) => {
         const n = Object.values(F[k]).filter(Boolean).length + (Q[k] ? 1 : 0) + (k == "ent" && Q.h ? 1 : 0);
         return n ? ` (${n} ${n > 1 ? "ativos" : "ativo"})` : "";
       };
       function filterMarkup(k) {
-        return `<details class="fd" ${!ESTREITA.matches || FDO ? "open" : ""} ontoggle="if(ESTREITA.matches)FDO=this.open"><summary>Filtros<span id="fn">${filtrosTxt(k)}</span></summary><div class="filters">${FILTERS[k].map((x) => filterSelect(k, x)).join("")}
+        return `<details class="fd" ${!MEDIA.matches || FDO ? "open" : ""} ontoggle="if(MEDIA.matches)FDO=this.open"><summary>Filtros<span id="fn">${filtrosTxt(k)}</span></summary><div class="filters">${FILTERS[k].map((x) => filterSelect(k, x)).join("")}
  ${k == "diario" ? `<label class="filter-field date-field">Data a partir de<input type="date" aria-label="Data inicial do filtro" value="${esc(F.diario.de || "")}" onchange="setFilter('diario','de',this.value)"></label><label class="filter-field date-field">Data até<input type="date" aria-label="Data final do filtro" value="${esc(F.diario.ate || "")}" onchange="setFilter('diario','ate',this.value)"></label>` : ""}
  <label class="filter-field search-field">Busca textual<input class="sr" aria-label="Buscar nos registros" placeholder="Buscar por texto, ID, produto…" value="${esc(Q[k] || "")}" oninput="buscar('${k}',this.value)"></label>
  <button class="g" type="button" onclick="clearFilters('${k}')">Limpar filtros</button>
@@ -5976,10 +6475,49 @@ ${sec(
               ? `Nenhum registro encontrado para os filtros selecionados. <button class="g" type="button" onclick="clearFilters('${k}')">Limpar filtros</button>`
               : `Nada aqui ainda. Use <b>Nova linha</b>${k == "diario" ? " ou <b>Registrar horas</b>" : ""} para começar.`
           }</span></td></tr>`;
+        if (!ESTREITA.matches) return R.map((r, n) => linha(k, r, n, Fv)).join("");
+        // no Diário em ordem de data, cada dia ganha um título com o total
+        const porDia = k == "diario" && !(S.ui.sort || {}).diario,
+          soma = {};
+        if (porDia) R.forEach((r) => r.tipo != PA && (soma[r.data] = (soma[r.data] || 0) + num(r.hReal)));
         return R.map(
           (r, n) =>
-            `<tr data-i="${r._i}"${FL.has(r.uid) ? ' class="nw"' : ""} style="--rc:${rowColor(k, r)}"><td class="rn" title="Clique para selecionar a linha inteira">${n + 1}</td>${Fv.map((f) => cell(k, r, f)).join("")}<td class="actions">${rowActs(k, r)}</td></tr>`,
+            (porDia && (!n || R[n - 1].data != r.data)
+              ? `<tr class="dia"><td colspan="${Fv.length + 2}"><b>${r.data ? `${DOW[new Date(r.data + "T12:00").getDay()]}, ${fmtD(r.data)}` : "Sem data"}</b><span>${nh(soma[r.data] || 0)} h</span></td></tr>`
+              : "") + cartao(k, r, n, Fv),
         ).join("");
+      }
+      const linha = (k, r, n, Fv) =>
+        `<tr data-i="${r._i}"${FL.has(r.uid) ? ' class="nw"' : ""} style="--rc:${rowColor(k, r)}"><td class="rn" title="Clique para selecionar a linha inteira">${n + 1}</td>${Fv.map((f) => cell(k, r, f)).join("")}<td class="actions">${rowActs(k, r)}</td></tr>`;
+
+      /* Celular: cada registro é um cartão com o essencial. Ao tocar, os campos aparecem embaixo, um por linha, e são
+         as mesmas células da tabela: a edição, o desfazer e o calendário não mudam. */
+      const ABERTOS = new Set();
+      function cartaoTopo(k, r) {
+        const tag = (c, v) => (v ? `<span class="tag" style="--tc:${c || "var(--cp)"}">${esc(v)}</span>` : "");
+        const mais = (...L) =>
+          L.filter(Boolean)
+            .map((x) => `<span>${x}</span>`)
+            .join("");
+        return k == "diario"
+          ? `<b>${esc(r.atividade || (pe(r.eu) ? plab(r.eu) : "") || "(sem descrição)")}</b><span class="cm">${tag(col("fr", r.frente), r.frente)}${mais(r.tipo && esc(r.tipo), num(r.hReal) ? `${nh(r.hReal)} h` : "sem horas")}</span>`
+          : `<b>${r.id ? `<i>${isId(r.id) ? "#" : ""}${esc(r.id)}</i> ` : ""}${esc(r.titulo || "(sem título)")}</b><span class="cm">${tag(col("st", r.status), r.status)}${mais(r.tipo && esc(r.tipo), `${nh(hrE(r))}${num(r.hPlan) ? " / " + nh(r.hPlan) : ""} h`, r.prazo && open(r) && `${r.prazo < today ? "venceu" : "prazo"} ${fmtD(r.prazo).slice(0, 5)}`)}</span>`;
+      }
+      function cartao(k, r, n, Fv) {
+        const ab = ABERTOS.has(r.uid);
+        return `<tr data-i="${r._i}" class="ct${ab ? " ab" : ""}${FL.has(r.uid) ? " nw" : ""}" style="--rc:${rowColor(k, r)}"><td class="rn">${n + 1}</td><td class="rs"><button type="button" aria-expanded="${ab}" onclick="cartaoAbre(this)">${cartaoTopo(k, r)}</button></td>${ab ? Fv.map((f) => cell(k, r, f)).join("") + `<td class="actions">${rowActs(k, r)}</td>` : ""}</tr>`;
+      }
+      function cartaoAbre(b) {
+        const tr = b.closest("tr"),
+          i = +tr.dataset.i,
+          n = tr.querySelector(".rn").textContent - 1,
+          u = S[tab][i].uid;
+        ABERTOS[ABERTOS.has(u) ? "delete" : "add"](u);
+        tr.outerHTML = cartao(tab, { ...S[tab][i], _i: i }, n, vis(tab));
+        const novo = document.querySelector(`#tb tr[data-i="${i}"]`);
+        grow(...novo.querySelectorAll("textarea[data-grow]"));
+        gPaint();
+        novo.querySelector(".rs button").focus({ preventScroll: true });
       }
 
       function tbl(k) {
@@ -5994,12 +6532,12 @@ ${sec(
           `<button class="${cls}" onclick="${js}"${tip ? ` title="${tip}"` : ""}>${txt}</button>`;
         const grp = (...x) => `<div class="tg-grp">${x.join("")}</div>`,
           vgrp = (...x) => `<div class="tg-grp vw">${x.join("")}</div>`;
-        return `<div id="tv" class="tv${FS ? " fs" : ""}${S.ui.cp ? " cp" : ""}" data-k="${k}">${k == "diario" ? `<div class="box" style="margin-bottom:10px"><h3>Registrar horas de trabalho em um Epic / HU / TS</h3>${qlogForm(today)}${ataForm(today)}</div>` : ""}<div class="tools tbar">${grp(
+        return `<div id="tv" class="tv${FS ? " fs" : ""}${S.ui.cp ? " cp" : ""}" data-k="${k}">${k == "diario" ? `<div class="box" style="margin-bottom:10px"><h3>Registrar horas de trabalho em um Epic / HU / TS</h3>${qlogForm(today)}${dobra("ata", "Adicionar ata de reunião", ataForm(today), true)}</div>` : ""}<div class="tools tbar">${grp(
           tool("b", `add('${k}')`, ic("plus") + "Nova linha"),
-          tool("g", "rowDup()", ic("dup") + "Duplicar", "Duplica a(s) linha(s) selecionada(s): Ctrl+Shift+D"),
+          tool("g so-l", "rowDup()", ic("dup") + "Duplicar", "Duplica a(s) linha(s) selecionada(s): Ctrl+Shift+D"),
         )}${
           k == "diario"
-            ? grp(
+            ? `<div class="tg-grp ata">${[
                 ...S.app.presets.map((p, i) => tool("g chip", `pre(${i})`, "+ " + esc(p.n), esc(p.a))),
                 tool(
                   "g",
@@ -6013,9 +6551,10 @@ ${sec(
                   ic("redo") + "Repetir último dia",
                   "Copia os registros do último dia anterior para hoje",
                 ),
-              )
+              ].join("")}</div>`
             : ""
-        }${grp(
+        }${vgrp(
+          `<details class="mo" onkeydown="if(event.key=='Escape'&&this.open){event.preventDefault();this.open=false;this.firstElementChild.focus()}"><summary class="g">Mais opções</summary><div class="msp">`,
           tool(
             "g",
             `importOpen('${k}')`,
@@ -6024,8 +6563,7 @@ ${sec(
           ),
           tool("g", `csv('${k}')`, "CSV completo"),
           tool("g", `csv('${k}',0,1)`, "CSV filtrado"),
-        )}${vgrp(
-          `<select class="sr" style="min-width:0" aria-label="Altura da tabela" onchange="uiSet('h',this.value)">${[
+          `<select class="sr so-l" style="min-width:0" aria-label="Altura da tabela" onchange="uiSet('h',this.value)">${[
             ["50vh", "Altura: pequena"],
             ["72vh", "Altura: média"],
             ["88vh", "Altura: grande"],
@@ -6033,12 +6571,13 @@ ${sec(
           ]
             .map(([v, t]) => `<option value="${v}" ${S.ui.h == v ? "selected" : ""}>${t}</option>`)
             .join("")}</select>`,
-          tool("g", "uiSet('cp',S.ui.cp?0:1)", S.ui.cp ? "Modo normal" : "Modo compacto"),
-          `<button class="g" aria-expanded="${CPO ? "true" : "false"}" onclick="CPO=!CPO;draw()">Colunas</button>`,
-          tool("g", "fs()", ic(FS ? "shrink" : "expand") + (FS ? "Sair da tela cheia" : "Tela cheia")),
+          tool("g so-l", "uiSet('cp',S.ui.cp?0:1)", S.ui.cp ? "Modo normal" : "Modo compacto"),
+          "</div></details>",
+          `<button class="g so-l" aria-expanded="${CPO ? "true" : "false"}" onclick="CPO=!CPO;draw()">Colunas</button>`,
+          tool("g so-l", "fs()", ic(FS ? "shrink" : "expand") + (FS ? "Sair da tela cheia" : "Tela cheia")),
         )}<span class="count" id="row-count">${R.length} de ${S[k].length} registros</span></div>
  ${CPO ? colPanel(k) : ""}${filterMarkup(k)}
- <p class="note teclas">Navegue com as <b>setas</b>, edite com <b>Enter/F2</b> ou digitando, copie/cole com <b>Ctrl+C / Ctrl+V</b> (compatível com Excel), duplique com <b>Ctrl+Shift+D</b>, desfaça com <b>Ctrl+Z</b>. Tecle <b>?</b> para ver todos os atalhos. Horas aceitam 1,5 · 1:30 · 1h30 · 45min; datas aceitam 5/11 · hoje · +3.</p>
+ <p class="note teclas"><b>Setas</b> navegam, <b>Enter</b> edita, <b>Ctrl+C</b> e <b>Ctrl+V</b> copiam e colam, inclusive do Excel. Tecle <b>?</b> para ver todos os atalhos.</p>
  <div class="wrap" style="max-height:${S.ui.h};${pad}">${tableHead(k)}<tbody id="tb">${rows(k, R)}</tbody></table></div></div>`;
       }
 
@@ -6159,6 +6698,8 @@ ${sec(
           if (el) syncCtl(el, k, r, f);
           else if (f[2] == "c" || f[2] == "r") td.querySelector(".cv").textContent = gGet(k, r, f);
         });
+        const topo = tr.querySelector(".rs button");
+        if (topo) topo.innerHTML = cartaoTopo(k, r);
         const lk = tr.querySelector('[data-act="lk"]');
         if (lk) lk.hidden = !(r.tipo == "Epic" || r.tipo == "Feature");
       }
@@ -6247,7 +6788,13 @@ ${sec(
         };
       }
       function add(k) {
-        ins(k, blankRow(k));
+        const r = blankRow(k);
+        if (ESTREITA.matches) ABERTOS.add(r.uid);
+        ins(k, r);
+        if (ESTREITA.matches)
+          document
+            .querySelector(`#tb tr[data-i="${S[k].findIndex((x) => x.uid == r.uid)}"]`)
+            ?.scrollIntoView({ block: "center" });
       }
       function cloneRow(k, r) {
         const c = JSON.parse(JSON.stringify(r));
@@ -7366,9 +7913,15 @@ ${sec(
           .map((o) => `<option ${o === sel ? "selected" : ""}>${esc(o)}</option>`)
           .join("");
       function presetEd(i, x) {
-        return `<div class="abd"><div class="tools" style="margin:0"><label>Nome <input class="sr" style="min-width:110px;width:150px" value="${esc(x.n)}" onchange="preSet(${i},'n',this.value)"></label><label>Palavra-chave do link <input class="sr" style="min-width:90px;width:130px" value="${esc(x.k)}" onchange="preSet(${i},'k',this.value)" title="Atividades que contenham este texto recebem o link automaticamente"></label><label>Frente <select class="sr" onchange="preSet(${i},'frente',this.value)">${optList(FR, x.frente)}</select></label><label>Tipo <select class="sr" onchange="preSet(${i},'tipo',this.value)">${optList(TD, x.tipo)}</select></label><label>Horas <input class="sr" style="min-width:60px;width:70px" value="${esc(fmtH(x.h))}" onchange="preSet(${i},'h',this.value)"></label></div>
+        const [abre, fecha] = ESTREITA.matches
+          ? [
+              `<details class="abd dob" ${DOB.has("pre" + i) ? "open" : ""} ontoggle="DOB[this.open?'add':'delete']('pre${i}')"><summary>${esc(x.n || "Novo atalho")}</summary>`,
+              "</details>",
+            ]
+          : ['<div class="abd">', "</div>"];
+        return `${abre}<div class="tools" style="margin:0"><label>Nome <input class="sr" style="min-width:110px;width:150px" value="${esc(x.n)}" onchange="preSet(${i},'n',this.value)"></label><label>Palavra-chave do link <input class="sr" style="min-width:90px;width:130px" value="${esc(x.k)}" onchange="preSet(${i},'k',this.value)" title="Atividades que contenham este texto recebem o link automaticamente"></label><label>Frente <select class="sr" onchange="preSet(${i},'frente',this.value)">${optList(FR, x.frente)}</select></label><label>Tipo <select class="sr" onchange="preSet(${i},'tipo',this.value)">${optList(TD, x.tipo)}</select></label><label>Horas <input class="sr" style="min-width:60px;width:70px" value="${esc(fmtH(x.h))}" onchange="preSet(${i},'h',this.value)"></label></div>
   <div class="tools" style="margin:6px 0 0"><label style="flex:1">Atividade <input class="sr" style="width:100%;min-width:240px" value="${esc(x.a)}" onchange="preSet(${i},'a',this.value)"></label><label>Link <input class="sr" style="min-width:220px" placeholder="https://…" value="${esc(x.l)}" onchange="preSet(${i},'l',this.value)"></label></div>
-  <div class="tools" style="margin:6px 0 0"><span>Rotina diária:</span>${DOW.map((d, j) => `<label><input type="checkbox" ${x.dias.includes(j) ? "checked" : ""} onchange="preDia(${i},${j},this.checked)"> ${d}</label>`).join("")}<button class="g" onclick="preDel(${i})">× Remover atalho</button></div></div>`;
+  <div class="tools" style="margin:6px 0 0"><span>Rotina diária:</span>${DOW.map((d, j) => `<label><input type="checkbox" ${x.dias.includes(j) ? "checked" : ""} onchange="preDia(${i},${j},this.checked)"> ${d}</label>`).join("")}<button class="g" onclick="preDel(${i})">× Remover atalho</button></div>${fecha}`;
       }
       function appBox() {
         return `<div class="box" style="margin-bottom:12px"><h3>Ajustes do aplicativo</h3><p class="note" style="margin-top:0">Endereço dos itens: transforma o ID em link clicável. Ex.: <code>https://dev.azure.com/SUA-ORG/SEU-PROJETO/_workitems/edit/{id}</code>. Deixe vazio para desativar.</p><div class="tools"><input class="sr" id="app-url" style="flex:1;min-width:280px" placeholder="https://…/{id}" value="${esc(S.app.urlItem)}" aria-label="Endereço dos itens, com {id} no lugar do número" onchange="appUrl(this.value)"></div>
@@ -8437,13 +8990,13 @@ ${sec(
         document.body.classList.toggle("fsb", !!FS);
         document.body.classList.toggle("relb", tab == "rel");
         document.getElementById("nav").innerHTML = TABS.map(
-          ([k, t], i) =>
-            `<button class="${k == tab ? "on" : ""}" ${k == tab ? 'aria-current="page"' : ""} title="Alt+${i + 1}" onclick="tab='${k}';draw()">${t}</button>`,
+          ([k, t, curto], i) =>
+            `<button class="${k == tab ? "on" : ""}" ${k == tab ? 'aria-current="page"' : ""} title="Alt+${i + 1}" onclick="tab='${k}';draw()">${ic(k)}<span class="nl">${t}</span><span class="nc">${curto || t}</span></button>`,
         ).join("");
         document.getElementById("m").innerHTML =
           demoBar() +
           (tab == "dash" ? dash() : tab == "rel" ? rel() : tab == "cfg" ? cfg() : tab == "hier" ? hier() : tbl(tab)) +
-          `<div class="tools" style="margin-top:18px"><button class="g" onclick="exp()" title="Ctrl+S">Exportar backup (JSON)</button><button class="g" onclick="cpBk()" title="Útil quando o download está bloqueado">Copiar backup (texto)</button><button class="g" onclick="pasteBk()">Importar texto colado</button><label class="g" style="cursor:pointer">Importar backup<input type="file" accept=".json,application/json" class="sr-only" onchange="imp(this)"></label><button class="g" onclick="reset()">Carregar dados de demonstração</button></div>`;
+          `<div class="tools rod${tab == "cfg" ? "" : " so-l"}" style="margin-top:18px"><button class="g" onclick="exp()" title="Ctrl+S">Exportar backup (JSON)</button><button class="g" onclick="cpBk()" title="Útil quando o download está bloqueado">Copiar backup (texto)</button><button class="g" onclick="pasteBk()">Importar texto colado</button><label class="g" style="cursor:pointer">Importar backup<input type="file" accept=".json,application/json" class="sr-only" onchange="imp(this)"></label><button class="g" onclick="reset()">Carregar dados de demonstração</button></div>`;
         repoe();
         grow(...document.querySelectorAll("#tb textarea[data-grow]"));
         const w1 = document.querySelector("#tv .wrap");
@@ -8721,7 +9274,7 @@ ${sec(
         ["ent", "Entregáveis"],
         ["hier", "Hierarquia"],
         ["rel", "Relatórios"],
-        ["cfg", "Configuração"],
+        ["cfg", "Configuração", "Ajustes"],
       ];
       document.addEventListener("keydown", (e) => {
         const t = e.target,
