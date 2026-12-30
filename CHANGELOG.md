@@ -4,6 +4,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [3.17.0] — 2026-12-30
 
+### Corrigido
+- **Endereço da Vercel:** depois do login, a tela vinha do servidor de casa e ficava presa à versão instalada nele. Agora é sempre a publicada; o servidor de casa cuida só do login e dos registros.
+
 ### Alterado
 - **Celular:** o menu fica fixo embaixo, com as seis áreas visíveis, e o cabeçalho ocupa uma linha.
 - **Celular:** no Diário e nos Entregáveis, cada registro é um cartão com o essencial; ao tocar, os campos abrem um por linha. O Diário mostra o total de cada dia. Antes, a tabela rolava para o lado.

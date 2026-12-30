@@ -511,6 +511,11 @@ test("ponte da Vercel: entra com a conta de casa, grava em casa e recusa outro s
     const url = "http://" + req.headers.host + req.url;
     const corpo = c.length ? Buffer.concat(c) : undefined;
     const r = await ponte(new Request(url, { method: req.method, headers: req.headers, body: corpo }), casa);
+    // como a Vercel: "siga" entrega o arquivo publicado
+    if (r.headers.get("x-middleware-next")) {
+      res.setHeader("x-publicado", "1").setHeader("content-type", "text/html");
+      return res.end(fs.readFileSync(path.join(RAIZ, "index.html")));
+    }
     r.headers.forEach((v, k) => k !== "set-cookie" && res.setHeader(k, v));
     if (r.headers.getSetCookie().length) res.setHeader("set-cookie", r.headers.getSetCookie());
     res.writeHead(r.status).end(Buffer.from(await r.arrayBuffer()));
@@ -544,8 +549,10 @@ test("ponte da Vercel: entra com a conta de casa, grava em casa e recusa outro s
     const put = { method: "PUT", body: "{}", headers: { cookie, origin: "https://outro.test" } };
     assert.equal((await pede("/api/dados", put)).status, 403);
     const comSessao = await pede("/", { headers: { cookie } });
-    assert.match(comSessao.headers.get("content-security-policy"), /default-src 'none'/);
-    assert.match(comSessao.headers.get("cache-control"), /private/);
+    assert.equal(comSessao.headers.get("x-publicado"), "1", "a tela é a publicada, não a do servidor de casa");
+    const semSessao = await pede("/");
+    assert.equal(semSessao.headers.get("x-publicado"), null);
+    assert.equal(semSessao.headers.get("location"), "/entrar");
     assert.equal((await pede("/api/dados")).status, 401);
 
     casa = "http://localhost:1"; // computador de casa desligado

@@ -51,7 +51,8 @@ Com a variável `CASA_URL` (o endereço `https://...ts.net`) no projeto da Verce
 Vercel repassa os pedidos e não guarda nada. A senha e os registros passam por ela a caminho, e o computador precisa estar
 ligado. Para o freio de tentativas contar por visitante, a Vercel assina o endereço dele com um segredo que os dois lados
 conhecem: `PONTE_SEGREDO` na Vercel e o mesmo valor em `~/.config/controle-po/ponte.segredo` (o instalador copia). Sem ele,
-todos os visitantes da Vercel contam juntos. Para desligar, apague a variável e publique
+todos os visitantes da Vercel contam juntos. A tela do aplicativo é a publicada na Vercel; login, conta, painel e registros
+dependem da versão instalada em casa. Para desligar, apague a variável e publique
 de novo.
 
 ## O que protege
