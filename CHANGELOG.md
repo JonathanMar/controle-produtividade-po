@@ -2,6 +2,16 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.16.0] — 2026-12-30
+
+### Adicionado
+- **Painel da coordenação** em `/painel`, com login próprio e só de leitura: resumo, indicadores comparados ao período anterior, o que precisa de apoio, horas e entregas por semana, tempo por frente, tipo e produto, avanço por Epic, itens em andamento, entregas e prazos.
+- Em **Configuração → Conta e segurança → Senha e acessos**, você cria o acesso, gera senha nova ou remove. A senha temporária vale por 7 dias e é trocada no primeiro acesso.
+
+### Segurança
+- O resumo é calculado no servidor. O diário, as pausas e ausências, as observações e o ponto não são enviados ao navegador da coordenação.
+- A sessão do painel usa outro cookie e não abre os registros, a conta nem o aplicativo. Remover o acesso ou gerar senha nova encerra as sessões abertas.
+
 ## [3.15.0] — 2026-12-29
 
 ### Corrigido

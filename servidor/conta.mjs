@@ -37,11 +37,11 @@ export function encerrarSessao(...args) {
   fila = vez.catch(() => {});
   return vez;
 }
-async function encerrar(c, cabecalhoCookie, agora = Date.now()) {
+async function encerrar(cabecalhoCookie, nome = SESSAO, agora = Date.now()) {
   const db = banco();
   if (!db) return;
   const vivas = Object.entries(await saidas(db)).filter(([, exp]) => exp > agora);
-  const [marca, exp] = marcaSessao(lerCookie(cabecalhoCookie, SESSAO));
+  const [marca, exp] = marcaSessao(lerCookie(cabecalhoCookie, nome));
   await db.trocar(SAIDAS, JSON.stringify(Object.fromEntries([...vivas, [marca, exp]])));
 }
 

@@ -575,7 +575,7 @@ test("sair encerra a sessão no servidor: um cookie copiado não serve mais", as
   assert.equal(await dados(outra), 200, "os outros aparelhos continuam");
   assert.ok(!JSON.stringify(redis.s).includes(esta.split(".")[1]), "guarda só o resumo");
   const L = [nova(10), nova(15)];
-  await Promise.all(L.map((cookie) => (async () => encerra(s.configuracao(), cookie))()));
+  await Promise.all(L.map((cookie) => (async () => encerra(cookie))()));
   for (const c of L) assert.equal(await dados(c), 401, "dois ao mesmo tempo");
   const n = JSON.stringify(redis.s).length;
   await fetch(V.base + "/sair", { headers: { cookie: s.COOKIE + "=inventado" }, redirect: "manual" });
@@ -605,7 +605,7 @@ test("conta: troca a senha com a atual e derruba as outras sessões", async () =
     await p.evaluate(fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"));
     assert.deepEqual(await p.evaluate(async () => (await axe.run()).violations.map((v) => v.id)), []);
     assert.ok((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390);
-    const f = p.locator("form").last();
+    const f = p.locator("form", { has: p.locator("[name=nova]") });
     const troca = async (atual, nova, repete = nova) => {
       await f.locator("[name=senha]").fill(atual);
       await f.locator("[name=nova]").fill(nova);

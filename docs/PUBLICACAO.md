@@ -60,6 +60,21 @@ empresa permite.
 O banco recebe tudo cifrado (AES-256-GCM) e não tem a chave. O servidor na Vercel tem: a cifra protege contra vazamento
 do banco, não contra quem controla a conta da Vercel. Proteja também essa conta com duas etapas.
 
+### Painel da coordenação
+
+Um segundo login, só de leitura, que abre `/painel`. Precisa da sincronização ligada.
+
+1. No aplicativo, abra **Configuração → Conta e segurança → Senha e acessos**.
+2. Em **Painel da coordenação**, escolha o usuário, digite a sua senha e crie o acesso.
+3. Envie o usuário e a senha temporária por um canal seguro. Ela aparece uma vez só e vale por 7 dias.
+
+A pessoa entra no mesmo endereço que você, cria a própria senha e cai no painel.
+
+- **Vê:** horas somadas por semana e por período, frentes, tipos de atividade, produtos, títulos e status dos itens, bloqueios, prazos, entregas, e os destaques e próximos passos que você escreve no relatório.
+- **Não recebe:** linhas do diário, pausas e ausências, observações, links de documentos e ponto.
+- O título e o motivo do bloqueio de cada item aparecem como você escreveu.
+- **Remover o acesso** e **Gerar senha nova** encerram as sessões abertas dela.
+
 ### O que o login não protege
 
 - **O que está no navegador não é cifrado.** Em computador compartilhado, use **Sair → Apagar daqui e sair**.

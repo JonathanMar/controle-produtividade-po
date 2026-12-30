@@ -62,7 +62,7 @@ ln -sfn "versoes/node-$NODE" "$OPT/node"
 
 NOVA="app-$(date +%Y%m%d-%H%M%S)"
 mkdir "$OPT/versoes/$NOVA"
-(cd "$AQUI" && cp -r index.html entrar.html sw.js manifest.webmanifest vercel.json package.json LICENSE icons servidor api casa "$OPT/versoes/$NOVA/")
+(cd "$AQUI" && cp -r index.html entrar.html painel.html painel.js sw.js manifest.webmanifest vercel.json package.json LICENSE icons servidor api casa "$OPT/versoes/$NOVA/")
 chmod -R u=rwX,go=rX "$OPT/versoes/$NOVA"
 ln -sfn "versoes/$NOVA" "$OPT/app"
 

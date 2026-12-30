@@ -6,6 +6,8 @@
 !/icons
 !/vercel.json
 !/entrar.html
+!/painel.html
+!/painel.js
 !/package.json
 !/middleware.ts
 !/servidor

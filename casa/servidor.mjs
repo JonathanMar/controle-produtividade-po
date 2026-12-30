@@ -9,6 +9,7 @@ import codigo from "../api/codigo.mjs";
 import conta from "../api/conta.mjs";
 import dados from "../api/dados.mjs";
 import entrar from "../api/entrar.mjs";
+import painel from "../api/painel.mjs";
 import primeiroAcesso from "../api/primeiro-acesso.mjs";
 import sair from "../api/sair.mjs";
 import { conta as contaEmVigor } from "../servidor/conta.mjs";
@@ -23,6 +24,7 @@ const API = {
   "/api/conta": conta,
   "/api/dados": dados,
   "/api/entrar": entrar,
+  "/api/painel": painel,
   "/api/primeiro-acesso": primeiroAcesso,
   "/api/sair": sair,
 };
@@ -30,6 +32,8 @@ const API = {
 const TIPOS = {
   "index.html": "text/html; charset=utf-8",
   "entrar.html": "text/html; charset=utf-8",
+  "painel.html": "text/html; charset=utf-8",
+  "painel.js": "text/javascript; charset=utf-8",
   "sw.js": "text/javascript; charset=utf-8",
   "manifest.webmanifest": "application/manifest+json",
   "icons/icon.svg": "image/svg+xml",
@@ -111,7 +115,10 @@ export function criarServidor({ extra } = {}) {
     if (req.method !== "GET" && req.method !== "HEAD") return void res.writeHead(405).end();
     const a = arquivos[destino];
     res.setHeader("ETag", a.etag);
-    res.setHeader("Cache-Control", caminho === "/demo" || caminho === "/entrar" ? "no-cache" : "private, no-cache");
+    res.setHeader(
+      "Cache-Control",
+      ["/demo", "/entrar", "/painel"].includes(caminho) ? "no-cache" : "private, no-cache",
+    );
     res.setHeader("Vary", "Accept-Encoding");
     if (req.headers["if-none-match"] === a.etag) return void res.writeHead(304).end();
     res.setHeader("Content-Type", a.tipo);
