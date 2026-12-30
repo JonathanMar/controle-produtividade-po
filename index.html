@@ -8476,7 +8476,7 @@ ${sec(
           )
           .join(
             "",
-          )}<div class="tools"><button class="g" onclick="pausaAdd()">+ Nova pausa</button></div></div><div><h4>Feriados</h4><p class="note">Feriado não conta como dia útil: não aparece como dia sem registro nem pede horas.</p><div class="tools"><label><input type="checkbox" ${f.nac ? "checked" : ""} onchange="ferSet((f)=>f.nac=this.checked)"> Usar os feriados nacionais, atualizados todo ano</label></div>${
+          )}<div class="tools"><button class="g" onclick="pausaAdd()">+ Nova pausa</button></div></div><div><h4>Feriados</h4><p class="note">Feriado não conta como dia útil: não aparece como dia sem registro nem pede horas.</p><div class="tools"><label><input type="checkbox" ${f.nac ? "checked" : ""} onchange="ferNacLiga(this.checked)"> Usar os feriados nacionais, atualizados todo ano</label></div>${
           f.nac
             ? `<div class="tools"><button class="g ib" onclick="FAY--;draw()" aria-label="Ano anterior">${ic("prev")}</button><b>${FAY}</b><button class="g ib" onclick="FAY++;draw()" aria-label="Próximo ano">${ic("next")}</button><span class="note">Desmarque os que a sua empresa trabalha.</span></div><div class="fl">${ferNac(
                 FAY,
@@ -8490,7 +8490,7 @@ ${sec(
         }<h4>Estaduais, municipais e folgas da empresa</h4>${f.dias
           .map(
             (x, i) =>
-              `<div class="cl"><span>${x.ano ? dia(FAY + x.d.slice(4)) : fmtD(x.d)}</span><span class="cn">${esc(x.n)}${x.ano ? ' <span class="note">todo ano</span>' : ""}</span><button class="g" onclick="ferSet((f)=>f.dias.splice(${i},1))" aria-label="Excluir ${esc(x.n)}">×</button></div>`,
+              `<div class="cl"><span>${x.ano ? dia(FAY + x.d.slice(4)) : fmtD(x.d)}</span><span class="cn">${esc(x.n)}${x.ano ? ' <span class="note">todo ano</span>' : ""}</span><button class="g" onclick="ferDel(${i})" aria-label="Excluir ${esc(x.n)}">×</button></div>`,
           )
           .join(
             "",
@@ -8543,6 +8543,8 @@ ${sec(
         save();
         draw();
       }
+      const ferDel = (i) => ferSet((f) => f.dias.splice(i, 1));
+      const ferNacLiga = (on) => ferSet((f) => (f.nac = on));
       const ferTira = (c) =>
         ferSet((f) => (f.fora = [...f.fora.filter((x) => x != c.value), ...(c.checked ? [] : [c.value])]));
       function ferAdd() {

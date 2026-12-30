@@ -167,5 +167,10 @@ test("feriados: datas nacionais certas, e dia de feriado não conta como dia út
   assert.match(await p.locator(".hero .st").innerText(), /Feriado: Véspera/);
   await p.reload();
   assert.equal(await p.evaluate(() => feriado("2026-12-24")), "Véspera <i>", "fica guardado");
+  await goTab(p, "cfg");
+  await p.click('.cal [aria-label="Excluir Véspera <i>"]');
+  assert.equal(await p.evaluate(() => feriado("2026-12-24")), "");
+  await p.getByLabel("Usar os feriados nacionais").uncheck();
+  assert.equal(await p.evaluate(() => feriado("2026-09-07")), "");
   await p.close();
 });
