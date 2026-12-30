@@ -1,6 +1,6 @@
 {
   "name": "controle-produtividade-po",
-  "version": "3.17.0",
+  "version": "3.18.0",
   "description": "Diário de horas, entregáveis e dashboard para Product Owner. Arquivo único, funciona offline; servidor próprio opcional.",
   "private": true,
   "license": "MIT",

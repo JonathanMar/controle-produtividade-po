@@ -3406,6 +3406,172 @@
         height: 14px;
         vertical-align: -2px;
       }
+
+      /* busca de entregável */
+      .ach {
+        display: flex;
+        flex: 1 1 220px;
+        min-width: 160px;
+        cursor: pointer;
+      }
+      .ach select {
+        flex: 1;
+        width: 100%;
+      }
+      .ach select,
+      td.p select.cc {
+        pointer-events: none; /* o clique abre a busca, não a lista do navegador */
+      }
+      td.p {
+        cursor: pointer;
+      }
+      .acha {
+        position: fixed;
+        z-index: 120;
+        display: flex;
+        flex-direction: column;
+        background: var(--card);
+        color: var(--tx);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
+        overflow: hidden;
+      }
+      .acha .at {
+        display: flex;
+        gap: 6px;
+        padding: 8px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .acha .at input {
+        flex: 1;
+        min-width: 0;
+        height: 38px;
+        padding: 0 10px;
+        font-size: 16px;
+      }
+      .acha #ac-l {
+        overflow: auto;
+        overscroll-behavior: contain;
+        flex: 1;
+      }
+      .acha > .note {
+        margin: 0;
+        padding: 6px 12px;
+        border-top: 1px solid var(--bd);
+      }
+      .ao {
+        display: grid;
+        grid-template-columns: 78px minmax(0, 1fr);
+        gap: 2px 10px;
+        align-items: center;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      .ao:not(:has(.tag)) {
+        display: block;
+      }
+      .ao .tag {
+        justify-self: start;
+      }
+      .ao .note {
+        grid-column: 2;
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ao .an1 {
+        overflow-wrap: anywhere;
+      }
+      .ao.fim .an1 {
+        color: var(--mut);
+      }
+      .ao:hover,
+      .ao[aria-selected="true"] {
+        background: color-mix(in srgb, var(--ac) 14%, var(--card));
+      }
+      .ao[aria-selected="true"] {
+        box-shadow: inset 3px 0 var(--ac);
+      }
+      #ql-s {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        flex: 1 1 100%;
+      }
+      #ql-s[hidden] {
+        display: none;
+      }
+      #ql-s .g {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .hf:has(#ql-s:not([hidden])) {
+        padding-bottom: 10px;
+      }
+      /* pausas e feriados */
+      .cal h4 {
+        margin: 14px 0 4px;
+      }
+      .cal .two > div > h4:first-child {
+        margin-top: 0;
+      }
+      .cal .note {
+        margin-top: 0;
+      }
+      .cl {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 6px 0;
+      }
+      .cl .sr:not(.ch),
+      .cl .cn {
+        flex: 1;
+        min-width: 0;
+      }
+      .cl .ch {
+        width: 72px;
+        min-width: 0;
+      }
+      .cl label {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        white-space: nowrap;
+      }
+      .fl {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 2px 14px;
+      }
+      .fl label {
+        display: grid;
+        grid-template-columns: auto 76px 1fr;
+        gap: 8px;
+        align-items: center;
+        min-height: 32px;
+        cursor: pointer;
+      }
+      @media (max-width: 760px) {
+        .acha {
+          inset: 8px 8px auto;
+          max-height: 56vh;
+          max-height: 56dvh;
+        }
+        .tools.ql > .ach,
+        .ql #ql-s {
+          grid-column: 1 / -1;
+          justify-content: flex-start;
+        }
+        .fl label {
+          min-height: 44px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -3774,7 +3940,7 @@
       const KEY = DEMO ? "po-demo" : "po-controle-v2",
         OLD_KEY = DEMO ? "po-demo" : "po-controle-v1",
         THEME_KEY = "po-tema",
-        APP_VERSION = "3.17.0",
+        APP_VERSION = "3.18.0",
         BASE_TITLE = document.title;
 
       const FR = [
@@ -4088,6 +4254,29 @@
               : [1, 2, 3, 4, 5],
           }));
         if ("rel" in a) a.rel = relFix(a.rel);
+        // só arruma o que existe: preencher aqui mudaria os dados sem ninguém ter mexido
+        if ("pausas" in a) {
+          a.pausas = (Array.isArray(a.pausas) ? a.pausas : [])
+            .filter((x) => isObj(x) && String(x.n || "").trim())
+            .slice(0, 30)
+            .map((x) => ({
+              n: String(x.n).trim().slice(0, 60),
+              h: num(x.h) > 0 && num(x.h) <= 24 ? num(x.h) : "",
+              rot: x.rot === true,
+            }));
+          if (!a.pausas.length) delete a.pausas;
+        }
+        if ("fer" in a) {
+          const f = isObj(a.fer) ? a.fer : {};
+          a.fer = {
+            nac: f.nac !== false,
+            fora: (Array.isArray(f.fora) ? f.fora : []).filter((x) => typeof x == "string").slice(0, 30),
+            dias: (Array.isArray(f.dias) ? f.dias : [])
+              .filter((x) => isObj(x) && isDia(x.d))
+              .slice(0, 200)
+              .map((x) => ({ d: x.d, n: String(x.n || "Feriado").slice(0, 60), ano: x.ano === true })),
+          };
+        }
         abInit();
       }
       /** Textos e escolhas do relatório: S.app.rel = {nome, equipe, sec: {id: bool}, notas: {período: {d, n}}}. */
@@ -4298,13 +4487,27 @@
 
       /* ---------- Pausas e ausências ----------
    São linhas do Diário com o tipo PA: fecham as horas do dia, mas não contam como trabalho nas métricas. */
-      const PAUSAS = ["Café da manhã", "Café da tarde", "Aula", "Médico", "Feriado", "Férias", "Outro"];
+      const PAUSAS = ["Café da manhã", "Café da tarde", "Aula", "Médico", "Feriado", "Férias", "Outro"].map((n) => ({
+        n,
+        h: n.startsWith("Café") ? 0.25 : "",
+        rot: false,
+      }));
+      /** Motivos de pausa: os de Configuração (S.app.pausas) ou, enquanto ninguém mexeu, os de fábrica. */
+      const pausas = () => S.app.pausas || PAUSAS;
+      const hmin = (h) => {
+        const m = Math.round(num(h) * 60);
+        return m ? Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0") : "";
+      };
       const paSum = (d) => sum(S.diario.filter((r) => r.data == d && isPa(r)));
       const paPick = (v) => {
-        document.getElementById("pa-h").value = v.startsWith("Café") ? "0:15" : "";
+        document.getElementById("pa-h").value = hmin(pausas().find((x) => x.n == v)?.h);
       };
       const paForm = (d) =>
-        `<div class="tools ql"><select class="sr" id="pa-m" aria-label="Motivo da pausa ou ausência" onchange="paPick(this.value)">${PAUSAS.map((x) => `<option>${x}</option>`).join("")}</select><input class="sr" id="pa-h" inputmode="decimal" autocomplete="off" value="0:15" placeholder="Horas" aria-label="Horas da pausa ou ausência" title="1,5 · 1:30 · 1h30 · 15min" style="min-width:80px;width:90px" onkeydown="if(event.key=='Enter')paAdd('${d}')"><input class="sr" id="pa-o" placeholder="Observação (opcional)" aria-label="Observação da pausa"><button class="b" onclick="paAdd('${d}')">+ Fechar horas</button><button class="g" onclick="paAdd('${d}',1)" title="Lança, com o motivo escolhido, tudo o que falta para a meta do dia">Completar o dia</button></div>`;
+        `<div class="tools ql"><select class="sr" id="pa-m" aria-label="Motivo da pausa ou ausência" onchange="paPick(this.value)">${pausas()
+          .map((x) => `<option>${esc(x.n)}</option>`)
+          .join(
+            "",
+          )}</select><input class="sr" id="pa-h" inputmode="decimal" autocomplete="off" value="${hmin(pausas()[0].h)}" placeholder="Horas" aria-label="Horas da pausa ou ausência" title="1,5 · 1:30 · 1h30 · 15min" style="min-width:80px;width:90px" onkeydown="if(event.key=='Enter')paAdd('${d}')"><input class="sr" id="pa-o" placeholder="Observação (opcional)" aria-label="Observação da pausa"><button class="b" onclick="paAdd('${d}')">+ Fechar horas</button><button class="g" onclick="paAdd('${d}',1)" title="Lança, com o motivo escolhido, tudo o que falta para a meta do dia">Completar o dia</button></div>`;
       async function paAdd(d, resto) {
         const m = document.getElementById("pa-m").value,
           o = document.getElementById("pa-o").value.trim(),
@@ -4327,6 +4530,46 @@
         await saiDoExemplo();
         insertAt("diario", 0, [{ ...blankRow("diario"), data: d, tipo: PA, atividade: a, hReal: h }], { edit: false });
         toast(a + ": " + fmtH(h) + " h lançadas.", { label: "Desfazer", fn: undo });
+      }
+
+      /* ---------- Feriados ----------
+   Os nacionais são calculados aqui, sem consultar nenhum site: a data sai da lei ou da Páscoa do ano.
+   S.app.fer = {nac: bool, fora: [nomes desmarcados], dias: [{d, n, ano: repete todo ano}]}. */
+      const ferCfg = () => S.app.fer || { nac: true, fora: [], dias: [] };
+      const FNAC = {};
+      function ferNac(y) {
+        if (FNAC[y]) return FNAC[y];
+        // Páscoa pelo algoritmo gregoriano anônimo (Meeus/Butcher)
+        const a = y % 19,
+          b = Math.floor(y / 100),
+          c = y % 100,
+          h = (19 * a + b - (b >> 2) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
+          l = (32 + 2 * (b % 4) + 2 * (c >> 2) - h - (c % 4)) % 7,
+          x = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114,
+          pascoa = loc(new Date(y, Math.floor(x / 31) - 1, (x % 31) + 1, 12));
+        return (FNAC[y] = [
+          [y + "-01-01", "Confraternização universal"],
+          [soma(pascoa, -48), "Carnaval (segunda)"],
+          [soma(pascoa, -47), "Carnaval (terça)"],
+          [soma(pascoa, -2), "Sexta-feira Santa"],
+          [y + "-04-21", "Tiradentes"],
+          [y + "-05-01", "Dia do trabalho"],
+          [soma(pascoa, 60), "Corpus Christi"],
+          [y + "-09-07", "Independência do Brasil"],
+          [y + "-10-12", "Nossa Senhora Aparecida"],
+          [y + "-11-02", "Finados"],
+          [y + "-11-15", "Proclamação da República"],
+          ...(y > 2023 ? [[y + "-11-20", "Consciência Negra"]] : []),
+          [y + "-12-25", "Natal"],
+        ].sort((m, n) => (m[0] < n[0] ? -1 : 1)));
+      }
+      /** Nome do feriado do dia, ou "" se for dia comum. */
+      function feriado(d) {
+        const f = ferCfg(),
+          meu = f.dias.find((x) => x.d == d || (x.ano && x.d.slice(4) == d.slice(4)));
+        if (meu) return meu.n;
+        const n = f.nac && isDia(d) && ferNac(+d.slice(0, 4)).find((x) => x[0] == d && !f.fora.includes(x[1]));
+        return n ? n[1] : "";
       }
 
       /* ---------- Recuperação: dados salvos ilegíveis. Nada é gravado por cima. ---------- */
@@ -5424,7 +5667,7 @@
         let d = new Date(a + "T12:00");
         for (let n = 0; d <= e && n < 400; n++) {
           const g = d.getDay();
-          if (g && g < 6) o.push(loc(d));
+          if (g && g < 6 && !feriado(loc(d))) o.push(loc(d));
           d.setDate(d.getDate() + 1);
         }
         return o;
@@ -5455,12 +5698,12 @@
         ];
       }
       const qlogForm = (d) =>
-        `<div class="tools ql"><select class="sr" id="ql-e" aria-label="Entregável" onchange="document.getElementById('ql-f').hidden=!!this.value"><option value="">Atividade avulsa (sem entregável)</option>${S.ent
+        `<div class="tools ql"><span class="ach"><select class="sr" id="ql-e" data-acha aria-label="Entregável" title="Clique e digite para buscar" onchange="document.getElementById('ql-f').hidden=!!this.value"><option value="">Atividade avulsa (sem entregável)</option>${S.ent
           .filter(open)
           .map((e) => `<option value="${e.uid}">${esc(plab(e.uid).slice(0, 60))}</option>`)
           .join(
             "",
-          )}</select><select class="sr" id="ql-f" aria-label="Frente">${["", ...FR].map((x) => `<option value="${esc(x)}" ${x === (S.ui.ff || "") ? "selected" : ""}>${esc(x || "Sem frente")}</option>`).join("")}</select><input class="sr" id="ql-t" placeholder="O que fez?" aria-label="O que fez?" onkeydown="if(event.key=='Enter'){event.preventDefault();qlog('${d}')}"><input class="sr" id="ql-h" aria-label="Horas" inputmode="decimal" autocomplete="off" placeholder="Horas" title="1,5 · 1:30 · 1h30 · 45min" style="min-width:80px;width:90px" onkeydown="if(event.key=='Enter'){event.preventDefault();qlog('${d}')}"><button class="b" onclick="qlog('${d}')">+ Registrar horas</button>${d == today ? `<button class="g" type="button" onclick="tmForm()" title="Conta o tempo e registra quando você parar">${ic("play")}Cronômetro</button>` : ""}</div>`;
+          )}</select></span><select class="sr" id="ql-f" aria-label="Frente">${["", ...FR].map((x) => `<option value="${esc(x)}" ${x === (S.ui.ff || "") ? "selected" : ""}>${esc(x || "Sem frente")}</option>`).join("")}</select><input class="sr" id="ql-t" placeholder="O que fez?" aria-label="O que fez?" oninput="achaSug(this.value)" onkeydown="if(event.key=='Enter'){event.preventDefault();qlog('${d}')}"><input class="sr" id="ql-h" aria-label="Horas" inputmode="decimal" autocomplete="off" placeholder="Horas" title="1,5 · 1:30 · 1h30 · 45min" style="min-width:80px;width:90px" onkeydown="if(event.key=='Enter'){event.preventDefault();qlog('${d}')}"><button class="b" onclick="qlog('${d}')">+ Registrar horas</button>${d == today ? `<button class="g" type="button" onclick="tmForm()" title="Conta o tempo e registra quando você parar">${ic("play")}Cronômetro</button>` : ""}<div id="ql-s" role="group" aria-label="Entregáveis parecidos" hidden></div></div>`;
       /** Primeiro registro de verdade sobre os dados de exemplo: eles não vão para o servidor, então oferece trocar. */
       async function saiDoExemplo() {
         if (!S.demo || !LOGADO) return;
@@ -5586,7 +5829,7 @@
           ? `<span class="lg"><i style="background:#94a3b8"></i>Pausas e ausências <b>${nh(pa)} h</b></span>`
           : "";
         return `<section class="hero" aria-label="Meu dia"><div class="hh"><h2>Meu dia</h2><div class="hday"><button type="button" class="g ib" onclick="dayGo(-1)" title="Dia anterior" aria-label="Dia anterior">${ic("prev")}</button><input type="date" aria-label="Dia" value="${DD}" onchange="DD=this.value||today;draw()"><button type="button" class="g ib" onclick="dayGo(1)" title="Próximo dia" aria-label="Próximo dia">${ic("next")}</button>${DD != today ? `<button type="button" class="g" onclick="dayGo(0)">Voltar para hoje</button>` : ""}</div><label class="hmeta">Meta do dia <input type="number" aria-label="Meta de horas por dia" value="${g}" step="0.5" min="1" onchange="S.meta=num(this.value)||8;save();draw()"> h</label></div>
- <div class="hnum"><b>${nh(t)}</b><span class="u">h</span><span class="of">de ${nh(g)} h</span><span class="st ${tot >= g ? "ok" : ""}">${tot >= g ? "Dia fechado." : "Faltam " + nh(g - tot) + " h para fechar o dia."}${pa ? ` (${nh(t)} h trabalhadas + ${nh(pa)} h de pausas/ausências)` : ""}</span></div>
+ <div class="hnum"><b>${nh(t)}</b><span class="u">h</span><span class="of">de ${nh(g)} h</span><span class="st ${tot >= g ? "ok" : ""}">${tot >= g ? "Dia fechado." : feriado(DD) ? `Feriado: ${esc(feriado(DD))}. Não conta como dia útil.` : "Faltam " + nh(g - tot) + " h para fechar o dia."}${pa ? ` (${nh(t)} h trabalhadas + ${nh(pa)} h de pausas/ausências)` : ""}</span></div>
  <div class="dwrap"><div class="dbar" role="img" aria-label="${nh(t)} de ${nh(g)} horas registradas no dia${pa ? ", mais " + nh(pa) + " h de pausas ou ausências" : ""}"><div class="dfill" style="width:${(tot / full) * 100}%">${seg}</div></div><span class="tick" style="left:${(g / full) * 100}%"></span><span class="tklab" style="left:${(g / full) * 100}%">meta ${nh(g)} h</span></div>
  <div class="dleg">${leg + paLeg || '<span class="note">Nenhuma hora registrada neste dia.</span>'}</div>
  <p class="note dsum">Reuniões ${nh(m)} h · Foco ${nh(f)} h${m && !f ? ` <span class="wn">${ic("warn")}Só reuniões neste dia: registre abaixo o tempo em HUs/Epics.</span>` : ""}</p>${man ? `<p class="note dman">${man}</p>` : ""}
@@ -5929,10 +6172,10 @@
           const x = (g[ini(r.data)] = g[ini(r.data)] || [0, 0]);
           x[r.tipo == "Reunião" ? 1 : 0] += num(r.hReal);
         });
-        // fim de semana sem registro não ocupa espaço
+        // fim de semana e feriado sem registro não ocupa espaço
         const L = Object.entries(g)
             .sort(([a], [b]) => (a < b ? -1 : 1))
-            .filter(([d, x]) => modo != "dia" || x[0] + x[1] || new Date(d + "T12:00").getDay() % 6),
+            .filter(([d, x]) => modo != "dia" || x[0] + x[1] || (new Date(d + "T12:00").getDay() % 6 && !feriado(d))),
           mx = Math.max(...L.map(([, x]) => x[0] + x[1]), 1),
           nome = (d) =>
             modo == "mês"
@@ -6703,6 +6946,218 @@ ${sec(
         const lk = tr.querySelector('[data-act="lk"]');
         if (lk) lk.hidden = !(r.tipo == "Epic" || r.tipo == "Feature");
       }
+      /* ---------- Busca de entregável ----------
+   Substitui a lista do navegador, que só anda pela primeira letra. Acha por qualquer parte do nome, número, tipo,
+   produto, status ou nome do Epic/pai, sem ligar para acento nem ordem. O <select> continua guardando o valor. */
+      let ACH = null; // {el, fecha}
+      function achaLista(q, serve = () => true) {
+        const P = plain(q).split(" ").filter(Boolean),
+          rec = new Map();
+        [...S.diario]
+          .filter((r) => r.eu)
+          .sort((a, b) => (a.data < b.data ? 1 : -1))
+          .forEach((r) => rec.has(r.eu) || rec.set(r.eu, rec.size));
+        return S.ent
+          .filter(serve)
+          .map((e) => {
+            const t = plain(e.titulo),
+              id = plain(e.id),
+              tudo = `#${id} ${plain(e.tipo)} ${t} ${plain(plab(e.pai))} ${plain(e.produto)} ${plain(e.status)}`;
+            if (!P.every((x) => tudo.includes(x))) return null;
+            const so = P.join(" ").replace(/^#/, "");
+            const n =
+              (P.length && id == so ? 1000 : 0) +
+              (P.length && t.startsWith(so) ? 200 : 0) +
+              (P.length && P.every((x) => t.includes(x)) ? 100 : 0) +
+              (open(e) ? 50 : 0) +
+              Math.max(0, 40 - (rec.has(e.uid) ? rec.get(e.uid) : 40));
+            return { e, n };
+          })
+          .filter(Boolean)
+          .sort((a, b) => b.n - a.n)
+          .map((x) => x.e);
+      }
+      /** Abre a busca junto de `perto`. o = {atual, vazio: texto da opção sem vínculo, serve, inicio, ok(uid), volta()}. */
+      function achaAbre(perto, o) {
+        ACH?.fecha();
+        const d = document.createElement("div");
+        d.className = "acha";
+        d.setAttribute("role", "dialog");
+        d.setAttribute("aria-label", "Buscar entregável");
+        d.innerHTML = `<div class="at"><input id="ac-q" role="combobox" aria-expanded="true" aria-controls="ac-l" aria-autocomplete="list" aria-label="Buscar entregável" autocomplete="off" spellcheck="false" placeholder="Nome, número ou tipo (HU, Epic…)"><button type="button" class="g" aria-label="Fechar a busca">×</button></div><div id="ac-l" role="listbox" aria-label="Entregáveis"></div><p class="note" role="status"></p>`;
+        document.body.append(d);
+        const q = d.querySelector("input"),
+          l = d.querySelector("#ac-l"),
+          st = d.querySelector("[role=status]");
+        let L = [],
+          n = 0;
+        const marca = (i) => {
+          const os = l.children;
+          if (!os.length) return q.removeAttribute("aria-activedescendant");
+          n = (i + os.length) % os.length;
+          [...os].forEach((x, j) => x.setAttribute("aria-selected", j == n));
+          q.setAttribute("aria-activedescendant", os[n].id);
+          os[n].scrollIntoView({ block: "nearest" });
+        };
+        const lista = () => {
+          const t = q.value.trim(),
+            A = achaLista(t, o.serve);
+          L = A.slice(0, 50).map((e) => e.uid);
+          if (!t && o.vazio) L.unshift("");
+          l.innerHTML = L.map((u, i) => {
+            const e = pe(u);
+            if (!e) return `<div role="option" id="ac-${i}" class="ao">${esc(o.vazio)}</div>`;
+            const c = col("et", e.tipo) || "#64748b";
+            return `<div role="option" id="ac-${i}" class="ao${open(e) ? "" : " fim"}"><span class="tag" style="--tc:${c}">${esc(e.tipo)}</span><span class="an1">${esc(plab(u))}</span><span class="note">${esc([e.status, e.pai && "em " + plab(e.pai)].filter(Boolean).join(", "))}</span></div>`;
+          }).join("");
+          st.textContent = !A.length
+            ? S.ent.length
+              ? "Nada encontrado. Tente outra palavra ou o número."
+              : "Ainda não há entregáveis. Cadastre na aba Entregáveis."
+            : A.length > 50
+              ? `${A.length} encontrados. Continue digitando para reduzir.`
+              : A.length + (A.length > 1 ? " encontrados" : " encontrado");
+          marca(!t && o.vazio && A.length ? Math.max(0, L.indexOf(o.atual || "")) : 0);
+        };
+        const lugar = () => {
+          if (ESTREITA.matches) return; // no celular ocupa a tela, acima do teclado (CSS)
+          const r = perto.getBoundingClientRect(),
+            w = Math.min(Math.max(r.width, 440), innerWidth - 16),
+            cabe = innerHeight - r.bottom - 12,
+            cima = cabe < 280 && r.top > cabe;
+          d.style.width = w + "px";
+          d.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px";
+          d.style.maxHeight = Math.min(420, Math.max(cima ? r.top - 12 : cabe, 180)) + "px";
+          d.style.top = cima ? "" : Math.min(r.bottom + 4, innerHeight - 188) + "px";
+          d.style.bottom = cima ? innerHeight - r.top + 4 + "px" : "";
+        };
+        const fora = (e) => d.contains(e.target) || fecha();
+        const fecha = () => {
+          if (ACH?.el !== d) return;
+          ACH = null;
+          document.removeEventListener("pointerdown", fora, true);
+          removeEventListener("resize", lugar);
+          d.remove();
+        };
+        const escolhe = (i) => {
+          if (i < 0 || i >= L.length) return;
+          const u = L[i];
+          fecha();
+          o.ok(u);
+        };
+        const sai = () => (fecha(), o.volta());
+        ACH = { el: d, fecha };
+        q.oninput = lista;
+        d.onkeydown = (e) => {
+          const passo = { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8 }[e.key];
+          if (e.key == "Escape" || e.key == "Tab") {
+            e.preventDefault();
+            sai();
+          } else if (e.isComposing || e.target !== q) return;
+          else if (passo) {
+            e.preventDefault();
+            marca(Math.abs(passo) == 1 ? n + passo : Math.max(0, Math.min(L.length - 1, n + passo)));
+          } else if (e.key == "Enter") {
+            e.preventDefault();
+            escolhe(n);
+          }
+          e.stopPropagation();
+        };
+        d.querySelector("button").onclick = sai;
+        l.onmousedown = (e) => e.preventDefault(); // o foco fica no campo
+        l.onclick = (e) => escolhe([...l.children].indexOf(e.target.closest(".ao")));
+        document.addEventListener("pointerdown", fora, true);
+        addEventListener("resize", lugar);
+        q.value = o.inicio || "";
+        lugar();
+        lista();
+        q.focus({ preventScroll: true });
+      }
+      /** Busca para um <select data-acha> fora da tabela. */
+      function achaSel(s, inicio) {
+        achaAbre(s, {
+          atual: s.value,
+          vazio: s.options[0]?.value === "" ? s.options[0].text : "",
+          inicio,
+          volta: () => s.focus(),
+          ok: (u) => {
+            achaPoe(s, u);
+            if (s.id == "ql-e" && u && !matchMedia("(pointer: coarse)").matches)
+              document.getElementById("ql-t").focus();
+            else s.focus();
+          },
+        });
+      }
+      function achaPoe(s, u) {
+        if (![...s.options].some((x) => x.value === u)) s.add(new Option(plab(u).slice(0, 60), u));
+        s.value = u;
+        s.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      /** Busca para a célula ativa da tabela (vínculo com entregável ou pai). */
+      function achaCel(inicio) {
+        const td = gCell(GR.f),
+          k = tab,
+          f = fieldOf(k, GR.f.c),
+          r = S[k][GR.f.i];
+        if (!td || !r) return;
+        const id = r.uid,
+          bad = f[2] == "p" ? desc(id) : null;
+        achaAbre(td, {
+          atual: r[f[0]],
+          vazio: f[2] == "p" ? "Sem pai" : "Sem entregável",
+          serve: (e) => !bad || (e.uid != id && !bad.has(e.uid)),
+          inicio,
+          volta: gFocus,
+          ok: (u) => {
+            const i = S[k].findIndex((x) => x.uid == id); // a ordem pode ter mudado com a busca aberta
+            if (i < 0 || tab != k || !gSetVal(k, i, f, u, true)) return gFocus();
+            save();
+            const tr = document.querySelector(`#tb tr[data-i="${i}"]`);
+            if (HEAVY[k].includes(f[0]) || !tr) draw();
+            else rowSync(k, tr);
+            gFocus();
+          },
+        });
+      }
+      const achavel = (el) => !!el?.matches?.("td.p select.cc");
+      document.addEventListener("click", (e) => {
+        const s = e.target.closest?.(".ach")?.querySelector("select");
+        if (s) achaSel(s);
+      });
+      document.addEventListener("keydown", (e) => {
+        const s = e.target;
+        if (!s.matches?.("select[data-acha]") || e.ctrlKey || e.metaKey || e.altKey) return;
+        const letra = e.key.length == 1 && e.key != " ";
+        if (!letra && !["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+        e.preventDefault();
+        achaSel(s, letra ? e.key : "");
+      });
+      const COMUNS = "para pela pelo como com dos das uma sobre entre reuniao historia feature epic".split(" ");
+      /** Enquanto a pessoa descreve a atividade, sugere os entregáveis abertos com palavras em comum no nome. */
+      function achaSug(t) {
+        const s = document.getElementById("ql-s"),
+          P = [...new Set(plain(t).split(/[^a-z0-9]+/))].filter((x) => x.length > 2 && !COMUNS.includes(x)),
+          L = document.getElementById("ql-e").value
+            ? []
+            : achaLista("", open)
+                .map((e) => {
+                  const w = plain(e.titulo).split(/[^a-z0-9]+/);
+                  return { e, n: P.filter((x) => x === plain(e.id) || w.some((y) => y.startsWith(x))).length };
+                })
+                .filter((x) => x.n)
+                .sort((a, b) => b.n - a.n)
+                .slice(0, 3)
+                .map((x) => x.e);
+        s.hidden = !L.length;
+        s.innerHTML = L.length
+          ? `<span class="note">Vincular a:</span>${L.map((e) => `<button type="button" class="g" data-u="${esc(e.uid)}" title="${esc(plab(e.uid))}" onclick="achaSugOk(this)">${esc(e.tipo)} ${esc(plab(e.uid).slice(0, 48))}</button>`).join("")}`
+          : "";
+      }
+      function achaSugOk(b) {
+        achaPoe(document.getElementById("ql-e"), b.dataset.u);
+        document.getElementById("ql-s").hidden = true;
+        document.getElementById("ql-h").focus();
+      }
       const HEAVY = { diario: [], ent: ["titulo", "id", "pai"] };
       function fillLazy(el) {
         if (!el.dataset || !el.dataset.lazy) return;
@@ -6837,12 +7292,18 @@ ${sec(
         hReal: p.h,
         bloqueio: "",
       });
-      function routine() {
-        const dow = new Date(today + "T12:00").getDay();
+      async function routine() {
+        const dow = new Date(today + "T12:00").getDay(),
+          fer = feriado(today);
+        if (fer && !(await askY(`Hoje é feriado (${fer}). Lançar a rotina mesmo assim?`))) return;
         const rs = S.app.presets
           .filter((p) => p.a && p.dias.includes(dow) && !S.diario.some((r) => r.data == today && r.atividade == p.a))
           .map((p) => presetRow(p, today));
-        if (!rs.length) return toast("Rotina de hoje já registrada (ou nenhum atalho marcado para hoje).");
+        if (dow % 6)
+          pausas()
+            .filter((x) => x.rot && x.h && !S.diario.some((r) => r.data == today && isPa(r) && r.atividade == x.n))
+            .forEach((x) => rs.push({ ...blankRow("diario"), tipo: PA, atividade: x.n, hReal: x.h }));
+        if (!rs.length) return toast("Rotina de hoje já registrada (ou nada marcado para hoje).");
         ins("diario", ...rs);
         toast(rs.length + " registro(s) da rotina adicionados.", { label: "Desfazer", fn: undo });
       }
@@ -7169,6 +7630,7 @@ ${sec(
         const td = gCell(GR.f),
           el = td && td.querySelector(".cc");
         if (!el) return false;
+        if (achavel(el)) return (achaCel(), true);
         fillLazy(el);
         el.focus({ preventScroll: true });
         GR.typed = !!clear;
@@ -7191,7 +7653,7 @@ ${sec(
         const td = gCell(GR.f),
           el = td && td.querySelector("select.cc");
         if (!el) return;
-        fillLazy(el);
+        if (achavel(el)) return achaCel(ch);
         const o = [...el.options].find((o) => o.text.toLowerCase().startsWith(ch.toLowerCase()));
         if (o && el.value !== o.value) {
           el.value = o.value;
@@ -7264,6 +7726,15 @@ ${sec(
         },
         true,
       );
+      gM.addEventListener("click", (e) => {
+        const td = e.target.closest?.("#tb td.p[data-c]");
+        if (!td || e.shiftKey || GR.ranging) return;
+        GR.k = tab;
+        GR.f = { i: +td.parentElement.dataset.i, c: td.dataset.c };
+        GR.a = { ...GR.f };
+        gPaint();
+        achaCel();
+      });
       document.addEventListener("mousemove", (e) => {
         if (!(e.buttons & 1)) {
           GR.drag = null;
@@ -7994,6 +8465,102 @@ ${sec(
         save();
         draw();
       }
+      let FAY = +today.slice(0, 4); // ano da lista de feriados
+      function calBox() {
+        const f = ferCfg(),
+          dia = (d) => `${fmtD(d).slice(0, 5)} <span class="note">${DOW[new Date(d + "T12:00").getDay()]}</span>`;
+        return `<div class="box cal" style="margin-bottom:12px"><h3>Pausas e feriados</h3><div class="two"><div><h4>Pausas e ausências</h4><p class="note">São os motivos que aparecem em “Pausas e ausências”. As marcadas em “Rotina” entram junto com o botão “Rotina de hoje”, de segunda a sexta.</p>${pausas()
+          .map(
+            (x, i) =>
+              `<div class="cl"><input class="sr" id="ps-${i}" value="${esc(x.n)}" maxlength="60" aria-label="Nome da pausa" onchange="pausaSet(${i},'n',this.value)"><input class="sr ch" value="${hmin(x.h)}" placeholder="livre" inputmode="decimal" autocomplete="off" aria-label="Duração de ${esc(x.n)}" title="Duração sugerida: 0:15 · 1,5 · 1h30" onchange="pausaSet(${i},'h',this.value)"><label><input type="checkbox" ${x.rot ? "checked" : ""} onchange="pausaSet(${i},'rot',this.checked)"> Rotina</label><button class="g" onclick="pausaDel(${i})" aria-label="Excluir ${esc(x.n)}">×</button></div>`,
+          )
+          .join(
+            "",
+          )}<div class="tools"><button class="g" onclick="pausaAdd()">+ Nova pausa</button></div></div><div><h4>Feriados</h4><p class="note">Feriado não conta como dia útil: não aparece como dia sem registro nem pede horas.</p><div class="tools"><label><input type="checkbox" ${f.nac ? "checked" : ""} onchange="ferNacLiga(this.checked)"> Usar os feriados nacionais, atualizados todo ano</label></div>${
+          f.nac
+            ? `<div class="tools"><button class="g ib" onclick="FAY--;draw()" aria-label="Ano anterior">${ic("prev")}</button><b>${FAY}</b><button class="g ib" onclick="FAY++;draw()" aria-label="Próximo ano">${ic("next")}</button><span class="note">Desmarque os que a sua empresa trabalha.</span></div><div class="fl">${ferNac(
+                FAY,
+              )
+                .map(
+                  ([d, n]) =>
+                    `<label><input type="checkbox" value="${esc(n)}" ${f.fora.includes(n) ? "" : "checked"} onchange="ferTira(this)"><span>${dia(d)}</span><span>${esc(n)}</span></label>`,
+                )
+                .join("")}</div>`
+            : ""
+        }<h4>Estaduais, municipais e folgas da empresa</h4>${f.dias
+          .map(
+            (x, i) =>
+              `<div class="cl"><span>${x.ano ? dia(FAY + x.d.slice(4)) : fmtD(x.d)}</span><span class="cn">${esc(x.n)}${x.ano ? ' <span class="note">todo ano</span>' : ""}</span><button class="g" onclick="ferDel(${i})" aria-label="Excluir ${esc(x.n)}">×</button></div>`,
+          )
+          .join(
+            "",
+          )}<div class="tools"><input type="date" class="sr" id="fe-d" aria-label="Data do feriado"><input class="sr" id="fe-n" maxlength="60" placeholder="Nome (ex.: Aniversário da cidade)" aria-label="Nome do feriado" onkeydown="if(event.key=='Enter')ferAdd()"><label><input type="checkbox" id="fe-a"> Todo ano</label><button class="b" onclick="ferAdd()">+ Adicionar feriado</button></div></div></div></div>`;
+      }
+      const pausaMexe = (fn) => {
+        const L = pausas().map((x) => ({ ...x }));
+        fn(L);
+        S.app.pausas = L;
+        save();
+        draw();
+      };
+      function pausaSet(i, key, v) {
+        const L = pausas(),
+          erro = (m) => (toast(m), draw());
+        if (!L[i]) return;
+        if (key == "n") {
+          v = v.trim();
+          if (!v) return erro("Digite o nome da pausa.");
+          if (L.some((x, j) => j != i && x.n.toLowerCase() == v.toLowerCase()))
+            return erro("Já existe uma pausa com esse nome.");
+        } else if (key == "h") {
+          v = parseHours(v);
+          if (v === null || v < 0 || v > 24) return erro("Duração inválida. Use 0:15 · 1,5 · 1h30.");
+          v = v || "";
+        } else if (v && !L[i].h) return erro("Informe a duração antes de pôr na rotina.");
+        pausaMexe((L) => {
+          L[i][key] = v;
+          if (key == "h" && !v) L[i].rot = false;
+        });
+      }
+      function pausaAdd() {
+        const usados = pausas().map((x) => x.n);
+        let n = "Nova pausa";
+        for (let i = 2; usados.includes(n); i++) n = "Nova pausa " + i;
+        if (usados.length >= 30) return toast("O limite é de 30 pausas.");
+        pausaMexe((L) => L.push({ n, h: 0.25, rot: false }));
+        document.getElementById("ps-" + usados.length)?.select();
+      }
+      function pausaDel(i) {
+        if (pausas().length < 2) return toast("Mantenha ao menos uma pausa.");
+        const n = pausas()[i].n;
+        pausaMexe((L) => L.splice(i, 1));
+        toast(`“${n}” excluída da lista. O que já foi lançado continua no Diário.`, { label: "Desfazer", fn: undo });
+      }
+      function ferSet(fn) {
+        const f = JSON.parse(JSON.stringify(ferCfg()));
+        fn(f);
+        S.app.fer = f;
+        save();
+        draw();
+      }
+      const ferDel = (i) => ferSet((f) => f.dias.splice(i, 1));
+      const ferNacLiga = (on) => ferSet((f) => (f.nac = on));
+      const ferTira = (c) =>
+        ferSet((f) => (f.fora = [...f.fora.filter((x) => x != c.value), ...(c.checked ? [] : [c.value])]));
+      function ferAdd() {
+        const v = (id) => document.getElementById(id),
+          d = v("fe-d").value,
+          n = v("fe-n").value.trim();
+        if (!isDia(d)) return campoErro("fe-d", "Escolha a data do feriado.");
+        if (!n) return campoErro("fe-n", "Digite o nome do feriado.");
+        if (feriado(d)) return campoErro("fe-d", `${fmtD(d)} já é feriado: ${feriado(d)}.`);
+        const ano = v("fe-a").checked;
+        ferSet((f) => {
+          f.dias.push({ d, n, ano });
+          f.dias.sort((a, b) => (a.d < b.d ? -1 : 1));
+        });
+        toast(`${n} adicionado em ${fmtD(d)}.`, { label: "Desfazer", fn: undo });
+      }
       const contaBox = () =>
         LOGADO
           ? `<div class="box" style="margin-bottom:12px"><h3>Conta e segurança</h3><p class="note" style="margin-top:0">Troque a sua senha, ative a verificação em duas etapas ou dê à coordenação um login só de leitura, com gráficos.</p><div class="tools"><a class="b" href="/conta">Senha e acessos</a><a class="g" href="/painel">Ver o painel da coordenação</a></div></div>`
@@ -8001,6 +8568,7 @@ ${sec(
       function cfg() {
         return (
           contaBox() +
+          calBox() +
           appBox() +
           abBox() +
           snapBox() +
@@ -8334,7 +8902,7 @@ ${sec(
         toast(ids.length + " item(ns) vinculado(s) a “" + plab(p.uid).slice(0, 40) + "”.");
       }
       function lkBox() {
-        return `<div class="box" style="margin-bottom:12px"><h3>Vincular itens já existentes a um Epic</h3><div class="tools"><select class="sr" aria-label="Epic de destino" onchange="LKS.p=this.value;LKS.s.clear();lkL()">${popts(LKS.p)}</select><select class="sr" aria-label="Tipo dos itens" onchange="LKS.t=this.value;lkL()"><option value="">Todos os tipos</option>${TE.map((t) => `<option ${t == LKS.t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><input class="sr" aria-label="Buscar itens" placeholder="Buscar item…" value="${esc(LKS.q)}" oninput="LKS.q=this.value;lkL()"><label><input type="checkbox" ${LKS.o ? "checked" : ""} onchange="LKS.o=this.checked?1:0;lkL()"> Só itens sem pai</label></div><div id="lk-l" class="lkl">${lkList()}</div><div class="tools" style="margin-top:8px"><button class="g" onclick="lkAll()">Marcar todos os listados</button><button class="g" onclick="LKS.s.clear();lkL()">Limpar seleção</button><button class="b" id="lk-b" onclick="lkGo()">Vincular selecionados (${LKS.s.size})</button></div></div>`;
+        return `<div class="box" style="margin-bottom:12px"><h3>Vincular itens já existentes a um Epic</h3><div class="tools"><span class="ach"><select class="sr" data-acha aria-label="Epic de destino" onchange="LKS.p=this.value;LKS.s.clear();lkL()">${popts(LKS.p)}</select></span><select class="sr" aria-label="Tipo dos itens" onchange="LKS.t=this.value;lkL()"><option value="">Todos os tipos</option>${TE.map((t) => `<option ${t == LKS.t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select><input class="sr" aria-label="Buscar itens" placeholder="Buscar item…" value="${esc(LKS.q)}" oninput="LKS.q=this.value;lkL()"><label><input type="checkbox" ${LKS.o ? "checked" : ""} onchange="LKS.o=this.checked?1:0;lkL()"> Só itens sem pai</label></div><div id="lk-l" class="lkl">${lkList()}</div><div class="tools" style="margin-top:8px"><button class="g" onclick="lkAll()">Marcar todos os listados</button><button class="g" onclick="LKS.s.clear();lkL()">Limpar seleção</button><button class="b" id="lk-b" onclick="lkGo()">Vincular selecionados (${LKS.s.size})</button></div></div>`;
       }
       /* =====================================================================
    BACKUP — pastas (File System Access API), pontos de restauração internos e importação
@@ -8825,7 +9393,7 @@ ${sec(
             ))
           )
             return false;
-          S.app = JSON.parse(JSON.stringify({ ...d.app, rel: S.app.rel })); // os textos do relatório são daqui
+          S.app = JSON.parse(JSON.stringify({ pausas: S.app.pausas, fer: S.app.fer, ...d.app, rel: S.app.rel })); // os textos do relatório são daqui
           norm();
           S.diario.forEach(auto);
           save();
@@ -8971,7 +9539,8 @@ ${sec(
         return () => {
           v.forEach(([id, x]) => {
             const e = document.getElementById(id);
-            if (e && (!e.options || [...e.options].some((o) => o.value === x))) e.value = x;
+            if (e && id == "ql-e" && pe(x)) achaPoe(e, x);
+            else if (e && (!e.options || [...e.options].some((o) => o.value === x))) e.value = x;
           });
           const f = document.getElementById("ql-f");
           if (f) f.hidden = !!document.getElementById("ql-e").value;

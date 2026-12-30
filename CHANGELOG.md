@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [3.18.0] — 2026-12-30
+
+### Adicionado
+- **Busca de entregável:** em "Registrar horas", na coluna de vínculo do Diário, no pai dos Entregáveis e no Epic de destino, é só clicar e digitar. Acha por parte do nome, número, tipo (HU, Epic, TS…), produto, status ou nome do pai, sem ligar para acento nem ordem. Sem digitar, mostra primeiro os usados há menos tempo.
+- **Sugestão ao descrever:** enquanto você escreve em "O que fez?", o aplicativo sugere até três entregáveis abertos com palavras em comum.
+- **Configuração → Pausas e feriados:** crie, renomeie e exclua pausas, com a duração de cada uma. As marcadas em "Rotina" entram com o botão "Rotina de hoje".
+- **Feriados nacionais automáticos**, inclusive Carnaval, Sexta-feira Santa e Corpus Christi. São calculados no próprio aplicativo, sem consultar outro site. Dá para desmarcar os que a empresa trabalha e cadastrar os estaduais, os municipais e as folgas.
+
+### Alterado
+- Feriado deixa de contar como dia útil: sai de "Dias úteis sem nenhum registro" e do gráfico de horas por dia, a não ser que tenha horas lançadas.
+
 ## [3.17.0] — 2026-12-30
 
 ### Corrigido
