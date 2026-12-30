@@ -3,15 +3,15 @@ message: "Se este software for útil para o seu trabalho, cite-o como abaixo."
 title: "Controle de Produtividade: diário de horas, entregáveis e dashboard para Product Owner"
 abstract: >-
   Aplicativo web de arquivo único que liga o diário de horas aos entregáveis (Epic, Feature, HU), com dashboard,
-  relatórios e backup. Funciona offline e guarda os dados somente no navegador.
+  relatórios e backup. Funciona offline e guarda os dados no navegador, com sincronização opcional em servidor próprio.
 type: software
 authors:
   - family-names: "Marcon"
     given-names: "Jonathan de Oliveira"
 repository-code: "https://github.com/JonathanMar/controle-produtividade-po"
 license: MIT
-version: "3.14.0"
-date-released: "2026-12-28"
+version: "3.15.0"
+date-released: "2026-12-29"
 keywords:
   - product owner
   - produtividade

@@ -1,6 +1,6 @@
 /* Segunda etapa do login: só aparece depois da senha certa, e só para quem ativou a verificação em duas etapas. */
 import { bilheteValido, conta, cookieSemBilhete } from "../servidor/conta.mjs";
-import { codigoRepetido, tentar } from "../servidor/freio.mjs";
+import { codigoRepetido, palpites, tentar } from "../servidor/freio.mjs";
 import { cookies, criarSessao, irPara, mesmoSite } from "../servidor/sessao.mjs";
 import { aviso, tela } from "../servidor/tela.mjs";
 import { conferir } from "../servidor/totp.mjs";
@@ -24,11 +24,13 @@ export default {
         return tela("Verificação em duas etapas", "Abra o aplicativo no celular", formulario);
       if (!mesmoSite(request)) return new Response("Recusado", { status: 403 });
       const tentativa = await tentar(request);
-      if (tentativa.demais) return irPara("/entrar#espera", [cookieSemBilhete]);
+      const daConta = await palpites(c);
+      if (tentativa.demais || daConta.demais) return irPara("/entrar#espera", [cookieSemBilhete]);
       const passo = conferir(c.totp, new URLSearchParams((await request.text()).slice(0, 4096)).get("codigo") || "");
       if (passo === null) return irPara("/codigo#erro");
       if (await codigoRepetido(c, passo)) return irPara("/codigo#usado");
       await tentativa.acertou();
+      await daConta.acertou();
       return irPara("/", [...cookies(criarSessao(c)), cookieSemBilhete]);
     } catch (e) {
       console.error(e.message);

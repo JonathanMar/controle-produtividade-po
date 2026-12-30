@@ -98,11 +98,63 @@ test("servidor: só entrega a lista fechada, com os cabeçalhos de segurança", 
 
 test("instaladores: scripts válidos e programas baixados fixados por SHA-256", () => {
   execFileSync("bash", ["-n", path.join(RAIZ, "casa/hml.sh")]);
+  execFileSync("bash", ["-n", path.join(RAIZ, "casa/conferir.sh")]);
   for (const nome of ["casa/instalar.sh", "casa/drive.sh"]) {
     const f = path.join(RAIZ, nome);
     execFileSync("bash", ["-n", f]);
     const t = fs.readFileSync(f, "utf8");
     assert.match(t, /^(NODE|RCLONE)_SHA=[0-9a-f]{64}$/m);
     assert.match(t, /sha256sum -c/);
+  }
+});
+
+test("backup: deixa escrito quando rodou, e registros sumidos são falha, não sucesso", async () => {
+  const { banco } = await import("../servidor/banco.mjs");
+  const { cifrar } = await import("../servidor/cofre.mjs");
+  const { backupComEstado } = await import("../casa/backup.mjs");
+  const [o, d] = [pasta(), pasta()];
+  const k = Buffer.from(CHAVE, "hex");
+  const estado = () => JSON.parse(fs.readFileSync(path.join(d, "estado.json"), "utf8"));
+  await backupComEstado(o, d, k);
+  assert.equal(estado().ok, true);
+  await banco({ PASTA_DADOS: o }).gravarRegistros(0, await cifrar(k, JSON.stringify({ diario: [], ent: [] })));
+  await backupComEstado(o, d, k);
+  assert.match(estado().resultado, /conferidos/);
+  fs.rmSync(path.join(o, "registros.json"));
+  await assert.rejects(backupComEstado(o, d, k), /sumiram/);
+  assert.equal(estado().ok, false);
+  assert.ok(Math.abs(Date.now() - new Date(estado().quando)) < 60e3);
+  assert.equal(fs.readdirSync(d).filter((f) => f.endsWith(".cofre")).length, 1);
+  for (const p of [o, d]) fs.rmSync(p, { recursive: true });
+});
+
+test("instalador: atualiza sem mexer na conta e volta para a versão anterior", { skip: process.arch !== "x64" }, () => {
+  const D = pasta();
+  const opt = path.join(D, "opt/controle-po");
+  const node = /^NODE=(.*)$/m.exec(fs.readFileSync(path.join(RAIZ, "casa/instalar.sh"), "utf8"))[1];
+  // o Node desta máquina no lugar do baixado: o teste não usa a rede
+  fs.mkdirSync(path.join(opt, `versoes/node-${node}/bin`), { recursive: true });
+  fs.symlinkSync(process.execPath, path.join(opt, `versoes/node-${node}/bin/node`));
+  const { SUDO_USER: _, ...env } = process.env;
+  const roda = (...a) =>
+    spawnSync("bash", [path.join(RAIZ, "casa/instalar.sh"), ...a], { env: { ...env, DESTDIR: D }, encoding: "utf8" });
+  const conta = () => fs.readFileSync(path.join(D, "etc/controle-po/env"), "utf8");
+  const app = () => fs.readlinkSync(path.join(opt, "app"));
+  try {
+    const r = roda("PessoaTeste");
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /Senha temporária: +\S{19}/);
+    const [c1, v1] = [conta(), app()];
+    assert.equal(roda("--voltar").status, 1, "ainda não há versão anterior");
+    spawnSync("sleep", ["1.1"]);
+    assert.equal(roda().status, 0);
+    assert.notEqual(app(), v1);
+    const volta = roda("--voltar");
+    assert.equal(volta.status, 0, volta.stderr);
+    assert.equal(app(), v1);
+    assert.equal(conta(), c1);
+    assert.match(fs.readFileSync(path.join(D, "etc/systemd/system/controle-po.service"), "utf8"), /PASTA_BACKUP=/);
+  } finally {
+    fs.rmSync(D, { recursive: true });
   }
 });

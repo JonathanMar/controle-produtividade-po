@@ -5,7 +5,7 @@ After=network.target
 [Service]
 ExecStart=/opt/controle-po/node/bin/node /opt/controle-po/app/casa/servidor.mjs
 EnvironmentFile=/etc/controle-po/env
-Environment=PASTA_DADOS=/var/lib/controle-po NODE_ENV=production
+Environment=PASTA_DADOS=/var/lib/controle-po PASTA_BACKUP=/var/backups/controle-po NODE_ENV=production
 Restart=always
 RestartSec=3
 

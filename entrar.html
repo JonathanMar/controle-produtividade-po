@@ -183,14 +183,16 @@
       </header>
       <p class="msg" id="erro" role="alert">Usuário ou senha incorretos. Confira e tente de novo.</p>
       <p class="msg" id="espera" role="alert">Muitas tentativas seguidas. Aguarde 15 minutos e tente de novo.</p>
-      <p class="msg" id="fora" role="alert">O login está fora do ar neste momento. Tente de novo em alguns minutos.</p>
+      <p class="msg" id="fora" role="alert">
+        O servidor não respondeu. Confira se o computador de casa está ligado e tente de novo.
+      </p>
       <p class="msg" id="config" role="alert">
         O login ainda não foi configurado neste endereço. Enquanto isso, use a demonstração.
       </p>
       <form method="post" action="/api/entrar">
         <label>
           Usuário
-          <input name="usuario" autocomplete="username" autocapitalize="none" required maxlength="100" />
+          <input name="usuario" autocomplete="username" autocapitalize="none" autofocus required maxlength="100" />
         </label>
         <label>
           Senha

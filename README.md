@@ -47,7 +47,7 @@ Um único arquivo `index.html`: sem instalação, sem conta, sem servidor. Os da
 </td>
 <td width="50%" valign="top">
 <a href="docs/img/telas/relatorios.jpg"><img src="docs/img/telas/relatorios.jpg" alt="Relatórios com exportação para o Data Studio, horas por semana, horas por tipo e o relatório em texto"></a>
-<b>Relatórios.</b> Status report pronto para copiar e exportação em CSV.
+<b>Relatórios.</b> Relatório para apresentar, em PDF, e exportação em CSV.
 </td>
 </tr>
 </table>
@@ -68,7 +68,7 @@ Prefere abrir por um endereço da web, instalar como aplicativo e usar offline? 
 | **Entregáveis** | Epic, Feature, HU, TS, Bug, Decisão…, com status, prazo, produto e horas. |
 | **Hierarquia** | Visão em árvore Epic → Feature → HU, com horas acumuladas. |
 | **Dashboard** | Esforço por frente e por produto/objetivo, horas por tipo, por semana e por dia útil (com meta), entregáveis por status, central de atenção e itens em andamento. |
-| **Relatórios** | Relatório em texto pronto para copiar (status report). Cada tabela exporta CSV pela própria barra de ferramentas. |
+| **Relatórios** | Relatório em A4 para apresentar (PDF ou copiado com formatação), com destaques e próximos passos escritos por você. Cada tabela exporta CSV pela própria barra de ferramentas. |
 | **Configuração** | Frentes, tipos, status, prioridades, atalhos do Diário, link dos itens, backup e pontos de restauração. |
 
 ### Produtividade na tabela (estilo Excel)

@@ -8,19 +8,35 @@ import { chaveDados, decifrar } from "../servidor/cofre.mjs";
 export const FORMATO = "controle-po-1";
 const NOME = /^registros-(\d{4}-\d{2})-\d{2}\.cofre$/;
 
-export async function fazerBackup(origem, destino, chave, agora = new Date()) {
-  let atual;
+export const ESTADO = "estado.json";
+/** Faz o backup e deixa escrito quando rodou e no que deu: é o que o aplicativo e casa/conferir.sh mostram. */
+export async function backupComEstado(origem, destino, chave, agora = new Date()) {
+  const anota = (ok, resultado) =>
+    gravarInteiro(join(destino, ESTADO), JSON.stringify({ quando: agora.toISOString(), ok, resultado }), 0o644);
   try {
-    atual = JSON.parse(readFileSync(join(origem, REGISTROS), "utf8"));
+    const resultado = await fazerBackup(origem, destino, chave, agora);
+    anota(true, resultado);
+    return resultado;
   } catch (e) {
-    if (e.code === "ENOENT") return "nada a copiar: ainda não há registros";
+    anota(false, e.message);
     throw e;
   }
+}
+
+export async function fazerBackup(origem, destino, chave, agora = new Date()) {
   const guardados = () =>
     readdirSync(destino)
       .filter((f) => NOME.test(f))
       .sort()
       .reverse();
+  let atual;
+  try {
+    atual = JSON.parse(readFileSync(join(origem, REGISTROS), "utf8"));
+  } catch (e) {
+    if (e.code !== "ENOENT") throw e;
+    if (guardados().length) throw new Error("os registros sumiram do servidor; os backups antigos continuam guardados");
+    return "nada a copiar: ainda não há registros";
+  }
   const [ultimo] = guardados();
   if (ultimo && JSON.parse(readFileSync(join(destino, ultimo), "utf8")).d === atual.d)
     return "sem mudanças desde " + ultimo;
@@ -45,5 +61,5 @@ export async function fazerBackup(origem, destino, chave, agora = new Date()) {
 if (import.meta.main) {
   const chave = chaveDados();
   if (!chave) throw new Error("CHAVE_DADOS ausente");
-  console.log(await fazerBackup(process.env.PASTA_DADOS, process.env.PASTA_BACKUP, chave));
+  console.log(await backupComEstado(process.env.PASTA_DADOS, process.env.PASTA_BACKUP, chave));
 }

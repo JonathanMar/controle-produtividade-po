@@ -7,7 +7,7 @@
 #   casa/drive.sh --hml        homologação: autoriza e copia os backups de hml para uma pasta separada, sem agendar nada
 set -euo pipefail
 
-HML= MEU_APP= CONEXAO=
+HML="" MEU_APP="" CONEXAO=""
 while (($#)); do
   case "$1" in
     --conexao)

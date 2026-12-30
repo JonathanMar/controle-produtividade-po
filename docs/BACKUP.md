@@ -8,6 +8,8 @@ Seus dados ficam no navegador. O aplicativo tem **três camadas de proteção**;
 | **2. Pontos de restauração internos** | Qualquer navegador | Nada | Dentro do navegador (IndexedDB), não em arquivo |
 | **3. Exportar / copiar backup** | Qualquer navegador | Nada | Download `.json`, ou texto copiado |
 
+Quem usa o [servidor de casa](SERVIDOR-DE-CASA.md) tem ainda uma cópia cifrada por dia, feita no servidor, que pode ir para o Google Drive.
+
 Nada disso exige administrador, `.exe` ou `.bat`.
 
 ## 1. Pasta de backup
