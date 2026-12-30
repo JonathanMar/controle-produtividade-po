@@ -59,8 +59,10 @@ npm run verificar    # formatação + npm audit + testes
 1. Atualize a versão em `package.json`, `APP_VERSION` (`index.html`), `CACHE` (`sw.js`) e `CHANGELOG.md`. Um teste
    falha se elas divergirem.
 2. Abra o PR, espere o CI e confira os critérios de aceite na prévia.
-3. Faça o merge e publique nos dois lugares: `sudo casa/instalar.sh` e `npx vercel deploy --prod`.
-4. Crie a *release* com a etiqueta `vX.Y.Z`.
-5. Rode `casa/conferir.sh`: ele acusa se os dois endereços ficarem em versões diferentes.
+3. Rode `casa/hml.sh testar` e confira `casa/hml.sh instalada` na tela. Sem isso e sem o ok do PO, nada é publicado,
+   nem correção pequena.
+4. Faça o merge e publique nos dois lugares: `sudo casa/instalar.sh` e `npx vercel deploy --prod`.
+5. Crie a *release* com a etiqueta `vX.Y.Z`.
+6. Rode `casa/conferir.sh`: ele acusa se os dois endereços ficarem em versões diferentes.
 
 Deu problema? [Reverter na Vercel](PUBLICACAO.md#reverter) ou, em casa, `sudo casa/instalar.sh --voltar`.

@@ -42,6 +42,10 @@ Se ninguém consegue entrar e o log mostra erro ao abrir as sessões encerradas,
 ## Homologação (hml)
 
 `casa/hml.sh` roda o código da pasta em <http://localhost:8788>, com conta e registros próprios, sem tocar na produção.
+Ele tem as mesmas duas partes da produção: a frente (`casa/frente.mjs`, com o `middleware.ts` e os arquivos que vão para a
+Vercel) e, atrás dela, o servidor de casa. `casa/hml.sh instalada` usa a frente nova com a versão já instalada aqui, que é
+o que acontece entre publicar na Vercel e atualizar o computador. `casa/hml.sh testar` percorre login, registro, relatório
+e painel por esse caminho.
 `casa/hml.sh backup` gera o backup de hml, `casa/drive.sh --hml` copia para uma pasta separada do Drive e
 `casa/hml.sh parar` desliga. **Toda mudança passa por hml antes do commit.**
 
