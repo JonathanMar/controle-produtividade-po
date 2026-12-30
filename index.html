@@ -5421,8 +5421,10 @@
           n = e.id ? (isId(e.id) ? "#" : "") + esc(e.id) : "";
         return `${n ? (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a> ` : `<span class="fid">${n}</span> `) : ""}${esc(e.titulo || "(sem título)")}`;
       };
+      // ">" no começo do título alinha a coluna à direita
+      const cabNome = (c) => (c[0] == ">" ? c.slice(1) : c);
       const relTab = (cab, L) =>
-        `<table><thead><tr>${cab.map((c) => `<th scope="col"${c[0] == ">" ? ' class="n"' : ""}>${c.replace(">", "")}</th>`).join("")}</tr></thead><tbody>${L.map((l) => `<tr>${l.map((c, i) => `<td data-r="${cab[i].replace(">", "")}"${cab[i][0] == ">" ? ' class="n"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+        `<table><thead><tr>${cab.map((c) => `<th scope="col"${c[0] == ">" ? ' class="n"' : ""}>${cabNome(c)}</th>`).join("")}</tr></thead><tbody>${L.map((l) => `<tr>${l.map((c, i) => `<td data-r="${cabNome(cab[i])}"${cab[i][0] == ">" ? ' class="n"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       const relSt = (e) =>
         `<span class="fst"><i class="fgr" style="background:${col("st", e.status) || "#64748b"}"></i>${esc(e.status)}</span>`;
       /** Barras em ordem, uma cor só: o que se compara é o tamanho. */
