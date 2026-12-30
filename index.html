@@ -3293,7 +3293,7 @@
       const KEY = DEMO ? "po-demo" : "po-controle-v2",
         OLD_KEY = DEMO ? "po-demo" : "po-controle-v1",
         THEME_KEY = "po-tema",
-        APP_VERSION = "3.15.0",
+        APP_VERSION = "3.16.0",
         BASE_TITLE = document.title;
 
       const FR = [
@@ -5653,7 +5653,7 @@ ${sec(
           nt = relNota();
         return (
           period() +
-          `<div class="rl"><section class="box rlp" aria-label="Preparar o relatório"><h3>Preparar o relatório</h3><div class="tools"><button class="b" type="button" onclick="relPdf()">Salvar em PDF</button><button class="g" type="button" onclick="relCopia()">Copiar formatado</button></div><p class="note">Na janela de impressão, escolha <b>Salvar como PDF</b>.</p>
+          `<div class="rl"><section class="box rlp" aria-label="Preparar o relatório"><h3>Preparar o relatório</h3><div class="tools"><button class="b" type="button" onclick="relPdf()">Salvar em PDF</button><button class="g" type="button" onclick="relCopia()">Copiar formatado</button>${LOGADO ? '<a class="g" href="/painel">Ver o painel</a>' : ""}</div><p class="note">Na janela de impressão, escolha <b>Salvar como PDF</b>.</p>
  <label>Seu nome<input class="sr" type="text" maxlength="80" autocomplete="name" value="${esc(c.nome)}" oninput="relMuda('nome',this.value)"></label><label>Equipe ou projeto<input class="sr" type="text" maxlength="80" value="${esc(c.equipe)}" oninput="relMuda('equipe',this.value)"></label>
  <label>Destaques deste período<textarea class="rep" id="rl-d" maxlength="4000" rows="4" placeholder="O que você quer que a coordenação saiba. Um por linha." oninput="relMuda('d',this.value)">${esc(nt.d)}</textarea></label><label>Próximos passos<textarea class="rep" id="rl-n" maxlength="4000" rows="4" placeholder="O que vem a seguir. Um por linha." oninput="relMuda('n',this.value)">${esc(nt.n)}</textarea></label>
  <fieldset><legend>O que entra</legend>${RSEC.map(([id, t]) => `<label class="ck"><input type="checkbox" id="rs-${id}" ${relTem(id) ? "checked" : ""} onchange="relMuda('${id}',this.checked)">${t}</label>`).join("")}</fieldset></section>${folha()}</div>` +
@@ -7443,7 +7443,7 @@ ${sec(
       }
       const contaBox = () =>
         LOGADO
-          ? `<div class="box" style="margin-bottom:12px"><h3>Conta e segurança</h3><p class="note" style="margin-top:0">Troque a sua senha ou ative a verificação em duas etapas, com o Google Authenticator.</p><div class="tools"><a class="b" href="/conta">Senha e duas etapas</a></div></div>`
+          ? `<div class="box" style="margin-bottom:12px"><h3>Conta e segurança</h3><p class="note" style="margin-top:0">Troque a sua senha, ative a verificação em duas etapas ou dê à coordenação um login só de leitura, com gráficos.</p><div class="tools"><a class="b" href="/conta">Senha e acessos</a><a class="g" href="/painel">Ver o painel da coordenação</a></div></div>`
           : "";
       function cfg() {
         return (

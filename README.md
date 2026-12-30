@@ -114,6 +114,7 @@ Ao preencher **H. real. (manual)** numa linha de Entregáveis, essas horas conta
 
 - Ficam no `localStorage` e no `IndexedDB` do navegador, **neste endereço** (por um endereço da web, cada origem tem os seus). **Atenção ao abrir o arquivo direto do disco:** no Chromium, outros arquivos `.html` locais (inclusive cópias antigas deste app) enxergam e podem sobrescrever os mesmos dados. Não abra HTML de origem desconhecida e não mantenha duas versões em uso.
 - **Aberto do disco, nada é enviado pela rede.** A política de segurança (CSP) só permite contato com o próprio site (`connect-src 'self'`), e um teste garante que nenhuma requisição externa é feita.
+- **A coordenação pode ter um login só de leitura**, com gráficos e itens, sem o diário nem as ausências. Veja [o painel](docs/PUBLICACAO.md#painel-da-coordenação).
 - **No endereço publicado, depois do login**, os registros também são guardados cifrados em um banco, para abrir em outro computador. Quem publica decide se liga esse banco: [docs/PUBLICACAO.md](docs/PUBLICACAO.md).
 - O limite do navegador é de cerca de 5 MB. A Configuração mostra quanto já foi usado e o cabeçalho avisa a partir de 80%. **Faça backup.**
 
@@ -163,6 +164,7 @@ Não há etapa de *build*: o aplicativo é o próprio `index.html` (HTML + CSS +
 index.html              o aplicativo
 manifest.webmanifest    PWA
 sw.js                   service worker (abre offline após a primeira visita)
+painel.html, painel.js  painel da coordenação, só de leitura
 entrar.html             tela de login do endereço publicado (com acesso à demo)
 casa/                   servidor no próprio computador: instalador, serviço e backup cifrado
 middleware.ts, api/, servidor/   login (duas etapas opcional) e sincronização

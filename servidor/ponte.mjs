@@ -1,6 +1,7 @@
 /* Ponte da Vercel para o servidor de casa: a conta e os registros continuam só lá, e aqui nada é guardado.
    Liga com a variável CASA_URL (o endereço HTTPS do servidor de casa). */
 import { COOKIE as BILHETE } from "./conta.mjs";
+import { COOKIE as PAINEL } from "./convidado.mjs";
 import { COOKIE as SESSAO, irPara, lerCookie, mesmoSite } from "./sessao.mjs";
 import { carimbo } from "./visitante.mjs";
 
@@ -26,7 +27,9 @@ export default async function ponte(request, casa = process.env.CASA_URL) {
     const { origin } = new URL(casa);
     const headers = new Headers(LEVAR.map((n) => [n, request.headers.get(n)]).filter(([, v]) => v));
     if (!leitura) headers.set("origin", origin);
-    const meus = [SESSAO, BILHETE].map((n) => [n, lerCookie(request.headers.get("cookie"), n)]).filter(([, v]) => v);
+    const meus = [SESSAO, BILHETE, PAINEL]
+      .map((n) => [n, lerCookie(request.headers.get("cookie"), n)])
+      .filter(([, v]) => v);
     if (meus.length) headers.set("cookie", meus.map((x) => x.join("=")).join("; "));
     const visitante = carimbo(request.method, pathname + search, request.headers.get("x-real-ip"));
     if (visitante) headers.set("x-ponte-visitante", visitante);
@@ -44,7 +47,7 @@ export default async function ponte(request, casa = process.env.CASA_URL) {
     return resposta;
   } catch (e) {
     console.error(e.message);
-    if (pathname === "/api/dados")
+    if (pathname === "/api/dados" || pathname === "/api/painel")
       return Response.json({ erro: "banco" }, { status: 503, headers: { "Cache-Control": "no-store" } });
     // 503, e não redirecionamento: assim o service worker entrega o aplicativo guardado, com os registros deste navegador
     if (leitura && (pathname === "/" || pathname === "/index.html"))

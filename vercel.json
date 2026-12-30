@@ -46,7 +46,7 @@
       ]
     },
     {
-      "source": "/(index.html|entrar|entrar.html|demo|sw.js|manifest.webmanifest)?",
+      "source": "/(index.html|entrar|entrar.html|painel|painel.html|painel.js|demo|sw.js|manifest.webmanifest)?",
       "headers": [
         {
           "key": "Cache-Control",
@@ -63,6 +63,10 @@
     {
       "source": "/demo",
       "destination": "/index.html"
+    },
+    {
+      "source": "/painel",
+      "destination": "/painel.html"
     },
     {
       "source": "/sair",
